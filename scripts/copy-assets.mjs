@@ -47,12 +47,17 @@ console.log("✅ Assets copied to dist/");
 const distJs = fs.existsSync("dist")
   ? fs
       .readdirSync("dist")
-      .filter((f) => f.endsWith(".js") || f.endsWith(".css"))
+      .filter(
+        (f) => f.endsWith(".js") || f.endsWith(".css") || f.endsWith(".woff2"),
+      )
   : [];
 const distIcons = fs.existsSync("dist/icons")
   ? fs.readdirSync("dist/icons")
   : [];
-const precache = buildPrecacheList(distJs, distIcons);
+const distAssets = fs.existsSync("dist/assets")
+  ? fs.readdirSync("dist/assets")
+  : [];
+const precache = buildPrecacheList(distJs, distIcons, distAssets);
 const swTemplate = fs.readFileSync("sw.js", "utf8");
 if (!swTemplate.includes("__PRECACHE_ASSETS__")) {
   console.warn(

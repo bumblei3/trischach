@@ -9,7 +9,11 @@
  * Ausspiel-Pfad funktionieren. sw.js selbst wird NICHT precached (die
  * Update-Prüfung des Browsers muss immer die frische SW-Datei sehen).
  */
-export function buildPrecacheList(distFiles = [], iconFiles = []) {
+export function buildPrecacheList(
+  distFiles = [],
+  iconFiles = [],
+  assetFiles = [],
+) {
   const fixed = [
     "./index.html",
     "./css/style.css",
@@ -18,12 +22,22 @@ export function buildPrecacheList(distFiles = [], iconFiles = []) {
     "./opening-book.learned.json",
   ];
   const built = distFiles
-    .filter((f) => (f.endsWith(".js") || f.endsWith(".css")) && f !== "sw.js")
+    .filter(
+      (f) =>
+        (f.endsWith(".js") || f.endsWith(".css") || f.endsWith(".woff2")) &&
+        f !== "sw.js",
+    )
     .sort()
     .map((f) => `./${f}`);
   const icons = iconFiles
     .filter((f) => f.endsWith(".svg"))
     .sort()
     .map((f) => `./icons/${f}`);
-  return [...new Set([...fixed, ...built, ...icons])];
+  // Selbst gehostete Fonts (Fontsource-woff2 im dist-Root bzw. assets/): ohne
+  // Precache-Eintrag wäre die Schrift offline nur ein Fallback.
+  const fonts = assetFiles
+    .filter((f) => f.endsWith(".woff2"))
+    .sort()
+    .map((f) => `./assets/${f}`);
+  return [...new Set([...fixed, ...built, ...icons, ...fonts])];
 }

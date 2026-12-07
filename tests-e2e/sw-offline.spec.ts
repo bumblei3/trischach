@@ -140,6 +140,7 @@ test("PWA: service worker installs and the board renders offline", async ({
         },
         urls: urls.slice(0, 40),
         main: has("main.js"),
+        fonts: urls.some((u) => u.endsWith(".woff2")),
         // Lazy-/Chunk-Dateien, die main.ts zur Laufzeit importiert:
         lazy: ["game2.js", "board2.js", "ai-core2.js", "puzzle.js"].map(has),
         subpath,
@@ -152,6 +153,10 @@ test("PWA: service worker installs and the board renders offline", async ({
     expect(
       precached.lazy.every(Boolean),
       `Lazy-Chunks fehlen im Precache: ${JSON.stringify(precached)}`,
+    ).toBe(true);
+    expect(
+      precached.fonts,
+      `Selbst gehostete Fonts fehlen im Precache: ${JSON.stringify(precached)}`,
     ).toBe(true);
 
     // Offline-Reload: das Brett muss komplett aus dem Cache rendern.

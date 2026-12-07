@@ -70,6 +70,28 @@ describe("pwa bootstrap", () => {
     expect(register).toHaveBeenCalledWith("sw.js");
   });
 
+  test("registers immediately when the document is already complete (load missed)", async () => {
+    // Regression: Das Modul kann erst nach window-load laufen (Modulordnung
+    // hinter main.ts' Top-Level-Await); mit readyState "complete" muss die
+    // Registrierung ohne load-Event passieren.
+    const register = vi.fn().mockResolvedValue({ scope: "/", update: vi.fn() });
+    mockNavigator(true, register);
+    Object.defineProperty(document, "readyState", {
+      value: "complete",
+      configurable: true,
+    });
+    try {
+      await import("../js/pwa.ts");
+      await Promise.resolve();
+      expect(register).toHaveBeenCalledWith("sw.js");
+    } finally {
+      Object.defineProperty(document, "readyState", {
+        value: "interactive",
+        configurable: true,
+      });
+    }
+  });
+
   test("schedules hourly update checks after registration", async () => {
     const update = vi.fn();
     mockNavigator(true, vi.fn().mockResolvedValue({ scope: "/", update }));

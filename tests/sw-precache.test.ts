@@ -37,6 +37,17 @@ describe("buildPrecacheList", () => {
     expect(list).toContain("./opening-book.learned.json");
   });
 
+  test("includes self-hosted woff2 fonts (dist root and assets/)", () => {
+    const list = buildPrecacheList(
+      ["main.js", "outfit-latin-400-normal.woff2"],
+      [],
+      ["ai-worker-abc123.js"],
+    );
+    expect(list).toContain("./outfit-latin-400-normal.woff2");
+    // Worker-Chunk bleibt unprecached (Pass-through per Design).
+    expect(list.some((e) => e.includes("ai-worker-abc123"))).toBe(false);
+  });
+
   test("never precaches the service worker script itself", () => {
     const list = buildPrecacheList(["sw.js", "main.js"], []);
     expect(list).not.toContain("./sw.js");
@@ -87,5 +98,13 @@ describe("sw.js template contract", () => {
     );
     expect(copy).toContain("buildPrecacheList");
     expect(copy).toContain("__PRECACHE_ASSETS__");
+  });
+
+  test("index.html loads no external fonts (self-hosted via Fontsource)", () => {
+    const html = readFileSync(join(repoRoot, "index.html"), "utf8");
+    expect(html).not.toContain("fonts.googleapis.com");
+    expect(html).not.toContain("fonts.gstatic.com");
+    const css = readFileSync(join(repoRoot, "css", "style.css"), "utf8");
+    expect(css).toContain("@fontsource/outfit/latin-400.css");
   });
 });

@@ -7,9 +7,14 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-// Register Service Worker for PWA offline support
+// Register Service Worker for PWA offline support.
+// Race-Schutz: Dieses Modul kann erst NACH dem window-load ausgeführt werden
+// (Modul-Reihenfolge hinter main.ts' Top-Level-Await) — ein reiner
+// load-Listener hat das Ereignis dann schon verpasst und der SW wurde nie
+// registriert (mit den schnellen selbst gehosteten Fonts deterministisch
+// reproduziert). Bei readyState "complete" sofort registrieren.
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+  const registerServiceWorker = () => {
     navigator.serviceWorker
       .register("sw.js")
       .then((registration) => {
@@ -26,7 +31,13 @@ if ("serviceWorker" in navigator) {
       .catch((error) => {
         console.warn("[PWA] Service Worker registration failed:", error);
       });
-  });
+  };
+
+  if (document.readyState === "complete") {
+    registerServiceWorker();
+  } else {
+    window.addEventListener("load", registerServiceWorker, { once: true });
+  }
 }
 
 // Handle install prompt
