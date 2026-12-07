@@ -478,6 +478,78 @@ describe("BoardRenderer — touch rotation gestures", () => {
   });
 });
 
+// Die Tests oben rufen die privaten Handler direkt auf — sie würden grün
+// bleiben, wenn die Registrierung in _setupTouchHandling wegfiele oder ein
+// Ereignisname falsch wäre. Diese Suite schickt echte Events durch die
+// registrierten Listener auf das SVG-Element und prüft nur das öffentliche
+// Verhalten (Rotation / defaultPrevented).
+describe("BoardRenderer — touch listeners via dispatched events", () => {
+  let svgContainer: SVGSVGElement;
+  let renderer: BoardRenderer;
+
+  function dispatchTouch(
+    type: string,
+    touches: TouchLike[],
+  ): Event & { changedTouches: TouchLike[] } {
+    const ev = Object.assign(new Event(type, { cancelable: true }), {
+      changedTouches: touches,
+    });
+    svgContainer.dispatchEvent(ev);
+    return ev;
+  }
+
+  beforeEach(() => {
+    document.body.innerHTML = '<svg id="board-svg"></svg>';
+    svgContainer = document.getElementById(
+      "board-svg",
+    ) as unknown as SVGSVGElement;
+    renderer = new BoardRenderer(svgContainer);
+    renderer.setRotation(0);
+  });
+
+  test("two-finger gesture via dispatched events rotates and snaps on touchend", () => {
+    dispatchTouch("touchstart", [makeTouch(1, 0, 0), makeTouch(2, 100, 0)]);
+    dispatchTouch("touchmove", [makeTouch(2, 0, 100)]);
+    // angle 0° -> 90° while the gesture runs
+    expect(Math.round(renderer.currentRotation)).toBe(90);
+    dispatchTouch("touchend", [makeTouch(2, 0, 100)]);
+    // release snaps to the nearest 120° step
+    expect(renderer.currentRotation).toBe(120);
+  });
+
+  test("touchcancel also ends the gesture and snaps (50° -> 0°)", () => {
+    dispatchTouch("touchstart", [makeTouch(1, 0, 0), makeTouch(2, 100, 0)]);
+    // touch2 at 50°: (cos50°, sin50°) * 100
+    dispatchTouch("touchmove", [makeTouch(2, 64.3, 76.6)]);
+    expect(Math.round(renderer.currentRotation)).toBe(50);
+    dispatchTouch("touchcancel", [makeTouch(2, 64.3, 76.6)]);
+    expect(renderer.currentRotation).toBe(0);
+  });
+
+  test("two-finger touchstart prevents the default, single touch does not", () => {
+    const single = dispatchTouch("touchstart", [makeTouch(1, 0, 0)]);
+    expect(single.defaultPrevented).toBe(false);
+    const two = dispatchTouch("touchstart", [
+      makeTouch(1, 0, 0),
+      makeTouch(2, 100, 0),
+    ]);
+    expect(two.defaultPrevented).toBe(true);
+  });
+
+  test("single-finger dispatched gesture never rotates the board", () => {
+    dispatchTouch("touchstart", [makeTouch(1, 0, 0)]);
+    dispatchTouch("touchmove", [makeTouch(1, 0, 100)]);
+    dispatchTouch("touchend", [makeTouch(1, 0, 100)]);
+    expect(renderer.currentRotation).toBe(0);
+  });
+
+  test("contextmenu on the board is prevented", () => {
+    const ev = new Event("contextmenu", { cancelable: true });
+    svgContainer.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+  });
+});
+
 describe("BoardRenderer — highlight / animate edge cases", () => {
   let svgContainer: SVGSVGElement;
   let renderer: BoardRenderer;

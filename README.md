@@ -155,13 +155,13 @@ npm run typecheck
 npm run lint
 ```
 
-- **959 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 60 Test-Files)
-- **37 E2E Tests** ✅ (Playwright Chromium)
+- **1014 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
+- **41 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **96.9%** Statements / **87.7%** Branches / **98.7%** Functions / **98.2%** Lines
-  - `ai-core.ts`: 97.1% Lines · `game.ts`: 97.9% Lines · `game-check.ts`: 100% · `board.ts`: 98.8%
+  - Overall: **97.1%** Statements / **87.7%** Branches / **99.8%** Functions / **98.2%** Lines
+  - `ai-core.ts`: 97.1% Lines · `game.ts`: 99.7% Lines · `game-check.ts`: 100% · `board.ts`: 100% Lines (99.2% Statements, 100% Functions)
   - `js/main.ts`, `js/puzzle.ts`, `js/sounds.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
   - Opening Book Learning: integriert (auto-battle self-play)
@@ -185,7 +185,7 @@ Dieses Projekt nutzt **GitHub Actions** (Node 24) mit parallelen Jobs:
 
 - **Bundle Size Check** (im `e2e-tests`-Job, läuft _vor_ den E2E-Tests):
   `main.js ≤ 33000 B` gzip, `ai.js ≤ 18000 B`, `ai-worker.js ≤ 2000 B`.
-  Aktueller Stand: main ≈ 23.6 KB, ai-core ≈ 8.5 KB, ai-worker ≈ 0.9 KB.
+  Aktueller Stand: main ≈ 24.8 KB, ai-core ≈ 8.5 KB, ai-worker ≈ 0.9 KB.
 - **Coverage enforcement** ≥80% auf PRs
 - **Lint + Typecheck** blocking (fail on errors)
 - **Deploy** hängt an `typecheck`, `lint`, `unit-tests`, `e2e-tests` und `codeql` —

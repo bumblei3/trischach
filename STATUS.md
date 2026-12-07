@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD bc8c89d + Font-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD 6fc69b4 + Touch-Event-Tests)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **134 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **135 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1009/1009 (64 Files)       |
+| Unit-Tests | `npm test`               | 1014/1014 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.7% Branch |
+| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.7% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -574,3 +574,30 @@ Artefakte: `scripts/gen-nnue-data.ts`, `scripts/nnue-train.ts`,
 `scripts/nnue-eval.ts`, `js/nnue.ts` (wiederhergestellt, ungenutzt),
 `data/nnue/` (ignoriert). Energie gehört nach schach9x9 (M1.1 +230 Elo,
 NNUE-Datengen läuft dort).
+
+## Touch-Registrierung über echte Events abgesichert (2026-12-07)
+
+Die Touch-Handler des Bretts (`_onTouchStart/_Move/_End`, Zwei-Finger-Rotation)
+wurden bisher nur über Direktaufrufe der Privatmethoden getestet — die
+eigentliche Registrierung in `_setupTouchHandling` (`js/board.ts` Z. 208–220)
+hatte **0 % Coverage**. Ein Tippfehler im Eventnamen oder eine entfernte
+Registrierung wäre in der ganzen Suite grün geblieben, obwohl „Swipe-to-Rotate“
+ein Headline-Feature (README) ist.
+
+Neu in `tests/board.test.ts` (Suite „touch listeners via dispatched events“,
+5 Tests): echte `Event`s mit `changedTouches` werden per `dispatchEvent` aufs
+SVG geschickt und nur öffentliches Verhalten geprüft — Zwei-Finger-Geste
+rotiert auf 90° und snappt bei `touchend` auf 120°, `touchcancel` beendet
+ebenfalls mit Snap (50° → 0°), `touchstart` ruft `preventDefault` nur bei zwei
+Fingern, Einzelfinger rotiert nie, `contextmenu` aufs Brett wird verhindert.
+
+Negativkontrolle: `"touchstart"` → `"touchstrat"` in der Registrierung →
+exakt die 3 Zwei-Finger-Tests rot, alle 52 bisherigen Board-Tests grün
+(belegt zusätzlich, dass die Alt-Suite die Registrierung nicht prüfte);
+Mutation revertiert, kein Produktionscode geändert.
+
+Gemessen danach: `board.ts` 97,8 % → **99,2 % Stmts**, Funcs 89,4 % → **100 %**;
+Gesamt-Coverage 97,1 % Stmts / 99,8 % Funcs. Unit 1014/1014 (64 Files),
+E2E 41/41, main.js weiterhin 24.774 B gzip (Gate 33.000). Dieselbe Gelegenheit
+genutzt: README-Qualitätszahlen (959/60 Tests, 37 E2E, alte Coverage- und
+Bundle-Werte) auf den gemessenen Stand gezogen.
