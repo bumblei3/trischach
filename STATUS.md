@@ -1,7 +1,7 @@
 # trischach — Status (Stand: 2026-12-07, HEAD 6dedf81)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **123 Commits** und ist als `v1.7.0` auf GitHub
-veröffentlicht. Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
+`main` enthält seit `v1.6.0` (2026-08-24) **124 Commits** und ist als `v1.8.0` auf GitHub
+veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
 

@@ -113,12 +113,12 @@ describe("game-feedback", () => {
 
   it("generateFeedbackDraft — hängt die Partie an, ohne den Speicher", () => {
     const draft = generateFeedbackDraft(4, "der Solo-Start ist unklar", {
-      version: "1.7.0",
+      version: "1.8.0",
       mode: "Solo Feuer",
       auto: true,
       moves: 12,
     });
-    expect(draft).toContain("- Version: 1.7.0");
+    expect(draft).toContain("- Version: 1.8.0");
     expect(draft).toContain("- Modus: Solo Feuer");
     expect(draft).toContain("- Automatisch: ja");
     expect(draft).toContain("- Züge: 12");

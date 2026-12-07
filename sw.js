@@ -2,7 +2,7 @@
 /* eslint-env serviceworker */
 // Provides offline support and caching for PWA
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `trischach-${CACHE_VERSION}`;
 const STATIC_CACHE = `trischach-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `trischach-dynamic-${CACHE_VERSION}`;

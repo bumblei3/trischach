@@ -385,7 +385,7 @@ function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
 function currentFeedbackContext(): FeedbackContext {
   const names = { fire: "Feuer", water: "Wasser", nature: "Natur" } as const;
   return {
-    version: "1.7.0",
+    version: "1.8.0",
     mode: humanFaction ? `Solo ${names[humanFaction]}` : "Runde zu dritt",
     auto: autoBattleActive,
     moves: game.moveHistory.length,
