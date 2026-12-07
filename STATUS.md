@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **120 Commits** und ist als `v1.7.0` auf GitHub
 veröffentlicht. Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.642 B).
+`tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -195,13 +195,16 @@ Eval-Qualität, und jede Methode, eine bessere zu LERNEN, scheitert an der
 
 - **Bundle-Gate-Historie** (`.github/workflows/ci-cd.yml`): 29000 → 31000 (#141,
   Statistik-Dashboard) → 33000 (Feedback-Kanal). Real heute: main.js **23,6 KB gzip**
-  (gemessen 23.642 B, Marge ~9,4 KB), nachdem puzzle.ts/replay.ts/analysis.ts in eigene Chunks gewandert sind.
+  (gemessen 23.635 B, Marge ~9,4 KB), nachdem puzzle.ts/replay.ts/analysis.ts in eigene Chunks gewandert sind.
   Das Gate läuft im
   `e2e-tests`-Job **vor** den E2E-Tests; ein zu niedriger Wert macht alle offenen PRs
   rot, ohne dass je ein Test lief. Bei Feature-Zuwächsen mitziehen.
 - **`package.json`:** 145 transitive Pseudo-Dependencies entfernt (2026-10-19). Die
   App hat faktisch null Runtime-Dependencies (nur `fs`/`path`/`process` sowie
-  `vite`/`vitest`/`@playwright/test` aus devDeps). `npm audit --omit=dev`: 4 → 0.
+  `vite`/`vitest`/`@playwright/test` aus devDeps). `npm audit`: 0 (komplett, auch
+  devDeps — Stand 2026-12-07 nach dem konsolidierten Bump; `ws`/`cross-spawn`
+  per `npm audit fix` innerhalb der Ranges angehoben). `@vitest/coverage-v8`
+  entfernt (ungenutzt: Provider ist `istanbul`, siehe vitest.config.js).
 - **`tspn-viewer.html` (2026-10-20):** gelöscht (war 42 KB, kaputt — importierte nicht existierende `.js`-Dateien, kein Vite-Entry, nicht deployt). Reparieren oder löschen war die Empfehlung; gelöscht.
 - **`engines`-Feld** ist gesetzt (`>=24 <25`) — siehe Node-Hinweis oben.
 - **Modus-Chunks (2026-10-20):** `puzzle.ts`, `replay.ts` und `analysis.ts` liegen in
