@@ -200,4 +200,195 @@ describe("Game event callbacks", () => {
     expect(onDraw).toHaveBeenCalledTimes(1);
     expect(onDraw).toHaveBeenCalledWith("50move");
   });
+
+  // The tests above cover the combat-king-capture elimination call site
+  // (game.ts onElimination in combat) and the main move-path onGameOver.
+  // The OTHER call sites — checkmate/stalemate elimination, game over via
+  // promotion, onUpdate after promotion/undo — had their `if (cb) cb()`
+  // lines never executed with a callback set. These tests close that gap.
+
+  function setupMatedFire(): Piece {
+    game.rpsEnabled = false;
+    const waterPawn = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(2, 2));
+    game.pieces = [
+      new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 0)),
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(1, 0)),
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(1, -1)),
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1)),
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(-1, 0)),
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(-1, 1)),
+      new Piece(PIECE_TYPE.ROOK, FACTION.WATER, new Hex(0, 3)),
+      waterPawn,
+    ];
+    game._rebuildOccupiedMap();
+    game.currentFactionIdx = 1; // WATER to move
+    game.currentFaction = FACTION.WATER;
+    game.state = GAME_STATE.SELECT_PIECE;
+    return waterPawn;
+  }
+
+  test("onElimination fires when a move checkmates the next faction", () => {
+    const waterPawn = setupMatedFire();
+    const onElimination = vi.fn();
+    game.onElimination = onElimination;
+
+    game.handleCellClick(waterPawn.pos);
+    const result = game.handleCellClick(game.validMoves[0]!)!;
+
+    expect(result.checkmate).toBe(FACTION.FIRE);
+    expect(result.elimination).toBe(FACTION.FIRE);
+    expect(onElimination).toHaveBeenCalledTimes(1);
+    expect(onElimination).toHaveBeenCalledWith(FACTION.FIRE);
+    const fireKing = game.pieces.find(
+      (p) => p.faction === FACTION.FIRE && p.type === PIECE_TYPE.KING,
+    )!;
+    expect(fireKing.alive).toBe(false);
+    expect(game.capturedPieces[FACTION.WATER]).toContain(fireKing);
+    // Water + Nature still alive -> the game continues.
+    expect(result.gameOver).toBeFalsy();
+    expect(game.state).not.toBe(GAME_STATE.GAME_OVER);
+  });
+
+  test("onGameOver fires when checkmate elimination leaves one faction", () => {
+    const waterPawn = setupMatedFire();
+    game.eliminatedFactions.add(FACTION.NATURE);
+    const onElimination = vi.fn();
+    const onGameOver = vi.fn();
+    game.onElimination = onElimination;
+    game.onGameOver = onGameOver;
+
+    game.handleCellClick(waterPawn.pos);
+    const result = game.handleCellClick(game.validMoves[0]!)!;
+
+    expect(result.checkmate).toBe(FACTION.FIRE);
+    expect(result.gameOver).toBe(true);
+    expect(result.winner_faction).toBe(FACTION.WATER);
+    expect(onElimination).toHaveBeenCalledTimes(1);
+    expect(onElimination).toHaveBeenCalledWith(FACTION.FIRE);
+    expect(onGameOver).toHaveBeenCalledTimes(1);
+    expect(onGameOver).toHaveBeenCalledWith(FACTION.WATER);
+    expect(game.state).toBe(GAME_STATE.GAME_OVER);
+  });
+
+  test("onElimination fires when a move stalemates the next faction", () => {
+    game.rpsEnabled = false;
+    const waterKing = new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(7, -7));
+    const firePawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 4));
+    game.pieces = [
+      waterKing,
+      new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 5)),
+      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(-3, 3)),
+      firePawn,
+    ];
+    game._rebuildOccupiedMap();
+    game.currentFactionIdx = 0;
+    game.currentFaction = FACTION.FIRE;
+    game.state = GAME_STATE.SELECT_PIECE;
+
+    const onElimination = vi.fn();
+    game.onElimination = onElimination;
+
+    game.handleCellClick(firePawn.pos);
+    const result = game.handleCellClick(game.validMoves[0]!)!;
+
+    expect(result.stalemate).toBe(FACTION.WATER);
+    expect(result.elimination).toBe(FACTION.WATER);
+    expect(onElimination).toHaveBeenCalledTimes(1);
+    expect(onElimination).toHaveBeenCalledWith(FACTION.WATER);
+    expect(waterKing.alive).toBe(false);
+    // Attribution follows the mover (Fire), not the next faction in turn.
+    expect(game.capturedPieces[FACTION.FIRE]).toContain(waterKing);
+  });
+
+  test("onGameOver fires when a promotion ends the game", () => {
+    for (const p of game.pieces) {
+      if (p.faction !== FACTION.FIRE) p.alive = false;
+    }
+    game.eliminatedFactions.add(FACTION.WATER);
+    game.eliminatedFactions.add(FACTION.NATURE);
+    game._rebuildOccupiedMap();
+
+    const pawn = game.pieces.find(
+      (p) => p.faction === FACTION.FIRE && p.type === PIECE_TYPE.PAWN,
+    )!;
+    game.pendingPromotion = pawn;
+    const onGameOver = vi.fn();
+    game.onGameOver = onGameOver;
+
+    const result = game.completePromotion(PIECE_TYPE.QUEEN)!;
+
+    expect(result.gameOver).toBe(true);
+    expect(result.winner_faction).toBe(FACTION.FIRE);
+    expect(onGameOver).toHaveBeenCalledTimes(1);
+    expect(onGameOver).toHaveBeenCalledWith(FACTION.FIRE);
+    expect(game.state).toBe(GAME_STATE.GAME_OVER);
+  });
+
+  test("onUpdate fires after a normal promotion and the turn advances", () => {
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1));
+    game.pieces = [
+      pawn,
+      new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 0)),
+      new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(-6, 6)),
+      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(2, -2)),
+    ];
+    game._rebuildOccupiedMap();
+    game.pendingPromotion = pawn;
+    const onUpdate = vi.fn();
+    game.onUpdate = onUpdate;
+
+    const result = game.completePromotion(PIECE_TYPE.QUEEN)!;
+
+    expect(pawn.type).toBe(PIECE_TYPE.QUEEN);
+    expect(result.inCheck).toBe(false);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(game.pendingPromotion).toBeNull();
+    expect(game.currentFaction).toBe(FACTION.WATER);
+    expect(game.state).toBe(GAME_STATE.SELECT_PIECE);
+  });
+
+  test("undo fires onUpdate and restore rebuilds capturedPieces from the snapshot", () => {
+    game.rpsEnabled = true;
+    const attacker = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 1));
+    const defender1 = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(0, 0));
+    const defender2 = new Piece(
+      PIECE_TYPE.PAWN,
+      FACTION.NATURE,
+      new Hex(0, -1),
+    );
+    game.pieces = [attacker, defender1, defender2];
+    game._rebuildOccupiedMap();
+    game.currentFactionIdx = 0;
+    game.currentFaction = FACTION.FIRE;
+    game.state = GAME_STATE.SELECT_PIECE;
+
+    // Fire pawn captures both nature pawns in two moves (turn reset between).
+    game.handleCellClick(new Hex(0, 1));
+    game.handleCellClick(new Hex(0, 0));
+    expect(defender1.alive).toBe(false);
+    game.currentFactionIdx = 0;
+    game.currentFaction = FACTION.FIRE;
+    game.state = GAME_STATE.SELECT_PIECE;
+    game.handleCellClick(new Hex(0, 0));
+    game.handleCellClick(new Hex(0, -1));
+    expect(defender2.alive).toBe(false);
+    expect(game.capturedPieces[FACTION.FIRE]).toHaveLength(2);
+
+    const onUpdate = vi.fn();
+    game.onUpdate = onUpdate;
+    const restored = game.undo()!;
+
+    expect(restored).not.toBeNull();
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    // Restore replaced the piece objects — re-find by id.
+    const revived2 = game.pieces.find((p) => p.id === defender2.id)!;
+    expect(revived2.alive).toBe(true);
+    expect(`${revived2.pos.q},${revived2.pos.r}`).toBe("0,-1");
+    const attackerBack = game.pieces.find((p) => p.id === attacker.id)!;
+    expect(`${attackerBack.pos.q},${attackerBack.pos.r}`).toBe("0,0");
+    // The snapshot predates capture #2 but includes capture #1: the
+    // captured list is rebuilt with defender1 only.
+    expect(game.capturedPieces[FACTION.FIRE]).toHaveLength(1);
+    expect(game.capturedPieces[FACTION.FIRE][0]!.id).toBe(defender1.id);
+  });
 });

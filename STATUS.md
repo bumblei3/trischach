@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD f00e3d9 + Replay-Promotion-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD c518c26 + Captured-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **136 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **137 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1017/1017 (64 Files)       |
+| Unit-Tests | `npm test`               | 1023/1023 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.8% Branch |
+| Coverage   | `npm test -- --coverage` | 97.2% Stmts / 88.2% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -631,3 +631,34 @@ Schach lässt dem Bauern keine legalen Züge, der Test scheitert dann aus dem
 falschen Grund. Gemessen danach: `replay.ts` Branch 84,7 % → 86,1 %, Unit
 1017/1017 (64 Files), E2E 41/41, main.js unverändert 24.774 B gzip (Replay ist
 ein Lazy-Chunk).
+
+## Eliminierte Steine dem falschen Capturer zugeordnet (2026-12-07, Bugfix)
+
+Wieder ein echter Bug, diesmal über die unabgedeckten Callback-Aufrufe in
+`game.ts` gefunden: `_selectTarget` ruft `_nextTurn()` **vor** der
+Matt/Patt-Eliminierungs-Schleife auf. Der Push der eliminierten Steine in
+`capturedPieces[this.currentFaction]` lud daher im Bucket der **nächsten**
+Fraktion in der Zugreihenfolge — entgegen dem Kommentar „captured by the
+winning faction“. Beleg (Scratch-Skript, Matt durch Wasser): alle sechs
+Feuer-Steine landeten in `capturedPieces.nature`, `capturedPieces.water` blieb
+leer. Betroffen ist jede Matt-/Patt-Eliminierung (nicht der Kampf-Schlag, der
+korrekt dem Angreifer zuordnet); Anzeige/Statistik geschlagener Steine schrieb
+sie der falschen Fraktion zu, und Snapshots für Undo übernahmen die falsche
+Zuordnung.
+
+Fix: `moverFaction` wird vor `_nextTurn()` gemerkt und der Push nutzt ihn.
+Die Callback-Aufrufe an den übrigen Stellen (Z. 199/222/422/433/689) waren
+zwar korrekt verdrahtet, aber nie mit gesetztem Callback ausgeführt worden —
+Verhalten (`result`/`state`) war getestet, die Verdrahtung nicht (dieselbe
+Lehre wie beim Remis-Dashboard).
+
+Abgesichert mit sechs Tests in `tests/game-callbacks.test.ts`: `onElimination`
+bei Matt (inkl. Attribution an Wasser) und Patt (Attribution an Feuer),
+`onGameOver` bei Matt-Eliminierung bis zur letzten Fraktion und nach
+Promotion, `onUpdate` nach normaler Promotion (inkl. Zugwechsel) sowie
+Undo-`onUpdate` + `capturedPieces`-Wiederaufbau aus einem Snapshot, der
+bereits einen früheren Schlag enthält. Vor dem Fix zwei rot (Attribution und
+eine falsche `inCheck`-Annahme im Test selbst, korrigiert). Gemessen danach:
+`game.ts` hat nur noch ein unabgedecktes Statement (Z. 773, Guard in der
+Angriffs-Klassifikation), Unit 1023/1023 (64 Files), E2E 41/41, main.js
+unverändert 24.774 B gzip.

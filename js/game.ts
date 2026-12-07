@@ -383,7 +383,11 @@ export class Game {
       return result;
     }
 
-    // Next turn
+    // Next turn. Remember the mover first: the checkmate/stalemate scan
+    // below runs AFTER the advance, and eliminated pieces must be recorded
+    // as captured BY THE MOVER — using this.currentFaction at the push
+    // site would credit the NEXT faction in the turn order.
+    const moverFaction = this.currentFaction;
     this._nextTurn();
     this.selectedPiece = null;
     this.state = GAME_STATE.SELECT_PIECE;
@@ -409,12 +413,13 @@ export class Game {
         }
         this.eliminatedFactions.add(checkedFaction);
         // Kill all pieces of the eliminated faction AND record them as
-        // captured by the winning faction, so capturedPieces stays complete.
+        // captured by the mover (the winning faction in a 2-faction
+        // remainder), so capturedPieces stays complete.
         for (const p of this.pieces) {
           // Only still-alive pieces die now; earlier captures already recorded.
           if (p.faction === checkedFaction && p.alive) {
             p.alive = false;
-            this.capturedPieces[this.currentFaction].push(p);
+            this.capturedPieces[moverFaction].push(p);
           }
         }
         this._rebuildOccupiedMap();
