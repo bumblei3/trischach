@@ -11,6 +11,7 @@ import {
 } from "./board.ts";
 import type { Faction, IGame, GameState } from "./types.ts";
 import { retryImport } from "./lazy-retry.ts";
+import { activateDialogFocus, watchDialogOverlay } from "./dialog-focus.ts";
 import type { CoachModule, RpsBuckets } from "./coach-loader";
 import { applySkin, loadSkinId, saveSkinId, SKINS } from "./skins.ts";
 import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
@@ -2226,6 +2227,28 @@ function applyShortcutParams(): void {
 // ─── Auto-Battle Button ────────────────────────────────────────────
 
 function initEventListeners(): void {
+  // Fokus-Fallen für alle modalen Overlays: Settings, Puzzle-/Stats-/
+  // Feedback-Dialoge (ein Element, viele Öffnungsstellen), Promotion und
+  // Tutorial. Der Watcher hängt an der `.visible`-Klasse — egal, welche
+  // Stelle öffnet/schließt, Fokus kommt rein und geht beim Schließen zurück.
+  if (settingsOverlay) {
+    watchDialogOverlay(settingsOverlay, {
+      resolveInitialFocus: (c) =>
+        c.querySelector<HTMLElement>(".settings-tab.active") ??
+        c.querySelector<HTMLElement>(".settings-tab"),
+      // Escape muss auch aus einem Input/Select heraus schließen — der globale
+      // Shortcut-Handler ignoriert Tasten aus Formularfeldern komplett.
+      closeOnEscapeSelector: "#settings-close",
+    });
+  }
+  if (puzzleOverlay) {
+    watchDialogOverlay(puzzleOverlay, {
+      closeOnEscapeSelector: ".puzzle-close-btn, #puzzle-error-close",
+    });
+  }
+  if (promotionOverlay) watchDialogOverlay(promotionOverlay);
+  if (tutorialOverlay) watchDialogOverlay(tutorialOverlay);
+
   const autoBattleBtn = document.getElementById(
     "auto-battle-btn",
   ) as HTMLButtonElement;
@@ -4465,6 +4488,12 @@ function initEventListeners(): void {
       if (isLast) finishTutorial();
       else renderTutorialStep(index + 1);
     });
+    // Inhalt wurde getauscht — Fokus auf den Weiter-Button des neuen Schritts
+    // (das Rückgabe-Ziel bleibt der ursprüngliche Opener).
+    activateDialogFocus(
+      tutorialOverlay,
+      document.getElementById("tutorial-next") as HTMLElement | null,
+    );
   }
 
   function showTutorial(fromStart = true): void {

@@ -247,8 +247,11 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       120° gedrehtem Brett zeigt „Rechts“ auf die dann rechte Nachbarzelle),
       Enter/Space zieht. Zellen-`aria-label` nennt Figur + Fraktion
       („Hex -3,7, Feuer König“), damit ist das Brett auch per Screenreader spielbar.
-- [ ] **Fokusführung in Dialogen** – Modals (Einstellungen, Tutorial, Promotion)
-      setzen noch keinen Fokus und haben keine Fokus-Falle; Escape schließt sie.
+- [x] **Fokusführung in Dialogen** – Settings, Tutorial, Promotion und der
+      Puzzle-/Stats-/Feedback-Dialog trappt den Fokus (Tab zirkuliert),
+      restauriert ihn beim Schließen auf den auslösenden Button und schließt
+      per Escape (auch aus Formularfeldern heraus). Promotion trägt
+      `role="dialog"` mit deutschem Label.
 - [x] **Code-Splitting** – `js/puzzle.ts`, `js/replay.ts` (sowie `analysis.ts`,
       `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
       (`puzzle.js` 4.0 KB, `replay.js` 3.5 KB gzip). `js/game.ts`/`js/opening-book.ts`
