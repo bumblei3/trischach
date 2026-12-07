@@ -4,10 +4,7 @@
  * Runs minimax search off the main thread to prevent UI freezing.
  * Communicates via postMessage:
  *   - Main -> Worker: { type: 'calculate', gameState, faction, depth, personality }
- *   - Main -> Worker: { type: 'startPonder', gameState, opponentFaction }
- *   - Main -> Worker: { type: 'stopPonder' }
  *   - Worker -> Main: { type: 'result', move } or { type: 'progress', depth, score, nodes }
- *   - Worker -> Main: { type: 'ponderMove', move }
  */
 
 import { getValidMoves, PIECE_STRENGTH, PIECE_TYPE } from "./pieces.ts";
@@ -51,12 +48,6 @@ import {
   calculateBestMoveParallel,
   setAIDepth,
   getAIDepth,
-  // Pondering
-  startPondering,
-  stopPondering,
-  getPonderMove,
-  isPondering,
-  setPonderProgressCallback,
   // SEE (Static Exchange Evaluation)
   SEE_PIECE_VALUES,
   getSeeValue,
@@ -114,12 +105,6 @@ export {
   calculateBestMove,
   setAIDepth,
   deserializeGame,
-  // Pondering
-  startPondering,
-  stopPondering,
-  getPonderMove,
-  isPondering,
-  setPonderProgressCallback,
   // SEE (Static Exchange Evaluation)
   SEE_PIECE_VALUES,
   getSeeValue,
@@ -130,10 +115,6 @@ export {
 // ─── Worker Message Handler ────────────────────────────────────────
 
 let _bookBuilt = false;
-
-// Worker-internal pondering state (separate from main thread due to Worker scope)
-let _ponderAbort = false;
-let _ponderWorkerState = null; // Will hold the ponder state object from ai-core
 
 const ctx: Worker = self as unknown as Worker;
 
@@ -212,69 +193,6 @@ ctx.onmessage = function (e: MessageEvent) {
         : null,
       ...(msg.callId !== undefined ? { callId: msg.callId } : {}),
     });
-  } else if (type === "startPonder") {
-    applyIncomingPersonality(personality);
-    // Stop any existing pondering
-    _ponderAbort = true;
-
-    // Start new pondering
-    const game = deserializeGame(gameState!);
-    const opponentFaction = faction!; // In worker context, faction is the opponent to ponder for
-    _ponderAbort = false;
-
-    // Import the ponder state from ai-core (worker has its own module instance)
-    // We'll use the startPondering function which manages its own state
-    startPondering(game, opponentFaction);
-
-    // Set up progress reporting to send updates to main thread
-    setPonderProgressCallback((depth: number, score: number, nodes: number) => {
-      if (!_ponderAbort) {
-        ctx.postMessage({
-          type: "ponderProgress",
-          depth,
-          score,
-          nodes,
-        });
-      }
-    });
-
-    // The startPondering function runs asynchronously via queueMicrotask
-    // We don't wait for it here - it runs in background until stopPonder or abort
-
-    // Signal ready for backward compat
-    setTimeout(() => {
-      if (!_ponderAbort) {
-        ctx.postMessage({ type: "ponderReady" });
-      }
-    }, 50);
-  } else if (type === "stopPonder") {
-    _ponderAbort = true;
-
-    // Get the best move from pondering
-    stopPondering()
-      .then((move) => {
-        if (move) {
-          ctx.postMessage({
-            type: "ponderResult",
-            move: {
-              pieceId: move.piece.id,
-              targetQ: move.target.q,
-              targetR: move.target.r,
-              moveType: move.type,
-              rps: move.rps,
-            },
-          });
-        } else {
-          ctx.postMessage({ type: "ponderResult", move: null });
-        }
-
-        // Clear progress callback
-        setPonderProgressCallback(null);
-      })
-      .catch(() => {
-        ctx.postMessage({ type: "ponderResult", move: null });
-        setPonderProgressCallback(null);
-      });
   } else if (type === "setDepth") {
     setAIDepth(depth ?? getAIDepth());
   } else if (type === "setPersonality") {

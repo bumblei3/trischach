@@ -5,7 +5,7 @@
  * isCheckEscape, progressPenalty, calculateTimeBudget branches, SEE edges,
  * the paranoid-adversarial entry point used by the bench, parallel-search
  * fallbacks, TT-hit reconstruction fallbacks, book-move handling in
- * calculateBestMove, ponder guards, kingmaker/reply helpers, and a few
+ * calculateBestMove, kingmaker/reply helpers, and a few
  * evaluateBoard terms). Assertions encode observed contracts (probed
  * values), not just line coverage.
  */
@@ -57,9 +57,6 @@ import {
   KINGMAKER_RPS_LOSS,
   KINGMAKER_RPS_WIN,
   GAME_WIN_SCORE,
-  startPondering,
-  stopPondering,
-  isPondering,
 } from "../js/ai-core.ts";
 
 // Keep synchronous searches shallow (same pattern as ai-features.test.ts).
@@ -807,31 +804,5 @@ describe("ai-core: kingmakerTerm / replyFaction", () => {
     expect(
       captureReplyPenalty(stub(["water", "nature"], true, 0), FACTION.FIRE),
     ).toBe(0);
-  });
-});
-
-// ─── Ponder guards ─────────────────────────────────────────────────
-
-describe("ai-core: ponder guards", () => {
-  afterEach(() => {
-    void stopPondering();
-  });
-
-  test("a ponder aborted before its microtask runs does not stay active", async () => {
-    const g = startGame();
-    startPondering(g, FACTION.WATER);
-    void stopPondering();
-    await new Promise((r) => setTimeout(r, 30));
-    expect(isPondering()).toBe(false);
-  });
-
-  test("pondering a faction without actions ends immediately", async () => {
-    const g = customGame([
-      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
-      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
-    ]);
-    startPondering(g, FACTION.WATER);
-    await new Promise((r) => setTimeout(r, 30));
-    expect(isPondering()).toBe(false);
   });
 });

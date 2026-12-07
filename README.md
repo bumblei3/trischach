@@ -15,7 +15,6 @@
   - Futility Pruning, Razoring, Null-Move Pruning (R=2)
   - Late Move Reductions (LMR) + Probcut
   - 4 KI-Persönlichkeiten: Ausgewogen, Aggressiv, Defensiv, Taktisch
-  - **Pondering** – Denkt während Gegnerzug
   - **Adaptives Zeitmanagement** – Nutzt gesamte Bedenkzeit intelligent
   - **Web Worker (non-blocking)** – UI bleibt flüssig
 - **Auto Battle Modus:** Engine gegen Engine (alle Fraktionen werden automatisch gespielt)
@@ -155,13 +154,13 @@ npm run typecheck
 npm run lint
 ```
 
-- **1071 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
+- **1060 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
 - **41 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **98.2%** Statements / **89.6%** Branches / **100%** Functions / **98.9%** Lines
-  - `ai-core.ts`: 97.1% Lines · `game.ts`: 99.7% Lines · `game-check.ts`: 100% · `board.ts`: 100% Lines (99.2% Statements, 100% Functions)
+  - Overall: **98.5%** Statements / **90.0%** Branches / **100%** Functions / **99.3%** Lines
+  - `ai-core.ts`: 98.2% Lines · `game.ts`: 99.7% Lines · `game-check.ts`: 100% · `board.ts`: 100% Lines (99.2% Statements, 100% Functions)
   - `js/main.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
   - `js/sounds.ts` ist mit Mock-AudioContext-Tests jetzt in der Coverage (100% Statements/Functions).
@@ -211,7 +210,6 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 - [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (151 Puzzles: 73 Mate-in-1, 78 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
-- [✅] **Pondering** – Denken während Gegnerzug
 - [✅] **Opening Book Expansion** – 12 Styles, Weighted Learning aus Engine-Selbstpartien
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings
@@ -232,6 +230,12 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 - **Endgame Tablebases** – 5 JSONs (~500 KB) + Probe-Hook. Die ≤4-Stein-Probe-Zone
   wird in echten Partien nie erreicht (erste Eliminierung bei 19–30 Steinen) —
   totes Bundle-Gewicht plus irreführende „perfect play"-Doku.
+- **Pondering** – Der Background-Search-Code (ai-core + Worker-Handler) wurde nie
+  aktiviert: `main.ts` rief `startPondering` nie auf (Main-Thread-Variante war
+  auskommentiert, weil sie die UI einfriert, die Worker-Variante wurde nie
+  beauftragt), sodass `stopPondering()` bei jedem Auto-Battle-Zug garantiert
+  `null` lieferte. Entfernt statt als Feature beworben; eine echte
+  Worker-Pondering-Variante bleibt eine mögliche künftige Baustelle.
 
 ### Offen (Solo-Fokus — kein Multiplayer)
 

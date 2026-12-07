@@ -28,10 +28,6 @@ import {
   getPersonality,
   getAIPersonalities,
   buildOpeningBook,
-  // Pondering
-  startPondering,
-  stopPondering,
-  isPondering,
 } from "./ai.ts";
 import {
   learnFromGame,
@@ -656,7 +652,7 @@ let workerReady = false;
 let pendingWorkerCallback: ((move: WorkerMove | null) => void) | null = null;
 
 // Worker pool for parallel root-move search. A single worker is kept for
-// pondering/legacy; the pool is used for the split search. Sized to the
+// the legacy full-search path; the pool is used for the split search. Sized to the
 // hardware concurrency (capped) so we don't oversubscribe the machine.
 const PARALLEL_WORKERS = Math.max(
   1,
@@ -736,11 +732,6 @@ function initAIWorker(): void {
         // This worker's ai-core copy starts at balanced. Push the saved
         // personality once its handler is listening.
         postWorkerPersonality(worker);
-      } else if (type === "ponderReady") {
-        // Worker pondering ready
-      } else if (type === "ponderResult") {
-        // Worker returned a pondered move - could use it
-        console.log("Worker ponder result:", move);
       }
     };
     worker.onerror = (err: ErrorEvent) => {
@@ -749,8 +740,8 @@ function initAIWorker(): void {
     };
     worker.postMessage({ type: "initBook" });
 
-    // Build the parallel search pool (separate workers so pondering on the
-    // legacy worker is never disturbed).
+    // Build the parallel search pool (separate workers so a long legacy
+    // search never blocks the split search).
     for (let i = 0; i < PARALLEL_WORKERS; i++) {
       const poolWorker = spawnWorker();
       if (poolWorker) {
@@ -1634,14 +1625,6 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     addToLog(result);
     if (result.piece) renderer.renderPiece(result.piece);
 
-    // NOTE: main-thread pondering is intentionally skipped. startPondering()
-    // runs a synchronous minimax (up to depth 12) in the calling thread, which
-    // freezes the UI after every human move. True pondering belongs in the AI
-    // Web Worker; the Auto-Battle path already uses calculateBestMoveWorker().
-    // If worker-backed pondering is added later, gate it on `aiWorker &&
-    // workerReady` so it never runs on the main thread.
-    // if (game.state !== GAME_STATE.GAME_OVER) { startPondering(game, game.currentFaction); }
-
     if (result.promotion && game.pendingPromotion) {
       showPromotion(game.pendingPromotion);
     } else {
@@ -1652,9 +1635,6 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     applyRpsHexTitles(null, null);
     addToLog(result);
     showCombat(result);
-
-    // See note above: main-thread pondering skipped to avoid UI freeze.
-    // if (game.state !== GAME_STATE.GAME_OVER) { startPondering(game, game.currentFaction); }
   }
 
   if (
@@ -1886,21 +1866,7 @@ function triggerAutoMove(): void {
     const wasInBook = inBookDyn(game);
     const bookMove = wasInBook ? pickBookMoveDyn(game) : null;
 
-    // Stop pondering and get the best move found
-    const ponderMove = await stopPondering();
-
-    let action;
-    if (ponderMove) {
-      action = {
-        pieceId: ponderMove.piece.id,
-        targetQ: ponderMove.target.q,
-        targetR: ponderMove.target.r,
-        moveType: ponderMove.type,
-        rps: ponderMove.rps,
-      };
-    } else {
-      action = await calculateBestMoveWorker(game, game.currentFaction, 2);
-    }
+    const action = await calculateBestMoveWorker(game, game.currentFaction, 2);
 
     // Stale result? (restart/stop during the search, or the turn moved
     // on) — drop it instead of applying it to whatever game is live now.
@@ -1955,14 +1921,10 @@ function triggerAutoMove(): void {
           }
           updateUI();
 
-          // Main-thread pondering omitted (would freeze UI); see note in
-          // handleCellClick. Auto-Battle uses the AI Web Worker via
-          // calculateBestMoveWorker() for move computation.
           triggerAutoMove();
         } else {
           updateUI();
 
-          // Main-thread pondering omitted (see note above).
           triggerAutoMove();
         }
       } else if (result && result.action === "combat") {
@@ -2400,10 +2362,6 @@ function initEventListeners(): void {
     if (autoBattleActive) {
       autoBattleBtn.textContent = "⏹ Automatisch stoppen";
       autoBattleBtn.classList.add("active");
-      // NOTE: main-thread pondering (startPondering) intentionally omitted here
-      // too — it runs a synchronous minimax (depth up to 12) in the calling
-      // thread and would freeze the UI before the first auto-move is computed.
-      // Auto-Battle uses calculateBestMoveWorker() (the AI Web Worker) instead.
       triggerAutoMove();
     } else {
       autoBattleBtn.textContent = "🤖 Automatisch";

@@ -54,13 +54,6 @@ import {
   setAITimeLimit,
   setAIPersonality,
   getAIPersonalities,
-  // Pondering
-  startPondering,
-  stopPondering,
-  getPonderMove,
-  isPondering,
-  PonderState,
-  setPonderProgressCallback,
   // SEE (Static Exchange Evaluation)
   SEE_PIECE_VALUES,
   getSeeValue,
@@ -178,13 +171,6 @@ export {
   setAIDepth,
   getAIDepth,
   setAITimeLimit,
-  // Pondering
-  startPondering,
-  stopPondering,
-  getPonderMove,
-  isPondering,
-  PonderState,
-  setPonderProgressCallback,
   // SEE (Static Exchange Evaluation)
   SEE_PIECE_VALUES,
   getSeeValue,

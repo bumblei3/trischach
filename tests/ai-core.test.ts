@@ -15,9 +15,6 @@ import {
   getAllActions,
   evaluateBoard,
   computeZobristHash,
-  startPondering,
-  // @ts-expect-error — internal state singleton for timeout-path testing
-  PonderState,
 } from "../js/ai-core.ts";
 
 function createStartingGame(): Game {

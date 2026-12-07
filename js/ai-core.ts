@@ -132,8 +132,8 @@ export let TIME_LIMIT_MS = 5000;
 // per-node deadline sampling, this guarantees the search thread/fork returns
 // even on slow runtimes (e.g. CI on a shared runner) where one deep iteration
 // can exceed the soft budget and would otherwise block the process.
-// 1500 statt 4000: passt zur neuen Budget-Skala (150-900 ms je Zug, Pondern
-// 3x) — ein einzelner Zug darf den Spieler nicht sekundenlang warten lassen.
+// 1500 statt 4000: passt zur neuen Budget-Skala (150-900 ms je Zug) —
+// ein einzelner Zug darf den Spieler nicht sekundenlang warten lassen.
 export const MAX_SEARCH_MS = 1500;
 
 export function setAIDepth(depth: number): void {
@@ -1848,8 +1848,8 @@ export let nodesSearched = 0;
  * state (transposition table, killer moves, history heuristic, node counter).
  *
  * The module-level search globals (`searchStart` / `searchDeadline`) are only
- * initialised by the high-level entry points (`iterativeDeepening`,
- * `startPondering`). A bare `minimax` call therefore inherits stale globals —
+ * initialised by the high-level entry points (`iterativeDeepening`).
+ * A bare `minimax` call therefore inherits stale globals —
  * typically a deadline in the past — and immediately returns the timeout
  * branch (`action: null`). Tests and any caller wanting a single deterministic
  * `minimax` search must call `beginSearch()` first.
@@ -1874,7 +1874,7 @@ export function beginSearch(timeBudgetMs = MAX_SEARCH_MS): void {
  * @param beta - Beta bound
  * @param maximizingFaction - Faction we're evaluating from
  * @param currentFaction - Faction to move
- * @param deadline - Optional custom deadline (for pondering)
+ * @param deadline - Optional custom deadline override
  */
 export function minimax(
   game: IGame,
@@ -2857,282 +2857,6 @@ export function calculateBestMove(
   }
 
   return iterativeDeepening(game, faction);
-}
-
-// ─── Pondering ──────────────────────────────────────────────────
-// AI thinks during opponent's turn to gain extra search time
-
-// Pondering state (shared between main thread and worker)
-interface PonderState {
-  active: boolean;
-  game: IGame | null;
-  opponentFaction: Faction | null;
-  maximizingFaction: Faction | null;
-  searchDeadline: number;
-  timeBudget: number;
-  bestMove: AIAction | null;
-  bestScore: number;
-  currentDepth: number;
-  nodesSearched: number;
-  aborted: boolean;
-  killerMoves: Record<string, boolean>;
-  historyTable: Record<string, number>;
-}
-
-const ponderState: PonderState = {
-  active: false,
-  game: null,
-  opponentFaction: null,
-  maximizingFaction: null,
-  searchDeadline: 0,
-  timeBudget: 0,
-  bestMove: null,
-  bestScore: -Infinity,
-  currentDepth: 0,
-  nodesSearched: 0,
-  aborted: false,
-  killerMoves: {},
-  historyTable: {},
-};
-
-export const PonderState = ponderState;
-
-/**
- * Start pondering - begins background search for the opponent's likely moves.
- * Called when it's the opponent's turn (after human move or in auto-battle).
- * The search runs with extended time budget and can be interrupted.
- */
-export function startPondering(game: IGame, opponentFaction: Faction): void {
-  // Stop any existing pondering
-  if (ponderState.active) {
-    stopPondering();
-  }
-
-  // Validate game state
-  const actions = getAllActions(game, opponentFaction);
-  if (actions.length === 0) {
-    return; // No legal moves for opponent
-  }
-
-  // Set up pondering state
-  ponderState.active = true;
-  ponderState.game = game;
-  ponderState.opponentFaction = opponentFaction;
-  ponderState.maximizingFaction = opponentFaction; // We evaluate from opponent's perspective
-  ponderState.timeBudget = calculateTimeBudget(game) * 3; // 3x normal budget for pondering
-  ponderState.searchDeadline = Date.now() + ponderState.timeBudget;
-  ponderState.bestMove = null;
-  ponderState.bestScore = -Infinity;
-  ponderState.currentDepth = 0;
-  ponderState.nodesSearched = 0;
-  ponderState.aborted = false;
-  ponderState.killerMoves = {};
-  ponderState.historyTable = {};
-
-  // Start the pondering search asynchronously
-  // We use a microtask to not block the caller
-  queueMicrotask(() => runPonderSearch());
-}
-
-/**
- * Internal: Run iterative deepening search for pondering.
- * This is a simplified version of iterativeDeepening that updates shared state.
- * Uses setTimeout to yield control back to the event loop.
- */
-async function runPonderSearch(): Promise<void> {
-  const { game, opponentFaction, maximizingFaction, timeBudget } = ponderState;
-
-  // Sync the shared (module-level) deadline/start so minimax/quiesce hard-cap
-  // checks apply to the pondering search too.
-  searchStart = Date.now();
-  searchDeadline = searchStart + Math.min(timeBudget, MAX_SEARCH_MS);
-
-  // These should be non-null when pondering is active
-  if (!game || !opponentFaction || !maximizingFaction || ponderState.aborted)
-    return;
-
-  const actions = getAllActions(game, opponentFaction);
-  if (actions.length === 0) {
-    ponderState.active = false;
-    return;
-  }
-
-  // Quick check: if only one move, store it immediately
-  if (actions.length === 1) {
-    ponderState.bestMove = actions[0] ?? null;
-    ponderState.bestScore = evaluateBoard(game, maximizingFaction);
-    return;
-  }
-
-  // Estimate max depth we can reach (similar to iterativeDeepening)
-  const MAX_DEPTH_CAP = 12;
-  let prevScore = 0;
-
-  for (let depth = 1; depth <= MAX_DEPTH_CAP; depth++) {
-    if (
-      ponderState.aborted ||
-      Date.now() > ponderState.searchDeadline - timeBudget * 0.15
-    ) {
-      break;
-    }
-
-    ponderState.currentDepth = depth;
-
-    // Aspiration windows
-    let alpha, beta;
-    if (depth <= 1) {
-      alpha = -Infinity;
-      beta = Infinity;
-    } else {
-      const windowSize = 50;
-      alpha = prevScore - windowSize;
-      beta = prevScore + windowSize;
-    }
-
-    // Search at this depth
-    let result: SearchResult;
-    try {
-      result = minimax(
-        game,
-        depth,
-        alpha,
-        beta,
-        maximizingFaction,
-        opponentFaction,
-        ponderState.searchDeadline,
-      );
-    } catch (e) {
-      if (e instanceof Error && e.message === "ponder-aborted") {
-        break;
-      }
-      throw e;
-    }
-
-    if (result.timeout) {
-      break;
-    }
-
-    // Research if aspiration window failed
-    if (result.score <= alpha) {
-      result = minimax(
-        game,
-        depth,
-        -Infinity,
-        beta,
-        maximizingFaction,
-        opponentFaction,
-        ponderState.searchDeadline,
-      );
-    } else if (result.score >= beta) {
-      result = minimax(
-        game,
-        depth,
-        alpha,
-        Infinity,
-        maximizingFaction,
-        opponentFaction,
-        ponderState.searchDeadline,
-      );
-    }
-
-    if (
-      !result.timeout &&
-      (result.score <= -Infinity + 1 || result.score >= Infinity - 1)
-    ) {
-      result = minimax(
-        game,
-        depth,
-        -Infinity,
-        Infinity,
-        maximizingFaction,
-        opponentFaction,
-        ponderState.searchDeadline,
-      );
-    }
-
-    if (!result.timeout && result.action) {
-      ponderState.bestMove = result.action;
-      ponderState.bestScore = result.score;
-      prevScore = result.score;
-      // Keep the per-ponder node counter in sync with the module-level
-      // search counter (minimax increments `nodesSearched` directly, but
-      // ponderState.nodesSearched was never updated — it stayed 0, so the
-      // progress callback reported a bogus node count).
-      ponderState.nodesSearched = nodesSearched;
-
-      // Progress callback for UI (optional)
-      if (typeof reportPonderProgress === "function") {
-        reportPonderProgress(depth, result.score, ponderState.nodesSearched);
-      }
-    } else if (result.timeout) {
-      break;
-    }
-
-    // Increment TT age for next depth (same as iterativeDeepening)
-    ttNewSearch();
-
-    // Yield control back to event loop to allow stopPondering to be called
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  }
-
-  // Pondering complete (either finished depths or time ran out / aborted)
-  // Keep bestMove in state for stopPondering() to retrieve
-}
-
-/**
- * Stop pondering and return the best move found so far.
- * When the opponent actually moves, we call this to get the pre-computed move.
- */
-export async function stopPondering(): Promise<AIAction | null> {
-  if (!ponderState.active) {
-    return null;
-  }
-
-  // Signal abort to search loop
-  ponderState.aborted = true;
-  ponderState.active = false;
-
-  // Small delay to allow search loop to exit gracefully
-  await new Promise((resolve) => setTimeout(resolve, 0));
-
-  const move = ponderState.bestMove;
-
-  // Clear state
-  ponderState.game = null;
-  ponderState.opponentFaction = null;
-  ponderState.maximizingFaction = null;
-  ponderState.killerMoves = {};
-  ponderState.historyTable = {};
-
-  return move;
-}
-
-/**
- * Get the current best ponder move without stopping pondering.
- * Useful for UI display or debugging.
- */
-export function getPonderMove(): AIAction | null {
-  return ponderState.bestMove;
-}
-
-/**
- * Check if pondering is currently active.
- */
-export function isPondering(): boolean {
-  return ponderState.active;
-}
-
-/**
- * Optional progress callback - can be set by consumer (main thread or worker)
- * to receive depth/score updates during pondering.
- */
-export let reportPonderProgress:
-  ((depth: number, score: number, nodes: number) => void) | null = null;
-
-export function setPonderProgressCallback(
-  callback: ((depth: number, score: number, nodes: number) => void) | null,
-): void {
-  reportPonderProgress = callback;
 }
 
 // Re-export learning functions

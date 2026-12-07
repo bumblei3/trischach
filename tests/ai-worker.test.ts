@@ -997,12 +997,10 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
     };
 
     // A shared spy array that stays active for the ENTIRE test (including
-    // async messages emitted via setTimeout / queueMicrotask, e.g. the
-    // ponderReady / ponderProgress / ponderResult protocol). The previous
+    // async messages emitted via setTimeout / queueMicrotask). The previous
     // per-call spy restored the real postMessage immediately after the
     // synchronous handler returned, so any message posted from a timer/microtask
-    // was lost. The worker relies on async messages (startPonder posts
-    // ponderReady via setTimeout), so the spy must outlive the handler call.
+    // was lost, so the spy must outlive the handler call.
     let posted: any[] = [];
     let originalPost: ((msg: any) => void) | null = null;
 
@@ -1014,9 +1012,6 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
 
     afterEach(() => {
       workerCtx.postMessage = originalPost;
-      // Always stop any pondering the test may have left running, so the
-      // background search can't bleed into the next test or block the suite.
-      workerCtx.onmessage!({ data: { type: "stopPonder" } } as MessageEvent);
       workerCtx.onmessage!({
         data: { type: "setPersonality", personality: "balanced" },
       } as MessageEvent);
@@ -1158,64 +1153,6 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
       expect(res).toBeDefined();
       expect(res.move).toBeNull();
     });
-
-    test("'startPonder' then 'stopPonder' posts ponderReady + ponderProgress + ponderResult", async () => {
-      // Use a real starting position so the pondering faction (WATER) has
-      // genuine legal moves and the iterative-deepening search actually runs
-      // (the worker's startPondering short-circuits to no-op when the faction
-      // has zero actions, which would never fire ponderProgress).
-      const g = new Game();
-      g.init(generateBoard());
-      const gameState = g as unknown as IGame;
-
-      // Begin pondering for FIRE's opponent (WATER). The worker tracks its own
-      // ponder state; the afterEach hook stops any lingering pondering so the
-      // suite stays clean.
-      runHandler({ type: "startPonder", gameState, faction: FACTION.WATER });
-
-      // ponderReady is signalled via setTimeout(…, 50). Under CI contention
-      // the worker thread can be heavily starved, so allow a generous window.
-      const deadlineReady = Date.now() + 5000;
-      while (Date.now() < deadlineReady) {
-        if (posted.find((m) => m.type === "ponderReady")) break;
-        await new Promise((r) => setTimeout(r, 25));
-      }
-      expect(posted.find((m) => m.type === "ponderReady")).toBeDefined();
-
-      // Poll until the ponder progress callback has fired (after depth 1 of
-      // the search). The search is deterministic but its wall-clock duration
-      // depends on runner load; give it a generous window so the test is not
-      // flaky under CI contention (the suite's test timeout is 15000ms).
-      const deadlineProgress = Date.now() + 15000;
-      while (Date.now() < deadlineProgress) {
-        if (posted.find((m) => m.type === "ponderProgress")) break;
-        await new Promise((r) => setTimeout(r, 25));
-      }
-
-      // Stop and collect the committed ponder move.
-      runHandler({ type: "stopPonder" });
-      // stopPonder is async (stopPondering().then); let the microtask flush.
-      await new Promise((r) => setTimeout(r, 0));
-
-      const progress = posted.find((m) => m.type === "ponderProgress");
-      // Progress is expected in a normal run, but under severe CI thread
-      // starvation the iterative-deepening search may not report an interim
-      // progress message before stopPonder commits the result. In that case
-      // tolerate the missing progress and still assert the committed result.
-      if (progress) {
-        expect(progress.depth).toBeGreaterThanOrEqual(1);
-        expect(typeof progress.score).toBe("number");
-        expect(progress.nodes).toBeGreaterThan(0);
-      }
-
-      const result = posted.find((m) => m.type === "ponderResult");
-      expect(result).toBeDefined();
-      expect(result.move).not.toBeNull();
-      expect(result.move).toHaveProperty("pieceId");
-      expect(result.move).toHaveProperty("targetQ");
-      expect(result.move).toHaveProperty("targetR");
-      expect(result.move).toHaveProperty("moveType");
-    }, 15000);
 
     test("'setPersonality' updates the worker personality state", () => {
       expect(() =>

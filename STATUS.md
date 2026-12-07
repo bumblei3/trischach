@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 6043131 + Restore-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD bd50e8a + Ponder-Removal)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **148 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **149 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.403 B).
+`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.345 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1071/1071 (64 Files)       |
+| Unit-Tests | `npm test`               | 1060/1060 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.6% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
+| Coverage   | `npm test -- --coverage` | 98.5% Stmts / 90.0% Branch |
+| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -955,3 +955,30 @@ Snapshot-State gehören). Abgesichert per Callback-Test: Promotion →
 Snapshot) → erneut promovieren ruft den Callback ein zweites Mal auf.
 Vorher rot (1 statt 2 Aufrufe). Gemessen: Unit 1071/1071 (64 Files),
 E2E 41/41, main.js unverändert 25.403 B gzip.
+
+## Pondering entfernt: totes Feature, falsche Werbung (2026-12-07)
+
+Das Pondering war ein Phantom-Feature: `main.ts` rief `startPondering`
+nie auf (die beiden Aufrufstellen waren auskommentiert, weil die
+Main-Thread-Variante die UI einfriert), und die Worker-Variante wurde
+nie beauftragt — trotzdem wartete `triggerAutoMove` bei **jedem**
+Auto-Battle-Zug auf `stopPondering()` (garantiert `null`, also nur ein
+unnötiges await) und die README warb damit („Denkt während Gegnerzug“,
+Roadmap als erledigt markiert). Dazu kamen ~270 Zeilen
+Ponder-State-Maschinerie in `ai-core.ts`, die `startPonder`/`stopPonder`-
+Handler im Worker und elf Tests, die ausschließlich diesen toten Pfad
+prüften.
+
+Entfernt (Muster wie NNUE/Tablebase): Ponder-Sektion in `ai-core.ts`,
+Worker-Handler und Re-Exports in `ai-worker.ts`/`ai.ts`, Ponder-Branch
+in `triggerAutoMove` (direkt `calculateBestMoveWorker`), die
+auskommentierten Aufrufe und `ponderReady`/`ponderResult`-Log-Zweige in
+`main.ts`, die Ponder-Tests in `ai-features`/`ai-core-coverage`/
+`ai-worker`. README wirbt nicht mehr damit; Eintrag unter „Bewusst
+entfernt“ vermerkt die Entscheidung. Eine echte Worker-Pondering-Variante
+bleibt eine mögliche künftige Baustelle — dann mit Bench-Nachweis statt
+Prosa.
+
+Gemessen: Unit 1060/1060 (11 Ponder-Tests entfernt), E2E 41/41,
+Gesamt-Coverage 98,5 %/90,0 %/100 % (ai-core ohne die toten Zeilen
+98,2 % Lines), main.js 25.345 B gzip.
