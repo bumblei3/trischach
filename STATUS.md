@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 99c23f0)
+# trischach — Status (Stand: 2026-12-07, HEAD be979b9)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **120 Commits** und ist als `v1.7.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **122 Commits** und ist als `v1.7.0` auf GitHub
 veröffentlicht. Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 904/904 (59 Files)         |
+| Unit-Tests | `npm test`               | 955/955 (60 Files)         |
 | E2E        | `npm run test:e2e`       | 37/37                      |
-| Coverage   | `npm test -- --coverage` | 92.8% Stmts / 82.3% Branch |
+| Coverage   | `npm test -- --coverage` | 96.5% Stmts / 87.2% Branch |
 | Build      | `npm run build`          | grün, main ≈ 23.6 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -265,6 +265,29 @@ eine TSPN-Partie geladen wird). Jetzt richtig herum:
 - Abgesichert: `tests/control-labels.test.ts` (Button vor dem Container, Panel
   dahinter, kein Toast-Guard mehr) und `tests-e2e/analyze-current.spec.ts`
   (Ergebnis ohne geladene Partie, Controls bleiben versteckt, Neustart räumt auf).
+
+## ai-core-Coverage gehoben (2026-12-07)
+
+`ai-core.ts` war mit 87,0 % Stmts / 76,4 % Branch die schwächste Datei im Repo.
+Neue `tests/ai-core-coverage.test.ts` (51 Tests) deckt die bisher ungetesteten
+exportierten Helfer und Einstiegspunkte ab: Tie-Break- und
+Persönlichkeits-Getter, TT (`ttProbe`/`ttStore`/`ttStats`, Bounds,
+Kollisionen, Age-Sweep), `isCheckEscape`/`getCheckEscapeType` (Flucht,
+Schachgeber-Schlag, Block), `progressPenalty`, Zeitbudget-Zweige
+(Schach/<5 Züge/>40 Züge), SEE-Kanten, das nur vom Bench genutzte
+Adversarial-/Parallel-Entry (`iterativeDeepeningAdversarial`,
+`searchRootSubset`), TT-Rekonstruktions-Fälle in `minimax`,
+Buchzug-Handling in `calculateBestMove`, Ponder-Guards,
+Kingmaker-/Reply-Helfer und Eval-Terme (Bauernfortschritt, 2v1-RPS).
+Zusätzlich toter Code entfernt: `getZobristPieceKey` war ein nie genutztes
+Duplikat von `getZobristPieceKeyAt`.
+
+Gemessen danach: `ai-core.ts` **96,0 % Stmts / 86,8 % Branch / 100 % Funcs /
+97,1 % Lines** (vorher 87,0 / 76,4 / 91,6 / 89,0), Gesamt-Coverage
+96,5 % / 87,2 %. Übrig bleiben 53 Zeilen — konzentriert auf
+Ponder-Aspiration/-Timing-Pfade und Search-Pruning-Interna
+(Futility/Razoring/Probcut/LMR-Re-Search); die sind wall-clock-abhängig und
+wurden bewusst nicht mit Timing-Tricks erzwungen.
 
 ## Mess-Integrität
 
