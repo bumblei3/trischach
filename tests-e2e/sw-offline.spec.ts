@@ -32,6 +32,9 @@ const MIME: Record<string, string> = {
 test("PWA: service worker installs and the board renders offline", async ({
   page,
 }) => {
+  // CI-Runner sind deutlich langsamer (Vite-Dev-Server läuft parallel) —
+  // Precache-Polling großzügig dimensionieren statt 20 s.
+  test.setTimeout(120_000);
   test.skip(
     !existsSync(join(DIST, "index.html")),
     "dist/ fehlt — erst `npm run build` (CI baut vor Playwright)",
@@ -85,7 +88,8 @@ test("PWA: service worker installs and the board renders offline", async ({
       "/puzzle.js",
     ];
     let precacheReady = false;
-    for (let attempt = 0; attempt < 40; attempt++) {
+    let lastMissing: string[] = [...wanted];
+    for (let attempt = 0; attempt < 120; attempt++) {
       const probe = await page
         .evaluate(async (w) => {
           const reg = await navigator.serviceWorker.getRegistration();
@@ -99,18 +103,21 @@ test("PWA: service worker installs and the board renders offline", async ({
             installing: reg?.installing?.state ?? null,
             cacheNames: (await caches.keys()).length,
             urls: urls.length,
-            wantedFound: w.filter((x) => urls.some((u) => u.endsWith(x)))
-              .length,
+            missing: w.filter((x) => !urls.some((u) => u.endsWith(x))),
           };
         }, wanted)
-        .catch((e) => ({ error: String(e) }));
-      if ("wantedFound" in probe && probe.wantedFound === wanted.length) {
+        .catch((e) => ({ error: String(e), missing: [...wanted] }));
+      if ("missing" in probe) lastMissing = probe.missing;
+      if ("missing" in probe && probe.missing.length === 0) {
         precacheReady = true;
         break;
       }
       await page.waitForTimeout(500);
     }
-    expect(precacheReady, "Precache wurde nicht vollständig").toBe(true);
+    expect(
+      precacheReady,
+      `Precache wurde nicht vollständig (fehlend: ${lastMissing.join(", ")})`,
+    ).toBe(true);
 
     // Der Precache muss den kompletten Chunk-Satz des Builds enthalten.
     const precached = await page.evaluate(async (subpath) => {
