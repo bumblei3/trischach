@@ -3886,7 +3886,39 @@ function initEventListeners(): void {
   function loadLearnState(): LearnState | null {
     try {
       const stored = localStorage.getItem(LEARN_STATE_KEY);
-      if (stored) return JSON.parse(stored);
+      if (!stored) return null;
+      // Validate field by field: a truncated/hand-edited state must not
+      // wedge the resume loop (stats null crashes inside playGame's
+      // setTimeout chain and the promise never resolves).
+      const raw = JSON.parse(stored) as Partial<LearnState>;
+      const games = Number(raw.games);
+      if (!Number.isFinite(games) || games <= 0) return null;
+      const num = (v: unknown, dflt: number): number => {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? n : dflt;
+      };
+      const strArr = (v: unknown): string[] =>
+        Array.isArray(v)
+          ? v.filter((x): x is string => typeof x === "string")
+          : [];
+      const statsRaw = (raw.stats ?? {}) as Partial<LearnState["stats"]>;
+      const completed = Math.floor(num(raw.completedGames, 0));
+      return {
+        games: Math.floor(games),
+        depth: num(raw.depth, 4),
+        maxMoves: num(raw.maxMoves, 300),
+        personalities: strArr(raw.personalities),
+        completedGames: Math.min(Math.max(0, completed), Math.floor(games)),
+        stats: {
+          fire: num(statsRaw.fire, 0),
+          water: num(statsRaw.water, 0),
+          nature: num(statsRaw.nature, 0),
+          draws: num(statsRaw.draws, 0),
+        },
+        currentGameIdx: num(raw.currentGameIdx, 0),
+        personalitiesOrder: strArr(raw.personalitiesOrder),
+        isRunning: raw.isRunning === true,
+      };
     } catch (e) {
       console.warn("Failed to load learn state:", e);
     }
@@ -3954,7 +3986,7 @@ function initEventListeners(): void {
         await import("./ai-core.ts");
       const { Game } = await import("./game.ts");
       const { generateBoard } = await import("./board.ts");
-      const { learnFromGame, getLearnedData } =
+      const { learnFromGame, learningWinnerFaction, getLearnedData } =
         await import("./opening-book.ts");
 
       setAIDepth(depth);
@@ -3984,26 +4016,20 @@ function initEventListeners(): void {
           let moveCount = 0;
 
           function makeMove() {
-            if (game.state === "game_over" || moveCount >= maxMoves) {
-              // Learn from this game
-              let winnerFaction: "fire" | "water" | "nature" | null = null;
-              if (game.state === "game_over") {
-                const alive = game.pieces.filter((p: Piece) => p.alive);
-                if (alive.length === 1) {
-                  const winner = alive[0];
-                  if (winner) {
-                    winnerFaction = winner.faction as
-                      "fire" | "water" | "nature";
-                    stats[winnerFaction]++;
-                  } else {
-                    stats.draws++;
-                  }
-                } else {
-                  stats.draws++;
-                }
-              } else {
-                stats.draws++;
-              }
+            const finished =
+              game.state === "game_over" ||
+              game.state === "draw_repetition" ||
+              game.state === "draw_50move";
+
+            function finishGame() {
+              // Winner from ELIMINATED factions (exactly one alive), not
+              // from piece count — the winner usually has many pieces left.
+              const winnerFaction =
+                game.state === "game_over"
+                  ? learningWinnerFaction(game.eliminatedFactions)
+                  : null;
+              if (winnerFaction) stats[winnerFaction]++;
+              else stats.draws++;
 
               if (gameHistory.length > 0) {
                 learnFromGame(gameHistory, winnerFaction);
@@ -4030,12 +4056,16 @@ function initEventListeners(): void {
               saveLearnState(state);
 
               resolve();
+            }
+
+            if (finished || moveCount >= maxMoves) {
+              finishGame();
               return;
             }
 
             const action = calculateBestMove(game, game.currentFaction);
             if (!action) {
-              resolve();
+              finishGame();
               return;
             }
 
@@ -4167,7 +4197,7 @@ function initEventListeners(): void {
         await import("./ai-core.ts");
       const { Game } = await import("./game.ts");
       const { generateBoard } = await import("./board.ts");
-      const { learnFromGame, getLearnedData } =
+      const { learnFromGame, learningWinnerFaction, getLearnedData } =
         await import("./opening-book.ts");
 
       setAIDepth(depth);
@@ -4194,26 +4224,20 @@ function initEventListeners(): void {
           let moveCount = 0;
 
           function makeMove() {
-            if (game.state === "game_over" || moveCount >= maxMoves) {
-              // Learn from this game
-              let winnerFaction: "fire" | "water" | "nature" | null = null;
-              if (game.state === "game_over") {
-                const alive = game.pieces.filter((p: Piece) => p.alive);
-                if (alive.length === 1) {
-                  const winner = alive[0];
-                  if (winner) {
-                    winnerFaction = winner.faction as
-                      "fire" | "water" | "nature";
-                    stats[winnerFaction]++;
-                  } else {
-                    stats.draws++;
-                  }
-                } else {
-                  stats.draws++;
-                }
-              } else {
-                stats.draws++;
-              }
+            const finished =
+              game.state === "game_over" ||
+              game.state === "draw_repetition" ||
+              game.state === "draw_50move";
+
+            function finishGame() {
+              // Winner from ELIMINATED factions (exactly one alive), not
+              // from piece count — the winner usually has many pieces left.
+              const winnerFaction =
+                game.state === "game_over"
+                  ? learningWinnerFaction(game.eliminatedFactions)
+                  : null;
+              if (winnerFaction) stats[winnerFaction]++;
+              else stats.draws++;
 
               if (gameHistory.length > 0) {
                 learnFromGame(gameHistory, winnerFaction);
@@ -4240,12 +4264,16 @@ function initEventListeners(): void {
               saveLearnState(state);
 
               resolve();
+            }
+
+            if (finished || moveCount >= maxMoves) {
+              finishGame();
               return;
             }
 
             const action = calculateBestMove(game, game.currentFaction);
             if (!action) {
-              resolve();
+              finishGame();
               return;
             }
 

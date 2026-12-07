@@ -232,6 +232,54 @@ describe("Main UI & Events", () => {
     expect(byId("auto-battle-btn").classList.contains("active")).toBe(false);
   });
 
+  test("auto-battle learning run finishes and reports the max-moves draw", async () => {
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({
+        abGames: 1,
+        abDepth: 1,
+        abMaxMoves: 5,
+        abPersonalities: ["balanced"],
+      }),
+    );
+    await import("../js/main.ts");
+    byId("run-auto-battle-learning").click();
+    await vi.advanceTimersByTimeAsync(60000);
+
+    const result = byId("ab-result");
+    expect(result.textContent).toContain("Fertig! 1 Spiele gespielt");
+    expect(result.textContent).toContain("Unentschieden: 1");
+  });
+
+  test("corrupt learn state is repaired on resume instead of wedging", async () => {
+    // stats:null used to crash inside playGame's setTimeout chain
+    // (stats.draws++ on null) and the run's promise never resolved.
+    localStorage.setItem(
+      "trischach-auto-battle-learn-state",
+      JSON.stringify({
+        isRunning: true,
+        games: 1,
+        completedGames: 0,
+        depth: 1,
+        maxMoves: 5,
+        personalities: ["balanced"],
+        personalitiesOrder: ["balanced"],
+        stats: null,
+      }),
+    );
+    await import("../js/main.ts");
+
+    const resumeBtn = byId("resume-auto-battle-learning") as HTMLButtonElement;
+    expect(resumeBtn.style.display).toBe("inline-block");
+    resumeBtn.click();
+    await vi.advanceTimersByTimeAsync(60000);
+
+    expect(byId("ab-result").textContent).toContain(
+      "Fortgesetzt & abgeschlossen",
+    );
+    expect(byId("ab-result").textContent).toContain("Unentschieden: 1");
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

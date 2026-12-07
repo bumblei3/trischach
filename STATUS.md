@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 54b4f24 + Stale-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 815a3a8 + Learning-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **144 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **145 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,1 KB gzip** (gemessen 25.057 B).
+`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.294 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1064/1064 (64 Files)       |
+| Unit-Tests | `npm test`               | 1068/1068 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.1 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -855,3 +855,37 @@ feuern (Callback hängt am ersten await), Restart klicken, alle Timer
 settlen lassen — Move-Log muss leer bleiben, Status ist der frische
 Anfangszustand. Vor dem Fix rot (1 Eintrag im frischen Spiel). Gemessen:
 Unit 1064/1064 (64 Files), E2E 41/41, main.js 25.057 B gzip.
+
+## Learning-Schleife: falscher Gewinner, hängende Draws, Crash bei korruptem State (2026-12-07, Bugfix)
+
+Drei Fehler in beiden duplizierten `playGame`-Schleifen (Run + Resume) der
+Auto-Battle-Learning-Funktion:
+
+1. **Gewinner falsch bestimmt.** Die Finish-Logik prüfte
+   `alive.length === 1` über die lebenden **Steine** — der Gewinner hat fast
+   immer mehr als einen Stein übrig, also landete praktisch jede entschiedene
+   Partie als Draw in der Statistik, und `learnFromGame` bekam
+   `winnerFaction = null` und schrieb falsche Outcomes ins Eröffnungsbuch.
+2. **Draws hingen.** `draw_repetition`/`draw_50move` waren kein
+   Finish-Kriterium: Die Schleife rechnete bis `maxMoves` weiter
+   (`handleCellClick` ist im Draw-Zustand ein No-op, `moveCount` zählt
+   trotzdem hoch) — bei Tiefe 4 minutenlanges Weiterrechnen statt sofortiger
+   Draw-Wertung. Ein `null`-Move der Engine (kein legaler Zug) resolvite
+   ohne Statistik, Lernen und Fortschritt.
+3. **Korrupter Learn-State crashte den Resume.** `loadLearnState` gab das
+   JSON ungeprüft zurück; `stats: null` warf im `setTimeout`-Callback
+   (`stats.draws++` auf null) — die aufhängende Promise ließ den
+   Fortschrittsbalken für immer stehen (Negativkontrolle per Stash:
+   `TypeError: Cannot read properties of null (reading 'draws')`).
+
+Fix: `learningWinnerFaction()` in `opening-book.ts` bestimmt den Gewinner
+aus den eliminierten Fraktionen (genau eine lebende Fraktion); beide
+Schleifen teilen eine `finishGame()`-Logik (Draw-Zustände inklusive,
+`!action` läuft durchs selbe Finish); `loadLearnState` validiert
+feldweise (endliche Zahlen, `completedGames` geklemmt, Stats mit
+Defaults, Arrays gefiltert).
+
+Abgesichert: Helper-Tests; Learning-Lauf in `main.test.ts` (1 Spiel,
+`maxMoves` 5 → „Fertig!“ + Unentschieden 1); Resume mit `stats:null`-Seed
+läuft zu „Fortgesetzt & abgeschlossen“ durch statt zu crashen. Gemessen:
+Unit 1068/1068 (64 Files), E2E 41/41, main.js 25.294 B gzip.

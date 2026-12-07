@@ -555,6 +555,24 @@ export { OPENING_BOOK };
 // ---------------------------------------------------------------------------
 // Weighted learning from game results
 
+/**
+ * Winner of a finished learning game, derived from the ELIMINATED factions
+ * — not from surviving pieces. The winner usually still has many pieces
+ * alive, so a piece-count check (`alive.length === 1`) misclassifies
+ * almost every decisive game as a draw and teaches the book outcome
+ * "draw" for games somebody won. Returns null unless exactly one
+ * faction is alive.
+ */
+export function learningWinnerFaction(
+  eliminated: Iterable<Faction | string>,
+): Faction | null {
+  const dead = new Set(eliminated);
+  const alive = (["fire", "water", "nature"] as const).filter(
+    (f) => !dead.has(f),
+  );
+  return alive.length === 1 ? alive[0]! : null;
+}
+
 /** Update opening book weights based on a completed game */
 export function learnFromGame(
   gameHistory: GameHistoryEntry[],

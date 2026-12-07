@@ -35,6 +35,7 @@ import {
   boardHash,
   parseMove,
   learnFromGame,
+  learningWinnerFaction,
   getLearnedData,
   saveLearnedData,
   loadLearnedData,
@@ -1456,5 +1457,21 @@ describe("Opening Book: loadLearnedData advanced", () => {
 
     const variations = APP_BOOK.get("testhash#0")!;
     expect(variations[0]!.weight).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("learningWinnerFaction", () => {
+  test("exactly one surviving faction is the winner", () => {
+    expect(learningWinnerFaction(["water", "nature"])).toBe("fire");
+    expect(learningWinnerFaction(["fire", "nature"])).toBe("water");
+    expect(learningWinnerFaction(["fire", "water"])).toBe("nature");
+    // Any iterable of faction-like strings works (Set from Game).
+    expect(learningWinnerFaction(new Set(["water", "nature"]))).toBe("fire");
+  });
+
+  test("zero or two surviving factions are not a win (draw)", () => {
+    expect(learningWinnerFaction([])).toBeNull();
+    expect(learningWinnerFaction(["water"])).toBeNull();
+    expect(learningWinnerFaction(["fire", "water", "nature"])).toBeNull();
   });
 });
