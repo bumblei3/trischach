@@ -472,20 +472,7 @@ export const ZOBRIST_ELIMINATED_KEYS = ZOBRIST_FACTIONS.map(() =>
 export const ZOBRIST_RPS_KEY = zobristRng.next();
 
 // ─── Zobrist Key Access Helpers ──────────────────────────────────
-// TypeScript doesn't track array bounds, so we use these helpers for safe access
-
-// Get piece key from 3D array with bounds checking
-function getZobristPieceKey(
-  ptIdx: number,
-  facIdx: number,
-  sqIdx: number,
-): bigint {
-  // ptIdx, facIdx, sqIdx already validated by callers
-  const pieceKeys = ZOBRIST_PIECE_KEYS[ptIdx]! as bigint[][];
-  const factionKeys = pieceKeys[facIdx]! as bigint[];
-  // sqIdx validated by callers
-  return factionKeys[sqIdx] as bigint;
-}
+// TypeScript doesn't track array bounds, so we use this helper for safe access
 
 // Get piece key for updateZobristHash (from destination index)
 function getZobristPieceKeyAt(

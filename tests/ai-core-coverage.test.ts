@@ -1,0 +1,837 @@
+/**
+ * ai-core-coverage.test.ts — contract tests for exported ai-core helpers
+ * and entry points that no other test file exercised (measured via
+ * coverage-final.json: tie-break/personality getters, TT probe/store/stats,
+ * isCheckEscape, progressPenalty, calculateTimeBudget branches, SEE edges,
+ * the paranoid-adversarial entry point used by the bench, parallel-search
+ * fallbacks, TT-hit reconstruction fallbacks, book-move handling in
+ * calculateBestMove, ponder guards, kingmaker/reply helpers, and a few
+ * evaluateBoard terms). Assertions encode observed contracts (probed
+ * values), not just line coverage.
+ */
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { Game } from "../js/game.ts";
+import { generateBoard, FACTION } from "../js/board.ts";
+import { PIECE_TYPE, Piece } from "../js/pieces.ts";
+import { Hex } from "../js/hex.ts";
+import { pickBookMove } from "../js/opening-book.ts";
+import type { AIAction, Faction, PieceType } from "../js/types.ts";
+import {
+  calculateBestMove,
+  calculateBestMoveParallel,
+  searchRootSubset,
+  beginSearch,
+  calculateTimeBudget,
+  setAITimeLimit,
+  setTieBreakMode,
+  getTieBreakMode,
+  getPersonalities,
+  getAIPersonalities,
+  setPersonality,
+  getPersonality,
+  ttClear,
+  ttStats,
+  ttStore,
+  ttProbe,
+  ttNewSearch,
+  isCheckEscape,
+  getCheckEscapeType,
+  progressPenalty,
+  resultHexKey,
+  REVERSAL_PENALTY,
+  SEEN_POSITION_PENALTY,
+  computeZobristHash,
+  minimax,
+  minimaxAdversarial,
+  iterativeDeepeningAdversarial,
+  setAIDepth,
+  quickSee,
+  see,
+  getSeeValue,
+  evaluateBoard,
+  getAllActions,
+  rebuildOccupiedMap,
+  kingmakerTerm,
+  replyFaction,
+  captureReplyPenalty,
+  KINGMAKER_RPS_LOSS,
+  KINGMAKER_RPS_WIN,
+  GAME_WIN_SCORE,
+  startPondering,
+  stopPondering,
+  isPondering,
+} from "../js/ai-core.ts";
+
+// Keep synchronous searches shallow (same pattern as ai-features.test.ts).
+setAIDepth(2);
+
+// Book lookups stubbed (real implementation spread through) so the
+// book-move handling in calculateBestMove can be driven deterministically.
+vi.mock("../js/opening-book.ts", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    pickBookMove: vi.fn(() => null),
+  };
+});
+const mockPickBookMove = vi.mocked(pickBookMove);
+
+function startGame(): Game {
+  const g = new Game();
+  g.init(generateBoard());
+  return g;
+}
+
+function piece(type: PieceType, faction: Faction, q: number, r: number): Piece {
+  return new Piece(type, faction, new Hex(q, r));
+}
+
+function customGame(pieces: Piece[], current: Faction = FACTION.FIRE): Game {
+  const g = startGame();
+  g.pieces = pieces;
+  g._rebuildOccupiedMap();
+  g.currentFaction = current;
+  g.rpsEnabled = false;
+  return g;
+}
+
+function isLegalAction(
+  game: Game,
+  faction: Faction,
+  mv: AIAction | null,
+): boolean {
+  if (!mv) return false;
+  return getAllActions(game, faction).some(
+    (a) => a.piece.id === mv.piece.id && a.target.equals(mv.target),
+  );
+}
+
+/** A Map whose get() always reports `visits` seen positions. */
+function alwaysSeenHistory(visits: number): Map<string, number> {
+  const m = new Map<string, number>();
+  Object.defineProperty(m, "get", { value: () => visits });
+  return m;
+}
+
+beforeEach(() => {
+  mockPickBookMove.mockClear();
+});
+
+// ─── Tie-break mode ────────────────────────────────────────────────
+
+describe("ai-core: tie-break mode", () => {
+  afterEach(() => setTieBreakMode(true));
+
+  test("deterministic by default; setter/getter round-trip", () => {
+    expect(getTieBreakMode()).toBe(true);
+    setTieBreakMode(false);
+    expect(getTieBreakMode()).toBe(false);
+    setTieBreakMode(true);
+    expect(getTieBreakMode()).toBe(true);
+  });
+
+  test("random tie-break mode still returns a legal greedy move", () => {
+    const g = startGame();
+    setTieBreakMode(false);
+    const mv = calculateBestMove(g, FACTION.FIRE);
+    expect(mv).not.toBeNull();
+    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
+  });
+
+  test("deterministic mode is reproducible across calls", () => {
+    const g = startGame();
+    setTieBreakMode(true);
+    const a = calculateBestMove(g, FACTION.FIRE);
+    const b = calculateBestMove(g, FACTION.FIRE);
+    expect(a?.piece.id).toBe(b?.piece.id);
+    expect(a?.target.equals(b!.target)).toBe(true);
+  });
+});
+
+// ─── Personalities ─────────────────────────────────────────────────
+
+describe("ai-core: personality getters", () => {
+  afterEach(() => setPersonality("balanced"));
+
+  test("getPersonalities lists every profile with German name/description", () => {
+    const list = getPersonalities();
+    expect(list.length).toBeGreaterThanOrEqual(4);
+    const keys = list.map((p) => p.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const p of list) {
+      expect(p.name.length).toBeGreaterThan(0);
+      expect(p.description.length).toBeGreaterThan(0);
+    }
+    expect(keys).toContain("balanced");
+  });
+
+  test("getAIPersonalities is the same view as getPersonalities", () => {
+    expect(getAIPersonalities()).toEqual(getPersonalities());
+  });
+
+  test("every listed key is accepted by setPersonality", () => {
+    for (const p of getPersonalities()) {
+      expect(setPersonality(p.key)).toBe(true);
+      expect(getPersonality()).toBe(p.key);
+    }
+  });
+});
+
+// ─── Transposition table ───────────────────────────────────────────
+
+describe("ai-core: transposition table", () => {
+  const mv = {
+    pieceId: "fire-king-1",
+    targetKey: "1,0",
+    type: "move" as const,
+  };
+
+  beforeEach(() => ttClear());
+
+  test("empty table reports zeroed stats with 0% hit rate", () => {
+    const s = ttStats();
+    expect(s.used).toBe(0);
+    expect(s.size).toBeGreaterThan(0);
+    expect(s.loadFactor).toBe("0.0%");
+    expect(s.stores).toBe(0);
+    expect(s.hitRate).toBe("0%");
+  });
+
+  test("exact store then probe returns score and stored move", () => {
+    ttStore(12345n, 3, 777, "exact", mv);
+    const s = ttStats();
+    expect(s.used).toBe(1);
+    expect(s.stores).toBe(1);
+    // stores > 0 flips the hitRate format branch (0 hits yet).
+    expect(s.hitRate).toBe("0.0%");
+    const hit = ttProbe(12345n, 2, -Infinity, Infinity);
+    expect(hit).not.toBeNull();
+    expect(hit).toMatchObject({ score: 777, flag: "exact" });
+  });
+
+  test("probe deeper than stored depth returns bounds, not a hit", () => {
+    ttStore(12345n, 3, 777, "exact", mv);
+    const res = ttProbe(12345n, 5, -1000, 1000);
+    expect(res).toMatchObject({ alpha: -1000, beta: 1000 });
+    expect(res).toMatchObject({ bestMove: mv });
+  });
+
+  test("lower-bound entry raises alpha; upper-bound entry lowers beta", () => {
+    ttStore(999n, 3, 500, "lower", mv);
+    expect(ttProbe(999n, 2, 0, 1000)).toMatchObject({ alpha: 500, beta: 1000 });
+    ttStore(555n, 3, 500, "upper", mv);
+    expect(ttProbe(555n, 2, 0, 1000)).toMatchObject({ alpha: 0, beta: 500 });
+  });
+
+  test("lower bound past beta cuts off with the stored score", () => {
+    ttStore(999n, 3, 500, "lower", mv);
+    expect(ttProbe(999n, 2, 0, 400)).toMatchObject({
+      score: 500,
+      flag: "lower",
+    });
+  });
+
+  test("unknown hash probes to null", () => {
+    expect(ttProbe(424242n, 1, -Infinity, Infinity)).toBeNull();
+  });
+
+  test("storing into an occupied slot counts a collision", () => {
+    const size = BigInt(ttStats().size);
+    ttStore(7n, 3, 10, "exact", mv);
+    ttStore(7n + size, 3, 20, "exact", mv); // same slot index
+    expect(ttStats().collisions).toBe(1);
+  });
+
+  test("age sweep evicts stale entries", () => {
+    ttStore(7n, 3, 10, "exact", mv);
+    for (let i = 0; i < 40; i++) ttNewSearch();
+    expect(ttStats().used).toBe(0);
+  });
+});
+
+// ─── Check escape ──────────────────────────────────────────────────
+
+describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
+  function rookCheckGame(): Game {
+    return customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.ROOK, FACTION.WATER, 0, 3),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+  }
+  const act = (
+    p: Piece,
+    q: number,
+    r: number,
+    type: "move" | "attack" = "move",
+  ): AIAction => ({
+    piece: p,
+    target: new Hex(q, r),
+    type,
+    rps: "neutral",
+  });
+
+  test("not in check: no escape, type 0", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+    ]);
+    const king = g.pieces[0]!;
+    expect(isCheckEscape(g, FACTION.FIRE, act(king, 1, 0))).toBe(false);
+    expect(getCheckEscapeType(g, FACTION.FIRE, act(king, 1, 0))).toBe(0);
+  });
+
+  test("king stepping off the rook file escapes; staying on it does not", () => {
+    const g = rookCheckGame();
+    const king = g.pieces.find(
+      (p) => p.type === "king" && p.faction === "fire",
+    )!;
+    expect(isCheckEscape(g, FACTION.FIRE, act(king, 1, 0))).toBe(true);
+    expect(isCheckEscape(g, FACTION.FIRE, act(king, 0, 1))).toBe(false);
+    expect(getCheckEscapeType(g, FACTION.FIRE, act(king, 1, 0))).toBe(2);
+    // isCheckEscape simulates and undoes: the real position is untouched.
+    expect(king.pos.equals(new Hex(0, 0))).toBe(true);
+  });
+
+  test("capturing the checker is escape type 3", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.WATER, 1, 0),
+      piece(PIECE_TYPE.ROOK, FACTION.FIRE, 1, -1),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    const rook = g.pieces.find((p) => p.type === "rook")!;
+    const capture = act(rook, 1, 0, "attack");
+    expect(isCheckEscape(g, FACTION.FIRE, capture)).toBe(true);
+    expect(getCheckEscapeType(g, FACTION.FIRE, capture)).toBe(3);
+  });
+
+  test("capturing a non-checker is not an escape (type 0)", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.ROOK, FACTION.WATER, 0, 3),
+      piece(PIECE_TYPE.PAWN, FACTION.WATER, 2, -1),
+      piece(PIECE_TYPE.ROOK, FACTION.FIRE, 2, 0),
+    ]);
+    const rook = g.pieces.find(
+      (p) => p.type === "rook" && p.faction === "fire",
+    )!;
+    expect(
+      getCheckEscapeType(g, FACTION.FIRE, act(rook, 2, -1, "attack")),
+    ).toBe(0);
+  });
+
+  test("blocking the line between king and rook is escape type 1", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.ROOK, FACTION.WATER, 0, 3),
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, 1),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    const pawn = g.pieces.find((p) => p.type === "pawn")!;
+    const block = act(pawn, 0, 1);
+    expect(isCheckEscape(g, FACTION.FIRE, block)).toBe(true);
+    expect(getCheckEscapeType(g, FACTION.FIRE, block)).toBe(1);
+  });
+
+  test("target on the king square is not a block (zero direction)", () => {
+    const g = rookCheckGame();
+    g.pieces.push(piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, 1));
+    g._rebuildOccupiedMap();
+    const pawn = g.pieces.find((p) => p.type === "pawn")!;
+    expect(getCheckEscapeType(g, FACTION.FIRE, act(pawn, 0, 0))).toBe(0);
+  });
+});
+
+// ─── Progress penalty / resultHexKey ───────────────────────────────
+
+describe("ai-core: progressPenalty", () => {
+  function reversalGame(): { g: Game; reverse: AIAction } {
+    const g = startGame();
+    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
+    const from = new Hex(fire.pos.q, fire.pos.r);
+    const cells = [...(g.boardCells?.keys() ?? [])];
+    const toKey = cells.find((k) => k !== from.key)!;
+    const [tq, tr] = toKey.split(",").map(Number) as [number, number];
+    const to = new Hex(tq, tr);
+    g.moveHistory.push({ action: "move", piece: fire, from, to });
+    fire.pos = to;
+    rebuildOccupiedMap(g);
+    return {
+      g,
+      reverse: { piece: fire, target: from, type: "move", rps: "neutral" },
+    };
+  }
+
+  test("quiet reversing move pays REVERSAL_PENALTY; a capture does not", () => {
+    const { g, reverse } = reversalGame();
+    expect(progressPenalty(g, reverse, false)).toBe(REVERSAL_PENALTY);
+    expect(progressPenalty(g, reverse, true)).toBe(0);
+  });
+
+  test("no reversal and no seen history: zero penalty", () => {
+    const g = startGame();
+    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
+    const quiet: AIAction = {
+      piece: fire,
+      target: new Hex(0, 1),
+      type: "move",
+      rps: "neutral",
+    };
+    expect(progressPenalty(g, quiet, false)).toBe(0);
+  });
+
+  test("seen position pays SEEN_POSITION_PENALTY per visit (quiet only)", () => {
+    const g = startGame();
+    (
+      g as unknown as { _positionHistory: Map<string, number> }
+    )._positionHistory = alwaysSeenHistory(3);
+    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
+    const quiet: AIAction = {
+      piece: fire,
+      target: new Hex(0, 1),
+      type: "move",
+      rps: "neutral",
+    };
+    expect(progressPenalty(g, quiet, false)).toBe(SEEN_POSITION_PENALTY * 3);
+    expect(progressPenalty(g, quiet, true)).toBe(0);
+  });
+});
+
+describe("ai-core: resultHexKey edges", () => {
+  test("undefined/null/empty/number inputs coerce to null", () => {
+    expect(resultHexKey(undefined)).toBeNull();
+    expect(resultHexKey(null as never)).toBeNull();
+    expect(resultHexKey({} as never)).toBeNull();
+    expect(resultHexKey(42 as never)).toBeNull();
+  });
+
+  test("plain {key} objects win; negative string coords pass through", () => {
+    expect(resultHexKey({ key: "5,-1" } as never)).toBe("5,-1");
+    expect(resultHexKey("-3,4")).toBe("-3,4");
+  });
+});
+
+// ─── Time budget ───────────────────────────────────────────────────
+
+describe("ai-core: calculateTimeBudget", () => {
+  beforeEach(() => setAITimeLimit(5000));
+  afterEach(() => setAITimeLimit(200));
+
+  test("few legal moves adds 150ms", () => {
+    const few = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    expect(getAllActions(few, FACTION.FIRE).length).toBeLessThan(5);
+    // <=8 pieces tier (600) + 150 for <5 legal moves.
+    expect(calculateTimeBudget(few)).toBe(750);
+  });
+
+  test("king in check adds another 150ms over the same position unaligned", () => {
+    const aligned = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.WATER, 2, 0),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    const unaligned = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.WATER, 2, 1),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    expect(calculateTimeBudget(aligned) - calculateTimeBudget(unaligned)).toBe(
+      150,
+    );
+  });
+
+  test("more than 40 legal moves subtracts 50ms", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.FIRE, -3, 1),
+      piece(PIECE_TYPE.QUEEN, FACTION.FIRE, 1, 2),
+      piece(PIECE_TYPE.QUEEN, FACTION.FIRE, -1, -3),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    expect(getAllActions(g, FACTION.FIRE).length).toBeGreaterThan(40);
+    // <=8 pieces tier (600) - 50 for >40 moves.
+    expect(calculateTimeBudget(g)).toBe(550);
+  });
+});
+
+// ─── SEE / quickSee ────────────────────────────────────────────────
+
+describe("ai-core: SEE edges", () => {
+  test("unknown attacker type stops the recapture loop at the victim value", () => {
+    const g = startGame();
+    const victim = piece(PIECE_TYPE.PAWN, FACTION.WATER, 1, 0);
+    const ghost = { type: "bogus-type" } as unknown as Piece;
+    // score = pawn value * 10; recapture value of the ghost type is 0 -> break.
+    expect(
+      see(g, ghost, victim, FACTION.FIRE, FACTION.WATER, "advantage"),
+    ).toBe(getSeeValue("pawn") * 10);
+  });
+
+  test("RPS-disadvantaged SEE is minus ten times the attacker value", () => {
+    const g = startGame();
+    const attacker = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 0);
+    const victim = piece(PIECE_TYPE.QUEEN, FACTION.WATER, 1, 0);
+    expect(
+      see(g, attacker, victim, FACTION.FIRE, FACTION.WATER, "disadvantage"),
+    ).toBe(-getSeeValue("pawn") * 10);
+  });
+
+  test("quickSee: neutral same-faction, disadvantage, advantage, non-attack", () => {
+    const g = startGame(); // rpsEnabled defaults to true
+    const firePawn = g.pieces.find(
+      (p) => p.faction === "fire" && p.type === "pawn",
+    )!;
+    const ownPawn = g.pieces.find(
+      (p) => p.faction === "fire" && p.type === "pawn" && p.id !== firePawn.id,
+    )!;
+    const neutral: AIAction = {
+      piece: firePawn,
+      target: ownPawn.pos,
+      type: "attack",
+      rps: "neutral",
+    };
+    // (100 - 100/10) * 50
+    expect(quickSee(g, neutral)).toBe(4500);
+
+    const quiet: AIAction = {
+      piece: firePawn,
+      target: new Hex(0, 1),
+      type: "move",
+      rps: "neutral",
+    };
+    expect(quickSee(g, quiet)).toBe(0);
+
+    const duel = customGame([
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.PAWN, FACTION.WATER, 1, 0),
+      piece(PIECE_TYPE.PAWN, FACTION.NATURE, 0, 1),
+    ]);
+    duel.rpsEnabled = true;
+    const fp = duel.pieces.find((p) => p.faction === "fire")!;
+    const wp = duel.pieces.find((p) => p.faction === "water")!;
+    const np = duel.pieces.find((p) => p.faction === "nature")!;
+    // Water beats fire: suicidal capture.
+    expect(
+      quickSee(duel, {
+        piece: fp,
+        target: wp.pos,
+        type: "attack",
+        rps: "disadvantage",
+      }),
+    ).toBe(-10000);
+    // Fire beats nature: (100 - 10) * 100.
+    expect(
+      quickSee(duel, {
+        piece: fp,
+        target: np.pos,
+        type: "attack",
+        rps: "advantage",
+      }),
+    ).toBe(9000);
+  });
+});
+
+// ─── Adversarial / parallel entry points ───────────────────────────
+
+describe("ai-core: adversarial and parallel search entry points", () => {
+  function smallGame(): Game {
+    return customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.FIRE, 0, -2),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+      piece(PIECE_TYPE.QUEEN, FACTION.WATER, 2, 0),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+  }
+
+  test("iterativeDeepeningAdversarial returns a legal move and leaves the game untouched", () => {
+    const g = smallGame();
+    const before = g.pieces
+      .map((p) => `${p.id}@${p.pos.key}:${p.alive}`)
+      .join("|");
+    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
+    expect(mv).not.toBeNull();
+    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
+    expect(
+      g.pieces.map((p) => `${p.id}@${p.pos.key}:${p.alive}`).join("|"),
+    ).toBe(before);
+  });
+
+  test("minimaxAdversarial scores a finite value within the window", () => {
+    const g = smallGame();
+    beginSearch(5000);
+    const res = minimaxAdversarial(
+      g,
+      1,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    expect(Number.isFinite(res.score)).toBe(true);
+  });
+
+  test("both entry points return null when the faction has no actions", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    expect(iterativeDeepeningAdversarial(g, FACTION.FIRE)).toBeNull();
+    expect(calculateBestMoveParallel(g, FACTION.FIRE, 2, 2)).toBeNull();
+  });
+
+  test("calculateBestMoveParallel finds a legal move", () => {
+    const g = smallGame();
+    const mv = calculateBestMoveParallel(g, FACTION.FIRE, 2, 2);
+    expect(mv).not.toBeNull();
+    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
+  });
+
+  test("searchRootSubset on an empty subset is -Infinity with no action", () => {
+    const g = smallGame();
+    beginSearch(5000);
+    const res = searchRootSubset(g, FACTION.FIRE, [], 2);
+    expect(res.score).toBe(-Infinity);
+    expect(res.action).toBeNull();
+  });
+});
+
+// ─── Minimax TT-hit reconstruction / game over ─────────────────────
+
+describe("ai-core: minimax TT reconstruction fallbacks", () => {
+  beforeEach(() => ttClear());
+
+  test("stored move whose piece is gone reconstructs to null at stored score", () => {
+    const g = startGame();
+    const hash = computeZobristHash(g);
+    // beginSearch clears the TT, so store after it.
+    beginSearch(5000);
+    ttStore(hash, 3, 42, "exact", {
+      pieceId: "does-not-exist",
+      targetKey: "1,0",
+      type: "move",
+    });
+    const res = minimax(
+      g,
+      1,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    expect(res.score).toBe(42);
+    expect(res.action).toBeNull();
+  });
+
+  test("stored move with an unparseable target reconstructs to null", () => {
+    const g = startGame();
+    const king = g.pieces.find(
+      (p) => p.faction === "fire" && p.type === "king",
+    )!;
+    const hash = computeZobristHash(g);
+    beginSearch(5000);
+    ttStore(hash, 3, 43, "exact", {
+      pieceId: king.id,
+      targetKey: "x,y",
+      type: "move",
+    });
+    const res = minimax(
+      g,
+      1,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    expect(res.score).toBe(43);
+    expect(res.action).toBeNull();
+  });
+
+  test("game_over position returns a finite leaf score with no action", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+    ]);
+    (g as unknown as { state: string }).state = "game_over";
+    beginSearch(5000);
+    const res = minimax(
+      g,
+      1,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    expect(res.action).toBeNull();
+    expect(Number.isFinite(res.score)).toBe(true);
+  });
+});
+
+// ─── Book move handling + greedy seen-history ──────────────────────
+
+describe("ai-core: calculateBestMove book handling", () => {
+  test("a legal book move is played verbatim", () => {
+    const g = startGame();
+    const a = getAllActions(g, FACTION.FIRE)[0]!;
+    mockPickBookMove.mockReturnValueOnce({ piece: a.piece, target: a.target });
+    const mv = calculateBestMove(g, FACTION.FIRE);
+    expect(mv?.piece.id).toBe(a.piece.id);
+    expect(mv?.target.equals(a.target)).toBe(true);
+  });
+
+  test("an illegal book move is ignored in favour of search", () => {
+    const g = startGame();
+    const king = g.pieces.find(
+      (p) => p.faction === "fire" && p.type === "king",
+    )!;
+    const ownQueen = g.pieces.find(
+      (p) => p.faction === "fire" && p.type === "queen",
+    )!;
+    mockPickBookMove.mockReturnValueOnce({ piece: king, target: ownQueen.pos });
+    const mv = calculateBestMove(g, FACTION.FIRE);
+    expect(mv).not.toBeNull();
+    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
+  });
+
+  test("seen-history penalty does not break greedy choice", () => {
+    const g = startGame();
+    (
+      g as unknown as { _positionHistory: Map<string, number> }
+    )._positionHistory = alwaysSeenHistory(3);
+    const mv = calculateBestMove(g, FACTION.FIRE);
+    expect(mv).not.toBeNull();
+    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
+  });
+});
+
+// ─── evaluateBoard terms ───────────────────────────────────────────
+
+describe("ai-core: evaluateBoard pawn / 2v1 terms", () => {
+  test("an advanced own pawn evaluates higher than a home pawn", () => {
+    const mk = (q: number, r: number) =>
+      evaluateBoard(
+        customGame([
+          piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+          piece(PIECE_TYPE.PAWN, FACTION.FIRE, q, r),
+          piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+          piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+        ]),
+        FACTION.FIRE,
+      );
+    expect(mk(0, -3)).toBeGreaterThan(mk(0, 1));
+  });
+
+  test("an advanced enemy pawn evaluates lower from our perspective", () => {
+    const mk = (q: number) =>
+      evaluateBoard(
+        customGame([
+          piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+          piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+          piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+          piece(PIECE_TYPE.PAWN, FACTION.NATURE, q, 2 - q),
+        ]),
+        FACTION.FIRE,
+      );
+    expect(mk(3)).toBeLessThan(mk(-2));
+  });
+
+  test("2v1: RPS-advantaged opponent pair evaluates higher than disadvantaged", () => {
+    const mk = (enemy: Faction, eliminated: Faction) => {
+      const g = customGame([
+        piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+        piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 1),
+        piece(PIECE_TYPE.KING, enemy, 2, -2),
+      ]);
+      g.rpsEnabled = true;
+      g.eliminatedFactions = new Set<Faction>([eliminated]);
+      return evaluateBoard(g, FACTION.FIRE);
+    };
+    // Fire beats nature (+150 branch) vs loses to water (-200 branch),
+    // material RPS multipliers push the same direction.
+    expect(mk(FACTION.NATURE, FACTION.WATER)).toBeGreaterThan(
+      mk(FACTION.WATER, FACTION.NATURE),
+    );
+  });
+});
+
+// ─── Kingmaker / reply helpers (stub games) ────────────────────────
+
+describe("ai-core: kingmakerTerm / replyFaction", () => {
+  const stub = (eliminated: Faction[], rpsEnabled = true, idx = 0) =>
+    ({
+      eliminatedFactions: new Set<Faction>(eliminated),
+      rpsEnabled,
+      currentFactionIdx: idx,
+    }) as unknown as Game;
+
+  test("own faction eliminated: -GAME_WIN_SCORE; sole survivor: +GAME_WIN_SCORE", () => {
+    expect(kingmakerTerm(stub(["fire"]), FACTION.FIRE)).toBe(-GAME_WIN_SCORE);
+    expect(kingmakerTerm(stub(["water", "nature"]), FACTION.FIRE)).toBe(
+      GAME_WIN_SCORE,
+    );
+  });
+
+  test("three alive or RPS off: no kingmaker term", () => {
+    expect(kingmakerTerm(stub([]), FACTION.FIRE)).toBe(0);
+    expect(kingmakerTerm(stub(["water"], false), FACTION.FIRE)).toBe(0);
+  });
+
+  test("2v1 RPS advantage/disadvantage pay the kingmaker constants", () => {
+    // Fire beats nature, loses to water.
+    expect(kingmakerTerm(stub(["water"]), FACTION.FIRE)).toBe(
+      KINGMAKER_RPS_WIN,
+    );
+    expect(kingmakerTerm(stub(["nature"]), FACTION.FIRE)).toBe(
+      -KINGMAKER_RPS_LOSS,
+    );
+  });
+
+  test("replyFaction skips eliminated and self; null when nobody is left", () => {
+    expect(replyFaction(stub([], true, 0), FACTION.FIRE)).toBe(FACTION.WATER);
+    expect(replyFaction(stub(["water"], true, 0), FACTION.FIRE)).toBe(
+      FACTION.NATURE,
+    );
+    expect(
+      replyFaction(stub(["water", "nature"], true, 0), FACTION.FIRE),
+    ).toBeNull();
+    expect(
+      captureReplyPenalty(stub(["water", "nature"], true, 0), FACTION.FIRE),
+    ).toBe(0);
+  });
+});
+
+// ─── Ponder guards ─────────────────────────────────────────────────
+
+describe("ai-core: ponder guards", () => {
+  afterEach(() => {
+    void stopPondering();
+  });
+
+  test("a ponder aborted before its microtask runs does not stay active", async () => {
+    const g = startGame();
+    startPondering(g, FACTION.WATER);
+    void stopPondering();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(isPondering()).toBe(false);
+  });
+
+  test("pondering a faction without actions ends immediately", async () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
+    ]);
+    startPondering(g, FACTION.WATER);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(isPondering()).toBe(false);
+  });
+});
