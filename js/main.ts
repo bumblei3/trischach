@@ -2374,7 +2374,17 @@ function initEventListeners(): void {
   const undoBtn = document.getElementById("undo-btn") as HTMLButtonElement;
   undoBtn?.addEventListener("click", () => {
     const snap = game.undo();
-    if (snap) updateUI();
+    if (!snap) return;
+    // Undo invalidates in-flight async continuations (engine search,
+    // combat overlay timer): bump the generation like restartGame does
+    // so their stale guards drop results computed for the pre-undo
+    // position instead of applying them to the reverted one. Then
+    // restart the auto-battle chain — the dropped search would
+    // otherwise leave it silently dead while the button claims active.
+    cancelSoloSearch();
+    document.getElementById("combat-overlay")?.classList.remove("visible");
+    updateUI();
+    if (autoBattleActive) triggerAutoMove();
   });
 
   const rpsToggle = document.getElementById("rps-toggle") as HTMLInputElement;

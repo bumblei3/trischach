@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD bd50e8a + Ponder-Removal)
+# trischach — Status (Stand: 2026-12-07, HEAD db18f68 + Undo-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **149 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **150 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.345 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.362 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1060/1060 (64 Files)       |
+| Unit-Tests | `npm test`               | 1061/1061 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.5% Stmts / 90.0% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -982,3 +982,30 @@ Prosa.
 Gemessen: Unit 1060/1060 (11 Ponder-Tests entfernt), E2E 41/41,
 Gesamt-Coverage 98,5 %/90,0 %/100 % (ai-core ohne die toten Zeilen
 98,2 % Lines), main.js 25.345 B gzip.
+
+## Undo während laufender Engine-Suche ließ Auto-Battle lautlos sterben (2026-12-07, Bugfix)
+
+Der Undo-Button rief nur `game.undo()` + `updateUI()` — ohne die
+Generation zu bumpen, die alle asynchronen Continuations (`playSoloMove`,
+`triggerAutoMove` mit seinem neuen Stale-Guard, Combat-Overlay-Timer)
+gegen veraltete Positionen absichert. Landete ein Undo während einer
+laufenden Worker-Suche, verwirft der Guard das Ergebnis zwar (Fraktion
+passt nicht mehr), aber die Auto-Battle-Kette plant sich nicht neu —
+der Button behauptete weiter „Automatisch stoppen“, während nichts mehr
+spielte. Im Combat-Overlay schrieb der Timer der alten Partie (Sounds,
+Status, Lernen) auf die zurückgesetzte Stellung.
+
+Fix nach dem `restartGame`-Muster: Der Undo-Handler ruft
+`cancelSoloSearch()` (Generation++), blendet das Combat-Overlay aus,
+aktualisiert die UI und startet die Auto-Battle-Kette bei aktivem
+Auto-Battle explizit neu.
+
+Abgesichert in `tests/main.test.ts`: Erster Auto-Zug landet, nächster
+400-ms-Tick feuert die Suche an, Undo klicken, dann muss ein weiterer
+Zug geloggt werden. Ehrliche Grenze: Das exakte Worker-Suchfenster ist im
+Unit-Harness nicht erreichbar (`spawnWorker` ist im Test-DOM
+ausgeschaltet, die Suche läuft synchron auf dem Main-Thread) — der Test
+deckt das Import-Fenster und die Handler-Verdrahtung ab; die
+Generation-Mechanik selbst ist durch die Stale-Guard-Tests der
+Vorrunde belegt. Gemessen: Unit 1061/1061 (64 Files), E2E 41/41,
+main.js 25.362 B gzip.

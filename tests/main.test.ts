@@ -310,6 +310,39 @@ describe("Main UI & Events", () => {
     localStorage.removeItem("trischach-settings");
   });
 
+  test("undo during an in-flight auto-battle search does not kill the loop", async () => {
+    await import("../js/main.ts");
+    byId("auto-battle-btn").click();
+    const log = byId("move-log");
+    // Wait for the first auto move to land.
+    for (
+      let i = 0;
+      i < 200 && log.querySelectorAll("button").length === 0;
+      i++
+    ) {
+      await vi.advanceTimersByTimeAsync(450);
+    }
+    expect(log.querySelectorAll("button").length).toBeGreaterThan(0);
+
+    // Fire the next 400ms tick so the following search is in flight
+    // (callback suspended at its first await), then undo.
+    vi.advanceTimersByTime(400);
+    byId("undo-btn").click();
+    const afterUndo = log.querySelectorAll("button").length;
+
+    // The auto-battle loop must resume and log another move — before the
+    // fix the dropped stale result silently ended the chain while the
+    // button still claimed to be running.
+    for (
+      let i = 0;
+      i < 200 && log.querySelectorAll("button").length <= afterUndo;
+      i++
+    ) {
+      await vi.advanceTimersByTimeAsync(450);
+    }
+    expect(log.querySelectorAll("button").length).toBeGreaterThan(afterUndo);
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");
