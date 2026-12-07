@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 6fc69b4 + Touch-Event-Tests)
+# trischach — Status (Stand: 2026-12-07, HEAD f00e3d9 + Replay-Promotion-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **135 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **136 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1014/1014 (64 Files)       |
+| Unit-Tests | `npm test`               | 1017/1017 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.7% Branch |
+| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.8% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -601,3 +601,33 @@ Gesamt-Coverage 97,1 % Stmts / 99,8 % Funcs. Unit 1014/1014 (64 Files),
 E2E 41/41, main.js weiterhin 24.774 B gzip (Gate 33.000). Dieselbe Gelegenheit
 genutzt: README-Qualitätszahlen (959/60 Tests, 37 E2E, alte Coverage- und
 Bundle-Werte) auf den gemessenen Stand gezogen.
+
+## Replay spielte Promotionen nicht aus (2026-12-07, Bugfix)
+
+Echter Bug, über die Coverage-Restzeilen in `replay.ts` gefunden: Eine
+Promotion landet im TSPN als **eigener Token ohne Ziel**
+(`fire_Promotion=R`, direkt nach dem Bauernzug), der Bauernzug selbst trägt
+`promotion: false`. Beide Wiedergabe-Schleifen — `replayGame`-Generator und
+`ReplayController.precomputeStates` (der auch über
+`reconstructGameFromTSPN` der UI-Ladepfad ist) — prüften
+`result.promotion && move.promotion` auf dem Bauernzug und sprangen über den
+Promotion-Token wegen `target == null` hinweg. Folge: Replay einer exportierten
+Partie mit Promotion zeigte einen Bauern statt Dame/Turm, und
+`pendingPromotion` hing über allen Folgeschritten (Analyse-Schritte danach
+wären falsch). Die beiden Guard-Zeilen waren seit jeher unabgedeckt — Format-
+und Parse-Tests der Promotion existierten, nur die Ausführung nicht.
+
+Fix (`js/replay.ts`): `isPromotionOnlyEntry` erkennt
+`action === "promotion"` bzw. `promotion: true` ohne Ziel; der Promotion-Token
+schließt die pending Promotion jetzt mit seinem `promotionType` ab (Fallback
+`queen`), bleibt aber ein eigener Schritt. Die Kombi-Form (`=Q` direkt am
+Zug-Token) läuft weiter über den alten Zweig.
+
+Abgesichert mit drei Integrationstests gegen eine echte `Game`-Instanz
+(`parseTSPN → replayGame`: Bauer wird Turm; `→ ReplayController`: Dame;
+Kombi-Token: Dame). Vor dem Fix rot (`'pawn'` statt `'rook'`/`'queen'`),
+danach grün. Setup-Falle dabei: Könige nicht benachbart platzieren — beidseitiges
+Schach lässt dem Bauern keine legalen Züge, der Test scheitert dann aus dem
+falschen Grund. Gemessen danach: `replay.ts` Branch 84,7 % → 86,1 %, Unit
+1017/1017 (64 Files), E2E 41/41, main.js unverändert 24.774 B gzip (Replay ist
+ein Lazy-Chunk).

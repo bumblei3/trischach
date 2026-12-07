@@ -5,7 +5,7 @@ import { expect, test, describe, beforeEach, vi } from "vitest";
 import { Hex } from "../js/hex.ts";
 import { FACTION, generateBoard } from "../js/board.ts";
 import { PIECE_TYPE, Piece } from "../js/pieces.ts";
-import { GAME_STATE } from "../js/game.ts";
+import { GAME_STATE, Game } from "../js/game.ts";
 
 // Import all exported functions from replay.js
 import {
@@ -1187,5 +1187,75 @@ describe("Replay: Round-trip Serialization", () => {
     const tspn2 = serializeGame(game2);
     const parsed2 = parseTSPN(tspn2);
     expect(parsed2.headers.RPS).toBe("off");
+  });
+});
+
+// A promotion reaches TSPN as TWO entries: the pawn move (fire_Pawn_0,-2)
+// and a separate promotion-only token (fire_Promotion=R) with no target.
+// Replay must execute BOTH against a real Game — otherwise the pawn stays
+// a pawn and pendingPromotion dangles over every following replay step.
+describe("Replay: promotion execution against a real Game", () => {
+  function promotionGame(): Game {
+    const game = new Game();
+    game.init(generateBoard());
+    game.pieces = [
+      new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1)),
+      new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 0)),
+      new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(-6, 6)),
+      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(2, -2)),
+    ];
+    game._rebuildOccupiedMap();
+    game.rpsEnabled = true;
+    return game;
+  }
+
+  function pieceTypeAt(game: Game, q: number, r: number): string | undefined {
+    return game.pieces.find((p) => p.pos.q === q && p.pos.r === r)?.type;
+  }
+
+  test("replayGame applies the promotion token (pawn -> rook)", () => {
+    const game = promotionGame();
+    const { moves } = parseTSPN(
+      '[Event "Promotion"]\n\n1. fire_Pawn_0,-2 fire_Promotion=R\n',
+    );
+    expect(moves).toHaveLength(2);
+
+    const steps = [...replayGame(game, moves)];
+    // initial, pawn move (still a pawn, promotion pending), promotion token
+    expect(steps).toHaveLength(3);
+    expect(
+      steps[1]!.game.pieces.find((p) => p.pos?.q === 0 && p.pos?.r === -2)
+        ?.type,
+    ).toBe("pawn");
+    expect(
+      steps[2]!.game.pieces.find((p) => p.pos?.q === 0 && p.pos?.r === -2)
+        ?.type,
+    ).toBe("rook");
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.ROOK);
+    expect(game.pendingPromotion).toBeNull();
+  });
+
+  test("ReplayController applies the promotion token (pawn -> queen)", () => {
+    const game = promotionGame();
+    const { moves } = parseTSPN(
+      '[Event "Promotion"]\n\n1. fire_Pawn_0,-2 fire_Promotion=Q\n',
+    );
+    expect(moves).toHaveLength(2);
+
+    new ReplayController(game, moves);
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
+    expect(game.pendingPromotion).toBeNull();
+  });
+
+  test("combined token (fire_Pawn_0,-2=Q) promotes through the move entry", () => {
+    const game = promotionGame();
+    const { moves } = parseTSPN('[Event "Promotion"]\n\n1. fire_Pawn_0,-2=Q\n');
+    expect(moves).toHaveLength(1);
+    expect(moves[0]!.promotion).toBe(true);
+
+    const steps = [...replayGame(game, moves)];
+    expect(steps).toHaveLength(2);
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
+    expect(game.pendingPromotion).toBeNull();
   });
 });

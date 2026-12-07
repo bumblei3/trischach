@@ -672,6 +672,30 @@ function toHexOrNull(
   return new Hex((coord as { q: number }).q, (coord as { r: number }).r);
 }
 
+/**
+ * Promotion-only entries carry no target square: live games record the
+ * promotion as its own move-history entry (action "promotion"), and TSPN
+ * encodes it as a separate token (`fire_Promotion=R`) right after the pawn
+ * move. The pawn move itself has `promotion: false`, so replay must apply
+ * the choice from THIS entry — not from the pawn move.
+ */
+function isPromotionOnlyEntry(move: MoveHistoryEntry): boolean {
+  if (move.action === "promotion") return true;
+  const target = move.target ?? move.to;
+  return move.promotion === true && !target;
+}
+
+/** Complete a pending promotion on the replayed game, if one is pending. */
+function applyPendingPromotion(
+  game: GameLike,
+  move: MoveHistoryEntry,
+): boolean {
+  const pending = (game as { pendingPromotion?: unknown }).pendingPromotion;
+  if (!pending || typeof game.completePromotion !== "function") return false;
+  game.completePromotion(move.promotionType || "queen");
+  return true;
+}
+
 export function* replayGame(
   initialGame: GameLike,
   moveHistory: MoveHistoryEntry[],
@@ -682,6 +706,16 @@ export function* replayGame(
   for (let i = 0; i < moveHistory.length; i++) {
     const move = moveHistory[i];
     if (!move) continue;
+    if (isPromotionOnlyEntry(move)) {
+      applyPendingPromotion(game, move);
+      yield {
+        game: cloneGameState(game),
+        move,
+        index: i,
+        result: move.result || move,
+      };
+      continue;
+    }
     const piece = resolveSourcePiece(game, move);
     const target = toHexOrNull(move.target ?? move.to);
 
@@ -730,6 +764,11 @@ export class ReplayController {
 
     for (const move of this.moveHistory) {
       if (!move) continue;
+      if (isPromotionOnlyEntry(move)) {
+        applyPendingPromotion(game, move);
+        this.states.push(cloneGameState(game));
+        continue;
+      }
       const piece = resolveSourcePiece(game, move);
       const target = toHexOrNull(move.target ?? move.to);
 
