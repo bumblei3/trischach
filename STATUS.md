@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD db18f68 + Undo-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 22bd732 + v1.9.0-Release)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **150 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **151 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.362 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.363 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist

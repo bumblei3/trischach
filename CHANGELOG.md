@@ -7,15 +7,104 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Hinzugefügt
+## [1.9.0] - 2026-12-07
 
-- **Spielername aus base3 übernehmen**: Kommt der Spieler über einen base3-Link
+### Added
+
+- **Spielername aus base3 übernehmen** (#202): Kommt der Spieler über einen base3-Link
   (`?spieler=…`), wird der Name bereinigt lokal gespeichert
   (`trischach-player-name`), aus der URL entfernt (andere Parameter wie die
   PWA-Shortcuts bleiben stehen) und steht im Feedback-Kontext des
   vorbereiteten Issues. Ohne Parameter bleibt der gespeicherte Name wirksam;
   ein Konto gibt es weiterhin nicht (Cross-Origin-Speicher sind getrennt —
   Gegenstück zu Schach9x9, dort in der Kopfzeile angezeigt).
+- **Tastaturbedienung des Bretts** (#197, 6591c0c): Roving Tabindex (genau ein
+  Tab-Stopp für alle 66 Zellen), Pfeiltasten wandern rotationsbewusst über das
+  Hexgitter, Enter/Leertaste zieht, Zellen-`aria-label` nennt Figur und
+  Fraktion („Hex -3,7, Feuer König“).
+- **Fokus-Fallen in allen Dialogen** (#199, cbffd93): Settings, Puzzle,
+  Promotion und Tutorial trappt den Fokus, restauriert ihn beim Schließen auf
+  den Opener und schließt per Escape (auch aus Formularfeldern heraus).
+- **Zuglisten-Einträge als echte Buttons** (#203, bc8c89d): per Tastatur und
+  Screenreader anspringbar, inklusive der Einträge aus geladenen TSPNs, die
+  vorher gar keinen Handler hatten.
+
+### Changed
+
+- **Pondering entfernt** (db18f68): Das beworbene „Denkt während Gegnerzug“
+  war nie aktiviert (Main-Thread-Variante auskommentiert, Worker-Variante nie
+  beauftragt; `stopPondering()` lieferte garantiert `null`). ~670 Zeilen
+  toter Code in ai-core/Worker/main samt elf Tests entfernt; Details unter
+  „Bewusst entfernt“ in der README.
+- **Outfit selbst gehostet** (#204, 6fc69b4): Webfont per Fontsource statt
+  Google Fonts (keine Externe-Anfrage, CSP ohne googleapis/gstatic).
+
+### Fixed
+
+- **Service Worker repariert** (#200, 444726d): generierter Precache aus `dist/`
+  (die Handliste war vor dem Code-Splitting stehen geblieben), scope-relative
+  Pfade statt Root-Absolut (404 unter `/trischach/`), Cache-Strategien öffnen
+  den Cache selbst, Navigations-Fallback auf die precachte `index.html`.
+- **SW-Registrierungs-Race** (#204, 6fc69b4): Registrierung hing an einem
+  `window.load`-Listener, den das späte Modul verpasste — der Worker wurde nie
+  registriert (bei `readyState === "complete"` jetzt sofort).
+- **Gelerntes Eröffnungsbuch wird ausgeliefert** (#201, f0c3379):
+  `opening-book.learned.json` lag im Repo, wurde aber nie nach `dist/` kopiert;
+  Weighted Learning war in Produktion seit jeher tot (404 bei jedem Laden).
+- **Replay spielte Promotionen nicht aus** (c518c26): Der Promotion-Token
+  (`fire_Promotion=R`, ohne Ziel) wurde übersprungen und der Bauernzug trug
+  kein Flag — die Wiedergabe zeigte einen Bauern statt der Dame und ließ die
+  Promotion offen über allen Folgeschritten hängen.
+- **Eliminierte Steine dem falschen Capturer zugeordnet** (c2c597e):
+  `_nextTurn()` lief vor der Eliminierungs-Schleife; die Steine landeten im
+  Bucket der nächsten Fraktion statt beim Zugausführenden. Jetzt merkt sich
+  die Zustandsmaschine den Mover vor dem Zugwechsel.
+- **RPS-Puzzles: immer dasselbe, immer Feuer** (02bb957): Feste Enumeration
+  lieferte pro Aufruf dasselbe erste Puzzle — auch über „Neues Puzzle“ — und
+  selbst bei 500 Stück nur Feuer-am-Zug-Puzzles. Jetzt Seed-Mischung plus
+  Round-Robin über alle drei Fraktionen.
+- **SoundManager ohne Web Audio** (9ef7a4f): `new Ctor()` warf bei fehlendem
+  `AudioContext` mitten im Zug-Flow; jetzt stiller No-op, Konstruktor-Wurf
+  abgefangen, Ramp-Ziel geclampt.
+- **Rotate-Button schattete die persistierte Rotation** (afa3b0e): Eine lokale
+  Variable im Handler ignorierte den gespeicherten Winkel — erster Klick nach
+  Reload sprang zurück und speicherte den falschen Wert.
+- **Korrupte Settings vergifteten Rotation und Tiefe** (54b4f24):
+  `boardRotation: "abc"` wurde NaN und blieb es für immer (NaN + 120),
+  `aiDepth: "x"` rendert „KI: undefined“ und setzt `MAX_DEPTH` auf NaN.
+  `loadSettings` validiert jetzt feldweise.
+- **Stale Auto-Battle-Ergebnisse nach Restart** (815a3a8): Nach den awaits
+  wurde das Suchergebnis ungeprüft in der frischen Partie angewendet und neu
+  geplant. Jetzt Generation-/Fraktionen-Guard wie im Solo-Pfad.
+- **Learning-Schleife: falscher Gewinner, hängende Draws** (28c659d): Der
+  Gewinner wurde über lebende _Steine_ statt Fraktionen bestimmt (praktisch
+  jede entschiedene Partie als Draw gewertet und gelernt), Draw-Zustände
+  waren kein Finish-Kriterium, und ein korrupter Learn-State crashte den
+  Resume. Jetzt `learningWinnerFaction()` aus den eliminierten Fraktionen,
+  gemeinsames `finishGame()` und feldweise State-Validierung.
+- **Worker-Pool ohne Timeout** (92e6c5c): Stirbt ein Pool-Worker, hing
+  Auto-Battle für immer; `callId` wurde weder gesendet noch geprüft.
+  Jetzt Echo + Prüfung, 15-s-Fallbacks auf allen Pfaden.
+- **Persistiertes Auto-Battle war ein Zombie-Zustand** (6043131):
+  `applySettings` setzte Flag und Button, startete die Schleife aber nie.
+  Jetzt resumed es; der Combat-Stop-Button speichert den Stopp wie alle
+  anderen Stop-Pfade.
+- **`restore()` nullte den onPromotion-Callback** (bd50e8a): Der einzige
+  Subscriber-Callback, den Undo tötete — entfernt.
+- **Undo während laufender Suche ließ Auto-Battle lautlos sterben**
+  (22bd732): Der Handler bumpt jetzt die Generation wie `restartGame` und
+  startet die Kette neu.
+
+### Tests
+
+- **Coverage-Sprung auf 1060 Unit-Tests / 41 E2E** (f00e3d9 u. a.): Touch-
+  Registrierung über echte Events, Callback-Verdrahtung aller
+  Game-Enden, Storage-Fehlerpfade mit echtem Fake-`localStorage` (zwei
+  Bestandstests waren Schein-Tests: Prototype-Stub griff in happy-dom nach
+  dem ersten echten `setItem` nicht mehr), Sound-Knoten-Verdrahtung statt
+  „Konstruktor aufgerufen“, letzte erreichbare Guards. Gesamtstand:
+  98,5 % Statements / 90,0 % Branches / 100 % Funktionen.
+- **Service-Worker-Cache auf v6 gehoben.**
 
 ## [1.8.0] - 2026-12-07
 
