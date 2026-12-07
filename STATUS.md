@@ -454,6 +454,18 @@ den Subpath-Server (HTTP 200 + >0 Stellungen; Negativkontrolle per
 Entfernen der Datei verifiziert) und `tests/sw-precache.test.ts` den
 Precache-Eintrag.
 
+## Spielername-Handoff (2026-12-07)
+
+base3 speichert ein lokales Spielerprofil und übergibt den Namen per
+`?spieler=…` an allen Spiel-Buttons. Empfang hier: `js/playerProfile.ts`
+(bereinigen, unter `trischach-player-name` speichern, Parameter aus der URL
+entfernen — andere wie die PWA-Shortcuts bleiben stehen). Der Name wirkt im
+Feedback-Kontext (Issue-Entwurf: „Spieler: …“), wenn vorhanden; ohne Parameter
+gilt der gespeicherte Name. Speicherfehler sind kein Showstopper. Kein Konto,
+keine Übertragung — Gegenstück zu Schach9x9 (dort zusätzlich in der Kopfzeile
+angezeigt, PR #339). Gemessen danach: `vitest` 64 Dateien / 1006 Tests,
+E2E 40/40, Build grün (main 24.668 B gzip, Gate 33.000).
+
 ## Mess-Integrität
 
 - Autoritative Artefakte: `bench/engine-strength-depth3-n20-depth1-repeats5.txt` (stabil),

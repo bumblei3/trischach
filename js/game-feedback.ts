@@ -85,6 +85,8 @@ export function logFeedbackSubmit(
 
 export interface FeedbackContext {
   version: string;
+  /** Vom Spieler gewählter Name (base3-Handoff), wenn vorhanden. */
+  player?: string;
   /** "Runde zu dritt" oder "Solo Feuer" / "Solo Wasser" / "Solo Natur". */
   mode: string;
   auto: boolean;
@@ -118,15 +120,15 @@ export function generateFeedbackDraft(
     "",
   ];
   if (context) {
-    lines.push(
-      "## Partie",
-      "",
-      `- Version: ${context.version}`,
+    const contextLines = ["## Partie", "", `- Version: ${context.version}`];
+    if (context.player) contextLines.push(`- Spieler: ${context.player}`);
+    contextLines.push(
       `- Modus: ${context.mode}`,
       `- Automatisch: ${context.auto ? "ja" : "nein"}`,
       `- Züge: ${context.moves}`,
       "",
     );
+    lines.push(...contextLines);
   }
   lines.push(
     "---",

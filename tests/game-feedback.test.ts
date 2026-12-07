@@ -125,6 +125,23 @@ describe("game-feedback", () => {
     expect(draft).not.toContain("localStorage");
   });
 
+  it("generateFeedbackDraft — Spieler nur wenn im Kontext vorhanden", () => {
+    const base = {
+      version: "1.8.0",
+      mode: "Runde zu dritt",
+      auto: false,
+      moves: 3,
+    };
+    expect(generateFeedbackDraft(4, "okay", base)).not.toContain("- Spieler:");
+    const withPlayer = generateFeedbackDraft(4, "okay", {
+      ...base,
+      player: "Ada Lovelace",
+    });
+    expect(withPlayer).toContain("- Spieler: Ada Lovelace");
+    expect(withPlayer).toContain("- Modus: Runde zu dritt");
+    expect(withPlayer).toContain("- Züge: 3");
+  });
+
   it("githubFeedbackUrl — öffnet das trischach-Issue und bleibt kurz", () => {
     const title = feedbackIssueTitle(4, "der Solo-Start ist unklar");
     expect(title).toBe("Feedback: 4 von 5 — der Solo-Start ist unklar");
