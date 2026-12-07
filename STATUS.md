@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 92e6c5c + Zombie-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 6043131 + Restore-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **147 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **148 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.403 B).
@@ -17,7 +17,7 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1070/1070 (64 Files)       |
+| Unit-Tests | `npm test`               | 1071/1071 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.6% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
@@ -937,3 +937,21 @@ Zug im Log landen — vorher rot mit 0 Zügen. Der Test wartet nur auf den
 ersten Zug (ein fixes 20-s-Advance spielte ~50 echte Suchen) und räumt
 den Seed ab, damit Folgetests nicht im Resume landen. Gemessen: Unit
 1070/1070 (64 Files), E2E 41/41, main.js 25.403 B gzip.
+
+## restore() nullte den onPromotion-Callback (2026-12-07, Bugfix)
+
+Beim Undo-Audit gefunden: `Game.restore()` setzte `this.onPromotion = null`
+— der einzige Subscriber-Callback, den Undo tötete; alle anderen
+(`onUpdate`, `onGameOver`, `onElimination`, `onDraw`) blieben erhalten.
+Subscriber-Wiring gehört nicht zum Snapshot-State. Die Produktions-UI
+reagiert auf `result.promotion` in `handleCellClick` und nutzt den
+Callback nicht selbst, daher kein Live-Softlock — aber jeder Konsument
+des Callbacks verliert nach dem ersten Undo alle weiteren
+Promotion-Benachrichtigungen.
+
+Fix: Zeile entfernt (mit Kommentar, warum Callbacks nicht zum
+Snapshot-State gehören). Abgesichert per Callback-Test: Promotion →
+`completePromotion` → zweimal Undo (die Completion hat einen eigenen
+Snapshot) → erneut promovieren ruft den Callback ein zweites Mal auf.
+Vorher rot (1 statt 2 Aufrufe). Gemessen: Unit 1071/1071 (64 Files),
+E2E 41/41, main.js unverändert 25.403 B gzip.

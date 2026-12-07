@@ -680,7 +680,10 @@ export class Game {
     this.selectedPiece = null;
     this.state = GAME_STATE.SELECT_PIECE;
     this.pendingPromotion = null;
-    this.onPromotion = null;
+    // NOTE: subscriber callbacks (onPromotion, onUpdate, ...) are NOT
+    // reset here — they are wiring assigned once by the UI layer, and
+    // nulling onPromotion silently killed every later promotion
+    // notification after an undo (the other callbacks were kept).
   }
 
   /**

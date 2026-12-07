@@ -49,6 +49,38 @@ describe("Game event callbacks", () => {
     expect(onPromotion).toHaveBeenCalledWith(pawn);
   });
 
+  test("onPromotion survives undo (restore must not null subscriber callbacks)", () => {
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1));
+    game.pieces = [pawn];
+    game._rebuildOccupiedMap();
+
+    const onPromotion = vi.fn();
+    game.onPromotion = onPromotion;
+
+    // First promotion reaches the last rank and completes.
+    game.handleCellClick(pawn.pos);
+    game.handleCellClick(new Hex(0, -2));
+    expect(onPromotion).toHaveBeenCalledTimes(1);
+    game.completePromotion(PIECE_TYPE.QUEEN);
+    expect(pawn.type).toBe(PIECE_TYPE.QUEEN);
+
+    // Undo the promotion: completePromotion pushed its own snapshot, so
+    // the first undo restores the pending-promotion state and the second
+    // the pawn move itself — pawn is a pawn again at (0,-1).
+    expect(game.undo()).not.toBeNull();
+    expect(game.undo()).not.toBeNull();
+    expect(pawn.type).toBe(PIECE_TYPE.PAWN);
+    expect(`${pawn.pos.q},${pawn.pos.r}`).toBe("0,-1");
+
+    // Promoting again must fire the callback a second time. restore()
+    // used to null onPromotion, silently killing every later promotion
+    // notification (other callbacks — onUpdate etc. — were kept).
+    game.handleCellClick(pawn.pos);
+    const result = game.handleCellClick(new Hex(0, -2))!;
+    expect(result.promotion).toBe(true);
+    expect(onPromotion).toHaveBeenCalledTimes(2);
+  });
+
   test("onGameOver fires with the winning faction when only one remains", () => {
     // Eliminate water + nature up front, fire is the sole survivor
     game.eliminatedFactions.add(FACTION.WATER);
