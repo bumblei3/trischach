@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 6591c0c + E2E-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD 1d3eabb + Dialog-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **127 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **128 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
+`tspn-viewer.html` gelöscht. main.js **24,4 KB gzip** (gemessen 24.398 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 971/971 (61 Files)         |
-| E2E        | `npm run test:e2e`       | 38/38                      |
-| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.8% Branch |
-| Build      | `npm run build`          | grün, main ≈ 23.6 KB gzip  |
+| Unit-Tests | `npm test`               | 985/985 (62 Files)         |
+| E2E        | `npm run test:e2e`       | 39/39                      |
+| Coverage   | `npm test -- --coverage` | 97.0% Stmts / 87.6% Branch |
+| Build      | `npm run build`          | grün, main ≈ 24.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -351,8 +351,8 @@ Jetzt (`js/board.ts`, `css/style.css`, `index.html`, Hilfe-Text in `js/main.ts`)
 Abgesichert: `tests/board-keyboard.test.ts` (12 Tests: Roving, 4 Richtungen,
 Rand, Rotation 120°, Fokus-/Klick-Sync, Enter/Space, Label-Lebenszyklus) und
 `tests-e2e/board-keyboard.spec.ts` (Fokus-Wanderung + Enter-Auswahl + Label im
-echten Chromium). Offen bleibt nur die Fokusführung _in_ Dialogen (kein
-`focus()`/keine Falle in Settings/Tutorial/Promotion).
+echten Chromium). Die Fokusführung _in_ Dialogen ist inzwischen umgesetzt
+(siehe nächster Abschnitt).
 
 ## Deaktivierte E2E-Specs aktiviert (2026-12-07)
 
@@ -375,6 +375,36 @@ jetzt im `finally` geschlossen. Verifiziert per Negativkontrolle: Build mit
 regulärer Build → grün (135 Figuren-Elemente, einziger 404 ist das optionale
 `opening-book.learned.json`). `board-smoke` wartet jetzt per `expect.poll`
 statt fixer 1500 ms. Volle Suite gemessen: 38/38 E2E grün, inkl. beider Specs.
+
+## Fokus-Fallen in Dialogen (2026-12-07)
+
+Alle modalen Overlays hatten weder Fokus-Einstieg noch -Falle noch -Rückgabe:
+öffnen ließ den Fokus, wo er war (meist auf dem Brett hinter dem Dialog),
+Tab wanderte durch die Seite hinter der geöffneten Modalität. Jetzt
+(`js/dialog-focus.ts`, verdrahtet in `initEventListeners`):
+
+- `watchDialogOverlay` hängt per MutationObserver an der `.visible`-Klasse
+  aller vier Overlays (Settings, Puzzle-/Stats-/Feedback-Dialog, Promotion,
+  Tutorial) — egal, welche der vielen Stellen öffnet/schließt. Beim Öffnen:
+  Fokus auf konfiguriertes Erstziel (Settings: aktiver Tab; Tutorial:
+  Weiter-Button pro Schritt; Promotion: erste Figur; Puzzle: Schließen-Button).
+  Beim Schließen: Fokus zurück auf den Opener.
+- Tab/Shift+Tab zirkulieren im Container (Capture-Handler auf `document`);
+  Unsichtbares (inaktive Settings-Tabs) wird per `checkVisibility`
+  ausgeschlossen. Nur ein Dialog trappt gleichzeitig.
+- Inhaltswechsel bei offenem Dialog (Tutorial-Schritte) fokussiert nach,
+  behält aber das ursprüngliche Rückgabe-Ziel.
+- Escape: Settings und Puzzle-Overlay schließen per Trap über ihren
+  Schließen-Button (_wichtig_: der globale Shortcut-Handler ignoriert Tasten
+  aus Formularfeldern, Escape aus einem Settings-Input heraus schloss vorher
+  gar nicht). Tutorial schließt weiter global per Escape.
+- Promotion-Overlay trägt jetzt `role="dialog" aria-modal="true"`
+  mit deutschem `aria-label`.
+
+Abgesichert: `tests/dialog-focus.test.ts` (14 Tests) und
+`tests-e2e/dialog-focus.spec.ts` (echtes Chromium: 30× Tab bleibt im
+Settings-Dialog, Escape schließt aus einem Input heraus und restauriert den
+Fokus auf den Settings-Button). main.js 23.635 → 24.398 B gzip (Gate 33.000).
 
 ## Mess-Integrität
 
