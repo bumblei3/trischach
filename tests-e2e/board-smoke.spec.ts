@@ -9,12 +9,12 @@ test("board renders after load", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await page.waitForSelector("#board-svg", { timeout: 10000 });
-  // Wait for the renderer to paint the initial pieces.
-  await page.waitForTimeout(1500);
-  const pieceCount = await page.locator("#board-svg [class*='piece']").count();
-  expect(
-    pieceCount,
-    `expected pieces on board, got ${pieceCount}`,
-  ).toBeGreaterThan(20);
+  // Auf die Figuren pollen statt fixer Wartezeit — unter CI-Last dauert der
+  // Dev-Server-Transform der Module länger als jede geratene Pause.
+  await expect
+    .poll(async () => page.locator("#board-svg [class*='piece']").count(), {
+      timeout: 10000,
+    })
+    .toBeGreaterThan(20);
   expect(errors, `page errors: ${errors.join("; ")}`).toHaveLength(0);
 });
