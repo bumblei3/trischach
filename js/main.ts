@@ -2164,6 +2164,16 @@ function restartGame(): void {
   autoBattleBookMoves = []; // Clear learning tracking
   const moveLogEl = document.getElementById("move-log") as HTMLElement;
   moveLogEl.innerHTML = "";
+  // Veraltete Positionsanalyse der alten Partie nicht stehen lassen — das
+  // Panel steht jetzt außerhalb der Replay-Controls und wäre sonst sichtbar.
+  const analysisPanel = document.getElementById(
+    "replay-analysis",
+  ) as HTMLElement | null;
+  const analysisText = document.getElementById(
+    "replay-analysis-text",
+  ) as HTMLElement | null;
+  if (analysisPanel) analysisPanel.hidden = true;
+  if (analysisText) analysisText.textContent = "–";
   for (const p of game.getAlivePieces()) renderer.renderPiece(p);
   for (const fac of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
     const el = document.getElementById(`panel-${fac}`);
@@ -2809,10 +2819,17 @@ function initEventListeners(): void {
     "replay-analyze",
   ) as HTMLButtonElement | null;
   replayAnalyze?.addEventListener("click", () => {
-    if (!window.replayController) {
-      showHintToast("Zuerst eine Partie laden");
-      return;
-    }
+    // Die Analyse bewertet die aktuelle Stellung (`game`), nicht den
+    // Replay-Controller — kein Controller nötig. Sichtbar ist der Button
+    // im Replay nur mit geladener Partie; für die laufende Partie gibt es
+    // denselben Aufruf über #analyze-btn in der Spiele-Leiste.
+    renderReplayAnalysis();
+  });
+
+  const analyzeBtn = document.getElementById(
+    "analyze-btn",
+  ) as HTMLButtonElement | null;
+  analyzeBtn?.addEventListener("click", () => {
     renderReplayAnalysis();
   });
 

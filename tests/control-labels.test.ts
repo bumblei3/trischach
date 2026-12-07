@@ -39,4 +39,24 @@ describe("Spiel-Leiste", () => {
     expect(main).toContain("← Zurück zur Statistik");
     expect(main).not.toContain("Zurück zum Dashboard");
   });
+
+  test("Positionsanalyse ist ohne geladene TSPN-Partie erreichbar", () => {
+    // eslint-disable-next-line no-undef
+    const root = path.resolve(__dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    const main = fs.readFileSync(path.join(root, "js/main.ts"), "utf8");
+    // Eigener Button in der Spiele-Leiste (vor dem Replay-Container) …
+    expect(html).toContain('id="analyze-btn"');
+    expect(html.indexOf('id="analyze-btn"')).toBeLessThan(
+      html.indexOf('id="replay-controls"'),
+    );
+    // … und das Analyse-Panel außerhalb der Replay-Controls (hinter dem
+    // letzten Control darin), sonst bleibt es ohne geladene Partie unsichtbar.
+    expect(html.indexOf('id="replay-analysis"')).toBeGreaterThan(
+      html.indexOf('id="replay-speed"'),
+    );
+    expect(main).toContain('"analyze-btn"');
+    // Kein Controller-Guard mehr vor der Analyse der aktuellen Stellung.
+    expect(main).not.toContain('showHintToast("Zuerst eine Partie laden")');
+  });
 });
