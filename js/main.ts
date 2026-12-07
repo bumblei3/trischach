@@ -662,6 +662,7 @@ const PARALLEL_WORKERS = Math.max(
   ),
 );
 let workerPool: Worker[] = [];
+let poolSpawned = false;
 let poolCallCounter = 0;
 let cbmwCallCounter = 0;
 
@@ -740,24 +741,37 @@ function initAIWorker(): void {
     };
     worker.postMessage({ type: "initBook" });
 
-    // Build the parallel search pool (separate workers so a long legacy
-    // search never blocks the split search).
-    for (let i = 0; i < PARALLEL_WORKERS; i++) {
-      const poolWorker = spawnWorker();
-      if (poolWorker) {
-        poolWorker.addEventListener("message", (e: MessageEvent) => {
-          const kind = (e.data as { type?: string } | null)?.type;
-          if (kind === "ready" || kind === "bookReady") {
-            postWorkerPersonality(poolWorker);
-          }
-        });
-        workerPool.push(poolWorker);
-      }
-    }
+    // NOTE: the parallel pool is spawned lazily on first use
+    // (ensureWorkerPool in calculateBestMoveWorker). Most sessions
+    // (hotseat play) never need it, and each pool worker costs a full
+    // ai-core module load at startup.
   } catch (e) {
     console.warn("Web Worker not supported, using main thread AI");
     aiWorker = null;
     workerPool = [];
+  }
+}
+
+/**
+ * Spawn the parallel-search pool on first use (see initAIWorker note).
+ * Workers queue messages until their module finishes loading, so posting
+ * a searchSubset right after spawning is safe; until the pool exists the
+ * caller falls through to the legacy single-worker path.
+ */
+function ensureWorkerPool(): void {
+  if (poolSpawned) return;
+  poolSpawned = true;
+  for (let i = 0; i < PARALLEL_WORKERS; i++) {
+    const poolWorker = spawnWorker();
+    if (poolWorker) {
+      poolWorker.addEventListener("message", (e: MessageEvent) => {
+        const kind = (e.data as { type?: string } | null)?.type;
+        if (kind === "ready" || kind === "bookReady") {
+          postWorkerPersonality(poolWorker);
+        }
+      });
+      workerPool.push(poolWorker);
+    }
   }
 }
 
@@ -812,6 +826,7 @@ function calculateBestMoveWorker(
     }
 
     // Real parallel search: split root moves across the worker pool.
+    ensureWorkerPool();
     if (workerPool.length >= 2) {
       const callId = ++poolCallCounter;
       const gameState = serializeGameForWorker(game);

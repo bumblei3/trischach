@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 22bd732 + Coverage-Runde)
+# trischach — Status (Stand: 2026-12-07, HEAD a2b9f14 + Lazy-Pool)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **152 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **153 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.363 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.396 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -1049,3 +1049,20 @@ mit stale Map), der One-shot-Book-Build in `calculateBestMove`
 Gemessen: Unit 1075/1075 (64 Files), E2E 41/41, Gesamt-Coverage
 99,0 %/91,2 %/100 %, ai-core 98,7 % Lines, main.js 25.363 B gzip
 (unverändert, reine Teständerungen).
+
+## Worker-Pool wird erst bei erstem Gebrauch gespawnt (2026-12-07)
+
+Startup-Kosten gesenkt: `initAIWorker` spawnte beim Laden den
+Legacy-Worker plus bis zu vier Pool-Worker — jeder lädt das volle
+ai-core-Modul (~44 KB im Build-Artefakt), auch in Sitzungen, in denen
+nie Auto-Battle gespielt wird (Hotseat). Der Pool wird jetzt per
+`ensureWorkerPool()` beim ersten Pool-Einsatz in
+`calculateBestMoveWorker` gespawnt (Flag-geschützt, ein einmaliger
+Versuch); bis dahin fällt der Aufruf auf den Legacy-Single-Worker-Pfad
+zurück — Worker queuen Nachrichten bis zum Modul-Load, und die
+Persönlichkeit kommt wie bisher per `ready`-Handler. Fehlerverhalten
+unverändert (`spawnWorker` → `null` → Main-Thread-Fallback,
+`IS_TEST_DOM` unberührt).
+
+Verifiziert: Unit 1075/1075, E2E 41/41 (die Auto-Battle-Specs in Chromium
+üben den echten Pool ab dem ersten Zug), main.js 25.396 B gzip.
