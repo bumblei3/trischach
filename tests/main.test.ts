@@ -280,6 +280,36 @@ describe("Main UI & Events", () => {
     expect(byId("ab-result").textContent).toContain("Unentschieden: 1");
   });
 
+  test("persisted auto-battle resumes after reload instead of zombifying", async () => {
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({ autoBattle: true }),
+    );
+    await import("../js/main.ts");
+    const btn = byId("auto-battle-btn");
+    // Wait until applySettings ran (button shows the active state).
+    for (let i = 0; i < 200 && !btn.classList.contains("active"); i++) {
+      await vi.advanceTimersByTimeAsync(10);
+    }
+    expect(btn.classList.contains("active")).toBe(true);
+
+    // The persisted active state must actually PLAY, not just claim to:
+    // before the fix no auto-move timer was ever scheduled after reload.
+    // (Advance in 450ms steps until the first move lands — a fixed long
+    // advance would play dozens of full searches in real CPU time.)
+    const log = byId("move-log");
+    for (
+      let i = 0;
+      i < 200 && log.querySelectorAll("button").length === 0;
+      i++
+    ) {
+      await vi.advanceTimersByTimeAsync(450);
+    }
+    expect(log.querySelectorAll("button").length).toBeGreaterThan(0);
+    // Don't leak the seeded active state into later tests in this file.
+    localStorage.removeItem("trischach-settings");
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

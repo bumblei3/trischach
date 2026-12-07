@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 28c659d + Pool-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 92e6c5c + Zombie-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **146 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **147 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.391 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.403 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1069/1069 (64 Files)       |
+| Unit-Tests | `npm test`               | 1070/1070 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
+| Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.6% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -916,3 +916,24 @@ erreichbar (happy-dom kann keine Worker spawnen, der Pfad nutzt den
 Main-Thread-Fallback) — Regressionsschutz läuft über die E2E-Auto-Battle-
 Specs in Chromium mit echten Workern plus Typecheck. Gemessen: Unit
 1069/1069 (64 Files), E2E 41/41, main.js 25.391 B gzip.
+
+## Persistiertes Auto-Battle war ein Zombie-Zustand (2026-12-07, Bugfix)
+
+`applySettings` setzte bei `autoBattle: true` nur Flag und Button
+(„Automatisch stoppen“, aktiv) — die Schleife wurde nie gestartet. Nach
+einem Reload mit aktivem Auto-Battle behauptete die UI Aktivität, während
+das Spiel stillstand; gestartet wurde die Schleife ausschließlich über
+Toggle-Button und `?autobattle=true`-Shortcut. Zweite Inkonsistenz: Der
+Stop-Button im Combat-Overlay speicherte den Stopp nicht (alle anderen
+Stop-Pfade schon) — ein Reload erweckte Auto-Battle wieder.
+
+Fix: `applySettings` resumed die Schleife, wenn Auto-Battle persistiert
+aktiv ist (außer bei `game_over`); der Combat-Stop-Button speichert
+`autoBattle: false` wie der Toggle-Handler.
+
+Abgesichert in `tests/main.test.ts`: Seed `autoBattle: true` vor Import,
+deterministisch auf `applySettings` warten (Button aktiv), dann muss ein
+Zug im Log landen — vorher rot mit 0 Zügen. Der Test wartet nur auf den
+ersten Zug (ein fixes 20-s-Advance spielte ~50 echte Suchen) und räumt
+den Seed ab, damit Folgetests nicht im Resume landen. Gemessen: Unit
+1070/1070 (64 Files), E2E 41/41, main.js 25.403 B gzip.

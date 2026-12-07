@@ -1232,6 +1232,12 @@ function applySettings(settings: GameSettings): void {
       autoBattleBtn.classList.remove("active");
     }
   }
+  // Persisted auto-battle must actually RESUME playing — setting the flag
+  // and button state alone left a zombie "active" UI after reload (the
+  // loop was only ever started by the toggle button or the shortcut).
+  if (autoBattleActive && game.state !== "game_over") {
+    triggerAutoMove();
+  }
 
   setAIPersonality(settings.aiPersonality);
   broadcastPersonality();
@@ -2056,6 +2062,9 @@ function showCombat(result: GameResult): void {
         autoBattleBtn.classList.remove("active");
       }
       clearTimeout(autoBattleTimer!);
+      // Persist the stop like every other stop path (toggle button,
+      // restart, play-as change) — otherwise a reload resurrects it.
+      saveSettings({ ...loadSettings(), autoBattle: false });
       stopBtn.remove();
     };
   }
