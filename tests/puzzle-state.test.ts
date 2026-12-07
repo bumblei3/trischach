@@ -24,6 +24,11 @@ import {
   saveProgress,
   loadProgress,
   getDailyPuzzle,
+  getPuzzleStreak,
+  getPuzzleSessionStats,
+  PUZZLE_STORAGE_KEY,
+  PUZZLE_PROGRESS_KEY,
+  STREAK_KEY,
   type Puzzle,
   type PuzzleState,
 } from "../js/puzzle.ts";
@@ -250,5 +255,113 @@ describe("getDailyPuzzle caching", () => {
       const today = new Date().toISOString().split("T")[0]!;
       expect(localStorage.getItem("trischach-daily-puzzle-date")).toBe(today);
     }
+  });
+});
+
+describe("puzzle persistence shape guards", () => {
+  beforeEach(() => {
+    abandonPuzzle();
+    localStorage.clear();
+  });
+
+  test("loadPuzzles rejects non-array JSON and drops malformed entries", () => {
+    localStorage.setItem(
+      PUZZLE_STORAGE_KEY,
+      JSON.stringify({ not: "an array" }),
+    );
+    expect(loadPuzzles()).toEqual([]);
+
+    localStorage.setItem(
+      PUZZLE_STORAGE_KEY,
+      JSON.stringify([
+        { id: 42, fen: "Fp0,0#0" },
+        makePuzzle({ id: "ok" }),
+        null,
+        { id: "nofen" },
+      ]),
+    );
+    const loaded = loadPuzzles();
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0]!.id).toBe("ok");
+  });
+
+  test("loadProgress sanitizes field types and drops non-objects", () => {
+    localStorage.setItem(
+      PUZZLE_PROGRESS_KEY,
+      JSON.stringify({
+        currentPuzzleId: 42,
+        currentMoveIndex: "x",
+        userMoves: "nope",
+        startTime: "abc",
+        isComplete: "yes",
+        isFailed: 1,
+        hintUsed: null,
+      }),
+    );
+    const p = loadProgress() as unknown as Record<string, unknown>;
+    expect(p).not.toBeNull();
+    expect(p.currentMoveIndex).toBe(0);
+    expect(p.userMoves).toEqual([]);
+    expect(p.isComplete).toBe(false);
+    expect(p.isFailed).toBe(false);
+    expect(p.hintUsed).toBe(false);
+    expect(p.startTime).toBe(0);
+    expect(p.currentPuzzleId).toBeUndefined();
+
+    localStorage.setItem(PUZZLE_PROGRESS_KEY, "5");
+    expect(loadProgress()).toBeNull();
+  });
+
+  test("getDailyPuzzle ignores a malformed cached puzzle and regenerates", async () => {
+    const today = new Date().toISOString().split("T")[0]!;
+    localStorage.setItem("trischach-daily-puzzle-date", today);
+    localStorage.setItem("trischach-daily-puzzle", JSON.stringify({ id: 123 }));
+    const result = await getDailyPuzzle();
+    // Either null (generation yielded nothing here) or a well-formed
+    // puzzle — never the malformed cache object.
+    if (result !== null) {
+      expect(typeof result.id).toBe("string");
+      expect(typeof result.fen).toBe("string");
+    }
+  });
+
+  test("getPuzzleSessionStats clamps negatives and rejects negative best time", () => {
+    localStorage.setItem(
+      "trischach-puzzle-stats",
+      JSON.stringify({
+        attempts: -3,
+        solved: "x",
+        failed: -1,
+        hintsUsed: -2,
+        totalSeconds: -9,
+        bestTimeSeconds: -5,
+      }),
+    );
+    expect(getPuzzleSessionStats()).toEqual({
+      attempts: 0,
+      solved: 0,
+      failed: 0,
+      hintsUsed: 0,
+      totalSeconds: 0,
+      bestTimeSeconds: null,
+    });
+  });
+
+  test("getPuzzleStreak clamps negatives and drops non-string dates", () => {
+    localStorage.setItem(
+      STREAK_KEY,
+      JSON.stringify({
+        current: -5,
+        best: "x",
+        lastSolvedDate: 12345,
+        totalDailySolved: -2,
+      }),
+    );
+    expect(getPuzzleStreak()).toEqual({
+      current: 0,
+      best: 0,
+      lastSolvedDate: null,
+      totalDailySolved: 0,
+    });
   });
 });

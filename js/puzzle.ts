@@ -596,7 +596,17 @@ export function savePuzzles(puzzles: Puzzle[]): void {
 export function loadPuzzles(): Puzzle[] {
   try {
     const data = localStorage.getItem(PUZZLE_STORAGE_KEY);
-    if (data) return JSON.parse(data);
+    if (data) {
+      const parsed: unknown = JSON.parse(data);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (p): p is Puzzle =>
+          !!p &&
+          typeof p === "object" &&
+          typeof (p as Puzzle).id === "string" &&
+          typeof (p as Puzzle).fen === "string",
+      );
+    }
   } catch (e) {
     console.warn("Failed to load puzzles:", e);
   }
@@ -623,7 +633,25 @@ export function saveProgress(): void {
 export function loadProgress(): PuzzleState | null {
   try {
     const data = localStorage.getItem(PUZZLE_PROGRESS_KEY);
-    if (data) return JSON.parse(data);
+    if (!data) return null;
+    const raw: unknown = JSON.parse(data);
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const r = raw as Record<string, unknown>;
+    const index = Number(r.currentMoveIndex);
+    const start = Number(r.startTime);
+    return {
+      currentPuzzle: null,
+      currentMoveIndex:
+        Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0,
+      userMoves: Array.isArray(r.userMoves) ? r.userMoves : [],
+      startTime: Number.isFinite(start) ? start : 0,
+      isComplete: r.isComplete === true,
+      isFailed: r.isFailed === true,
+      hintUsed: r.hintUsed === true,
+      ...(typeof r.currentPuzzleId === "string"
+        ? { currentPuzzleId: r.currentPuzzleId }
+        : {}),
+    } as PuzzleState;
   } catch (e) {
     console.warn("Failed to load puzzle progress:", e);
   }
@@ -764,13 +792,17 @@ export function getPuzzleSessionStats(): PuzzleSessionStats {
     if (raw) {
       const s = JSON.parse(raw) as Partial<PuzzleSessionStats>;
       return {
-        attempts: Number(s.attempts) || 0,
-        solved: Number(s.solved) || 0,
-        failed: Number(s.failed) || 0,
-        hintsUsed: Number(s.hintsUsed) || 0,
-        totalSeconds: Number(s.totalSeconds) || 0,
+        attempts: Math.max(0, Number(s.attempts) || 0),
+        solved: Math.max(0, Number(s.solved) || 0),
+        failed: Math.max(0, Number(s.failed) || 0),
+        hintsUsed: Math.max(0, Number(s.hintsUsed) || 0),
+        totalSeconds: Math.max(0, Number(s.totalSeconds) || 0),
         bestTimeSeconds:
-          typeof s.bestTimeSeconds === "number" ? s.bestTimeSeconds : null,
+          typeof s.bestTimeSeconds === "number" &&
+          Number.isFinite(s.bestTimeSeconds) &&
+          s.bestTimeSeconds >= 0
+            ? s.bestTimeSeconds
+            : null,
       };
     }
   } catch (e) {
@@ -828,10 +860,11 @@ export function getPuzzleStreak(): PuzzleStreak {
     if (raw) {
       const s = JSON.parse(raw) as Partial<PuzzleStreak>;
       return {
-        current: Number(s.current) || 0,
-        best: Number(s.best) || 0,
-        lastSolvedDate: s.lastSolvedDate ?? null,
-        totalDailySolved: Number(s.totalDailySolved) || 0,
+        current: Math.max(0, Number(s.current) || 0),
+        best: Math.max(0, Number(s.best) || 0),
+        lastSolvedDate:
+          typeof s.lastSolvedDate === "string" ? s.lastSolvedDate : null,
+        totalDailySolved: Math.max(0, Number(s.totalDailySolved) || 0),
       };
     }
   } catch (e) {
@@ -899,7 +932,18 @@ export async function getDailyPuzzle(): Promise<Puzzle | null> {
   if (storedDate === today) {
     try {
       const data = localStorage.getItem(DAILY_PUZZLE_KEY);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const cached = JSON.parse(data) as Partial<Puzzle>;
+        // A malformed cache entry (wrong shape) must not be handed to the
+        // board UI — fall through and regenerate instead.
+        if (
+          typeof cached.id === "string" &&
+          typeof cached.fen === "string" &&
+          Array.isArray(cached.solution)
+        ) {
+          return cached as Puzzle;
+        }
+      }
     } catch {
       // Fall through to generate new
     }

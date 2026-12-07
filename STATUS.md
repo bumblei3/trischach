@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 414ee7d + Tutorial-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 5069784 + Puzzle-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **154 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **155 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.407 B).
@@ -17,7 +17,7 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1076/1076 (64 Files)       |
+| Unit-Tests | `npm test`               | 1081/1081 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.1% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
@@ -1083,3 +1083,31 @@ Abgesichert in `tests/main.test.ts`: Escape ohne offenes Tutorial setzt
 kein Flag; Öffnen + Escape setzt `trischach-tutorial-done=1` und blendet
 aus (vorher rot: Flag blieb `null`). Gemessen: Unit 1076/1076 (64 Files),
 E2E 41/41, main.js 25.407 B gzip.
+
+## Puzzle-Persistenz validiert beim Laden (2026-12-07, Bugfix)
+
+Die Puzzle-Loader gaben geparstes JSON ungeprüft weiter — formkorrupte
+(aber parsebare) Blobs crashten Konsumenten: `loadPuzzles` lieferte ein
+Objekt statt Array (`findIndex` im Solve-Pfad wirft), `loadProgress`
+falsche Feldtypen (`userMoves: "nope"` crasht beim nächsten Push,
+`isComplete: "yes"` ist truthy-ohne-boolean), der Daily-Cache reichte ein
+Objekt ohne `fen`/`solution` ans Brett weiter (für einen Tag kaputt, bis
+das Datum rollte), und Streak/Stats behielten negative Zahlen sowie ein
+numerisches `lastSolvedDate`. Ungültiges JSON war dagegen schon immer
+abgefangen — es fehlte nur die Formprüfung danach.
+
+Jetzt validieren alle Loader an der Ladegrenze (gleiches Muster wie
+Settings-/Learn-State-Sanitisierung): `loadPuzzles` nur Arrays mit
+Objekten (string `id` + `fen`), `loadProgress` nur Objekte mit
+feldweise sanitisierten Werten (Index ≥ 0 ganzzahlig, `userMoves` nur
+Array, Booleans strikt `=== true`, ID nur String), Daily-Cache nur mit
+`id`/`fen`/`solution`-Form sonst Regenerierung, Streak/Stats-Zahlen
+auf ≥ 0 geklemmt, `bestTimeSeconds` nur endlich ≥ 0 oder `null`,
+`lastSolvedDate` nur String oder `null`.
+
+Abgesichert in `tests/puzzle-state.test.ts` (fünf neue Fälle, alle vorher
+rot): Nicht-Array-JSON → `[]`, gemischte Einträge → gefiltert,
+Progress-Feldtypen sanitisiert + Nicht-Objekt → `null`, malformter
+Daily-Cache → Regenerierung statt Weitergabe, negative Streak-/Stats-
+Werte geklemmt. Gemessen: Unit 1081/1081 (64 Files), E2E 41/41,
+main.js unverändert 25.407 B gzip (Puzzle ist ein Lazy-Chunk).
