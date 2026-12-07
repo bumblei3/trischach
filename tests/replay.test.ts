@@ -1292,6 +1292,80 @@ describe("Replay: promotion execution against a real Game", () => {
     expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
     expect(game.pendingPromotion).toBeNull();
   });
+
+  test("replayGame applies a live-history entry with action=promotion", () => {
+    const game = promotionGame();
+    const steps = [
+      ...replayGame(game, [
+        {
+          action: "move",
+          faction: FACTION.FIRE,
+          pieceName: "pawn",
+          target: { q: 0, r: -2 },
+        },
+        { action: "promotion", promotionType: "rook" },
+      ]),
+    ];
+    expect(steps).toHaveLength(3);
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.ROOK);
+    expect(game.pendingPromotion).toBeNull();
+  });
+
+  test("promotion-only entry without a pending promotion is a harmless step", () => {
+    const game = promotionGame();
+    const steps = [
+      ...replayGame(game, [{ action: "promotion", promotionType: "queen" }]),
+    ];
+    expect(steps).toHaveLength(2);
+    // Nothing promoted (no pawn ever reached the last rank), no throw.
+    expect(pieceTypeAt(game, 0, -1)).toBe(PIECE_TYPE.PAWN);
+    expect(game.pendingPromotion).toBeNull();
+  });
+
+  test("replayGame skips moves without a resolvable target (null / non-coordinate string)", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 5));
+    game.pieces = [pawn];
+    game._rebuildOccupiedMap();
+    game.rpsEnabled = true;
+
+    const steps = [
+      ...replayGame(game, [
+        {
+          action: "move",
+          faction: FACTION.FIRE,
+          pieceName: "pawn",
+          target: null,
+        },
+        {
+          action: "move",
+          faction: FACTION.FIRE,
+          pieceName: "pawn",
+          target: "bogus",
+        },
+      ]),
+    ];
+    expect(steps).toHaveLength(3);
+    expect(`${pawn.pos.q},${pawn.pos.r}`).toBe("0,5");
+  });
+
+  test("ReplayController skips null entries in the move history", () => {
+    const game = promotionGame();
+    const controller = new ReplayController(game, [
+      null as never,
+      {
+        action: "move",
+        faction: FACTION.FIRE,
+        pieceName: "pawn",
+        target: { q: 0, r: -2 },
+      },
+      { action: "promotion", promotionType: "queen" },
+    ]);
+    // Initial state + pawn move + promotion; the null entry produced none.
+    expect(controller.states).toHaveLength(3);
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
+  });
 });
 
 describe("loadGameFromFile error path", () => {
@@ -1311,5 +1385,22 @@ describe("loadGameFromFile error path", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("serializeGame robustness", () => {
+  test("skips null entries in the move history instead of crashing", () => {
+    const game = createMockGame({
+      moveHistory: [
+        null,
+        {
+          action: "move",
+          piece: { faction: FACTION.FIRE, type: "pawn" },
+          to: { q: 0, r: 4 },
+        },
+      ] as never,
+    });
+    const out = serializeGame(game);
+    expect(out).toContain("fire_Pawn_0,4");
   });
 });

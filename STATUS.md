@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 02bb957 + Storage-/Replay-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 1b0cbee + Guard-Tests)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **139 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **140 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1042/1042 (64 Files)       |
+| Unit-Tests | `npm test`               | 1052/1052 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 97.8% Stmts / 88.9% Branch |
+| Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -728,3 +728,34 @@ Controller-`=Q`-Promotions-Test und `loadGameFromFile`-Reject-Pfad sowie
 
 Gemessen: Unit 1042/1042 (64 Files), E2E 41/41, Gesamt-Coverage
 97,8 %/88,9 %/100 %, main.js unverändert 24.774 B gzip.
+
+## Letzte erreichbare Guards geschlossen (2026-12-07)
+
+Zuerst ein Audit statt Coverage-Jagd: Jede interaktive ID in `index.html`
+ist verdrahtet (`install-btn` in `pwa.ts`, `ob-stats` ist nur der
+Grid-Wrapper um die verdrahteten `ob-*`-Werte) — kein totes Element.
+
+Dann die verbliebenen erreichbaren Guards mit Tests geschlossen:
+Board-Long-Press wird bei `pointerup`/`pointerleave` vor 500 ms abgebrochen
+(`clearTimeout`-Pfad; Fire- und Contextmenu-Pfade existierten schon);
+Replay überspringt Züge mit `null`-/Nicht-Koordinaten-Ziel statt sie
+auszuführen, führt Live-History-Einträge mit `action:"promotion"` aus,
+behandelt einen Promotion-Token ohne pending Promotion als harmlosen
+Schritt, der Controller überspringt `null`-Einträge, `serializeGame`
+überspringt `null`-Einträge, `wrapLine` flusht die aktuelle Zeile vor einem
+übergroßen Wort; der Coach überspringt Angriffs-Hexes ohne Defender
+(stale `validAttacks`) und fällt auf das Ziel-Listing zurück;
+`isPromotionCell` gibt für unbekannte Fraktionen `false` (Default-Zweig).
+Der unerreichbare `else`-Zweig in `serializeGame` (Buffer-Länge am
+Schleifenkopf ist immer 0 oder 1; der „dritte Fraktion“-Kommentar war
+falsch) ist entfernt — `replay.ts` jetzt 100 % Lines.
+
+Bewusst offen als defensiv/unerreichbar dokumentiert: `categorizeAttacks`-
+Defender-Guard in `game.ts` (nur mit stale Occupied-Map erreichbar),
+`_onTouchMove`-Längen-Guard und Pfeiltasten-ohne-Nachbar in `board.ts`,
+`labelFaction`-"?"-Fallback und Defender-Guard in `attacksWithOutcome`
+(`rps-puzzle.ts`), die zwei als unerreichbar belegten Statements in
+`opening-book.ts` und die Wall-Clock-Pruning-Stellen in `ai-core.ts`.
+
+Gemessen: Unit 1052/1052 (64 Files), E2E 41/41, Gesamt-Coverage
+98,2 %/89,5 %/100 %, main.js unverändert 24.774 B gzip.

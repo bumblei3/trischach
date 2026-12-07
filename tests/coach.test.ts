@@ -98,6 +98,26 @@ describe("getCoachMessage", () => {
     expect(msg.text).toMatch(/stirbst|rot/i);
   });
 
+  it("ignores attack hexes without a defender (stale validAttacks)", () => {
+    const attacker = {
+      faction: "fire",
+      type: "queen",
+      pos: new Hex(0, 0),
+    } as Piece;
+    // getPieceAt returns null for the attack hex (base stub): the ghost
+    // attack must be skipped, not counted as advantage/disadvantage, and
+    // the hint falls through to the plain target listing.
+    const msg = getCoachMessage({
+      ...base,
+      state: "select_target",
+      selectedPiece: attacker,
+      validMoves: [new Hex(0, 1)],
+      validAttacks: [new Hex(1, 0)],
+    });
+    expect(msg.tone).toBe("info");
+    expect(msg.text).toContain("1 Züge · 1 Angriffe");
+  });
+
   it("praises advantage captures", () => {
     const attacker = {
       faction: "fire",

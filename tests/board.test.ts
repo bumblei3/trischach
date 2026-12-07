@@ -772,6 +772,50 @@ describe("BoardRenderer — highlight / animate edge cases", () => {
     vi.useRealTimers();
   });
 
+  test("piece pointerup before 500ms cancels the long-press timer", () => {
+    vi.useFakeTimers();
+    const onPieceLongPress = vi.fn();
+    renderer.onPieceLongPress = onPieceLongPress;
+    const piece: Piece = {
+      id: "lp4",
+      type: "pawn",
+      faction: FACTION.FIRE,
+      pos: new Hex(0, 0),
+      symbol: "P",
+      alive: true,
+      hasMoved: false,
+    };
+    renderer.renderPiece(piece);
+    const el = renderer.pieceElements.get("lp4")!.element;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+    vi.advanceTimersByTime(600);
+    expect(onPieceLongPress).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  test("piece pointerleave before 500ms cancels the long-press timer", () => {
+    vi.useFakeTimers();
+    const onPieceLongPress = vi.fn();
+    renderer.onPieceLongPress = onPieceLongPress;
+    const piece: Piece = {
+      id: "lp5",
+      type: "pawn",
+      faction: FACTION.FIRE,
+      pos: new Hex(0, 0),
+      symbol: "P",
+      alive: true,
+      hasMoved: false,
+    };
+    renderer.renderPiece(piece);
+    const el = renderer.pieceElements.get("lp5")!.element;
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    el.dispatchEvent(new PointerEvent("pointerleave", { bubbles: true }));
+    vi.advanceTimersByTime(600);
+    expect(onPieceLongPress).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   test("pointerenter/pointerleave fire onCellHover with coords and null (lines 343-351)", () => {
     const seen: ({ q: number; r: number } | null)[] = [];
     renderer.onCellHover = (pos) => seen.push(pos);

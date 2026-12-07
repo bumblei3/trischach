@@ -178,6 +178,11 @@ describe("wrapLine", () => {
     const out = wrapLine("supercalifragilisticexpialidocious", 5);
     expect(out).toEqual(["supercalifragilisticexpialidocious"]);
   });
+
+  test("a long word after short words flushes the current line first", () => {
+    const long = "x".repeat(90);
+    expect(wrapLine(`aa ${long} bb`, 80)).toEqual(["aa", long, "bb"]);
+  });
 });
 
 describe("parseMoveToken", () => {

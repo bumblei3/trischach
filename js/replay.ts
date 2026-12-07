@@ -188,14 +188,9 @@ export function serializeGame(
 
     if (moveBuffer.length === 0) {
       moveBuffer.push(`${moveNumber}. ${notation}`);
-    } else if (moveBuffer.length === 1) {
+    } else {
       moveBuffer.push(notation);
       moveLines.push(moveBuffer.join(" "));
-      moveBuffer = [];
-      moveNumber++;
-    } else {
-      // Third faction in round - start new line
-      moveLines.push(moveBuffer.join(" ") + ` ${notation}`);
       moveBuffer = [];
       moveNumber++;
     }

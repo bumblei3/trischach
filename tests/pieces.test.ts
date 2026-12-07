@@ -1,5 +1,10 @@
 import { expect, test, describe } from "vitest";
-import { getValidMoves, PIECE_TYPE, Piece } from "../js/pieces.ts";
+import {
+  getValidMoves,
+  isPromotionCell,
+  PIECE_TYPE,
+  Piece,
+} from "../js/pieces.ts";
 import { Hex } from "../js/hex.ts";
 import { FACTION, generateBoard } from "../js/board.ts";
 import type { Faction } from "../js/types.ts";
@@ -11,6 +16,15 @@ function buildOccupied(allPieces: Piece[]): Map<string, Piece> {
   }
   return occupied;
 }
+
+describe("isPromotionCell", () => {
+  test("unknown faction never promotes (default branch)", () => {
+    const pawn = new Piece(PIECE_TYPE.PAWN, "bogus" as Faction, new Hex(0, -2));
+    expect(isPromotionCell(pawn, new Hex(0, -2))).toBe(false);
+    expect(isPromotionCell(pawn, new Hex(-7, 6))).toBe(false);
+    expect(isPromotionCell(pawn, new Hex(2, 0))).toBe(false);
+  });
+});
 
 describe("Piece movements", () => {
   // Mock board logic
