@@ -663,42 +663,73 @@ export function loadLearnedData(
     | null
     | undefined,
 ): void {
-  if (!data || !data.positions) return;
+  if (
+    !data ||
+    !data.positions ||
+    typeof data.positions !== "object" ||
+    Array.isArray(data.positions)
+  ) {
+    return;
+  }
+
+  // Persisted learned data is untrusted input (hand-edited or truncated
+  // storage): skip malformed entries instead of throwing mid-merge or
+  // poisoning weights with NaN. Valid entries still apply.
+  const num = (v: unknown): number => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  };
 
   for (const [hash, variations] of Object.entries(data.positions)) {
-    if (!OPENING_BOOK.has(hash)) OPENING_BOOK.set(hash, []);
-    const bookVariations = OPENING_BOOK.get(hash)!;
+    if (!Array.isArray(variations)) continue;
+    let bookVariations: BookVariation[] | undefined;
 
     for (const learned of variations) {
+      const move = (learned as Partial<LearnedVariation> | null)?.move;
+      if (
+        !move ||
+        typeof move.pieceId !== "string" ||
+        !Number.isFinite(move.targetQ) ||
+        !Number.isFinite(move.targetR)
+      ) {
+        continue;
+      }
+      const wins = num(learned.wins);
+      const draws = num(learned.draws);
+      const losses = num(learned.losses);
+      const visits = num(learned.visits);
+
+      if (!bookVariations) {
+        if (!OPENING_BOOK.has(hash)) OPENING_BOOK.set(hash, []);
+        bookVariations = OPENING_BOOK.get(hash)!;
+      }
+
       const existing = bookVariations.find(
         (v) =>
-          v.move.pieceId === learned.move.pieceId &&
-          v.move.targetQ === learned.move.targetQ &&
-          v.move.targetR === learned.move.targetR,
+          v.move.pieceId === move.pieceId &&
+          v.move.targetQ === move.targetQ &&
+          v.move.targetR === move.targetR,
       );
 
       if (existing) {
-        existing.wins = learned.wins;
-        existing.draws = learned.draws;
-        existing.losses = learned.losses;
-        existing.visits = learned.visits;
-        existing.weight = Math.max(
-          existing.weight,
-          learned.wins + learned.draws * 0.5,
-        );
+        existing.wins = wins;
+        existing.draws = draws;
+        existing.losses = losses;
+        existing.visits = visits;
+        existing.weight = Math.max(existing.weight, wins + draws * 0.5);
       } else {
         bookVariations.push({
-          move: learned.move,
-          weight: Math.max(10, learned.wins + learned.draws * 0.5),
-          wins: learned.wins,
-          draws: learned.draws,
-          losses: learned.losses,
-          visits: learned.visits,
+          move,
+          weight: Math.max(10, wins + draws * 0.5),
+          wins,
+          draws,
+          losses,
+          visits,
         });
       }
     }
 
-    bookVariations.sort((a, b) => b.weight - a.weight);
+    bookVariations?.sort((a, b) => b.weight - a.weight);
   }
 
   BOOK_INFO.totalPositions = OPENING_BOOK.size;

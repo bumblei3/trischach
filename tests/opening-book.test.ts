@@ -1475,3 +1475,62 @@ describe("learningWinnerFaction", () => {
     expect(learningWinnerFaction(["fire", "water", "nature"])).toBeNull();
   });
 });
+
+describe("loadLearnedData shape guards", () => {
+  beforeEach(() => {
+    OPENING_BOOK.clear();
+    localStorage.clear();
+  });
+
+  test("non-record positions are ignored instead of throwing", () => {
+    expect(() => loadLearnedData({ positions: "x" as never })).not.toThrow();
+    expect(OPENING_BOOK.size).toBe(0);
+  });
+
+  test("non-array variations and malformed entries are skipped, valid ones applied", () => {
+    expect(() =>
+      loadLearnedData({
+        positions: {
+          hashBad: "nope" as never,
+          hashNoMove: [{ wins: 3, draws: 1, losses: 0, visits: 4 } as never],
+          hashGood: [
+            {
+              move: { pieceId: "p1", targetQ: 1, targetR: 2 },
+              wins: 3,
+              draws: 1,
+              losses: 0,
+              visits: 4,
+            },
+          ],
+        },
+      }),
+    ).not.toThrow();
+    expect(APP_BOOK.get("hashGood")?.[0]?.wins).toBe(3);
+    expect(APP_BOOK.get("hashNoMove")?.length ?? 0).toBe(0);
+  });
+
+  test("missing/non-numeric stats become 0 instead of NaN weights", () => {
+    loadLearnedData({
+      positions: {
+        h: [
+          {
+            move: { pieceId: "p1", targetQ: 1, targetR: 2 },
+          } as never,
+        ],
+      },
+    });
+    const v = APP_BOOK.get("h")![0]!;
+    expect(v.wins).toBe(0);
+    expect(v.weight).toBe(10);
+    expect(Number.isFinite(v.weight)).toBe(true);
+  });
+
+  test("loadLearnedDataFromStorage survives corrupt shapes", () => {
+    localStorage.setItem(
+      "trischach-opening-book-learned",
+      JSON.stringify({ positions: "x" }),
+    );
+    expect(() => loadLearnedDataFromStorage()).not.toThrow();
+    expect(OPENING_BOOK.size).toBe(0);
+  });
+});

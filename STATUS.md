@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 5069784 + Puzzle-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 51c6724 + Learned-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **155 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **156 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.407 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1081/1081 (64 Files)       |
+| Unit-Tests | `npm test`               | 1085/1085 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.1% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.2% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1111,3 +1111,28 @@ Progress-Feldtypen sanitisiert + Nicht-Objekt → `null`, malformter
 Daily-Cache → Regenerierung statt Weitergabe, negative Streak-/Stats-
 Werte geklemmt. Gemessen: Unit 1081/1081 (64 Files), E2E 41/41,
 main.js unverändert 25.407 B gzip (Puzzle ist ein Lazy-Chunk).
+
+## loadLearnedData validiert seine Eingabe (2026-12-07, Bugfix)
+
+`loadLearnedData` iterierte die `positions` ungeprüft: ein String als
+`positions` wurde zeichenweise iteriert, Nicht-Array-Variationen warfen
+mid-merge (`learned.move` auf undefined), und fehlende/nicht-numerische
+Stats erzeugten NaN-Gewichte (`Math.max(10, NaN) = NaN`) — die
+Buch-Auswahl lief danach gewichtslos. Die Caller (Storage/Datei) fingen
+den Wurf zwar ab, aber nach Teil-Merge ins Buch, und der direkte
+Export-Aufruf crashte. Betroffen sind der localStorage- und der
+Datei-Ladepfad — beides untrusted Input (handeditierter/truncierter
+Storage, defektes Build-Artefakt).
+
+Jetzt validiert die Funktion an der Grenze selbst: `positions` muss ein
+Record sein (kein Array), Variationen nur Arrays, Einträge nur mit
+`move` (String-`pieceId`, endliche `targetQ`/`targetR`), Stats numerisch
+≥ 0 sonst 0. Der Hash-Eintrag wird erst beim ersten gültigen Eintrag
+angelegt (keine leeren Hüllen), die Sortierung pro Hash bleibt.
+
+Abgesichert mit vier Tests (alle vorher rot): Non-Record-`positions`
+ignoriert statt Wurf, gemischte Einträge (String-Variationen +
+move-lose Einträge werden übersprungen, gültige angewendet), fehlende
+Stats → 0 mit Weight 10 statt NaN, korrupter Storage-Eintrag überlebt
+`loadLearnedDataFromStorage` ohne Teil-Merge. Gemessen: Unit 1085/1085
+(64 Files), E2E 41/41, main.js unverändert 25.407 B gzip.
