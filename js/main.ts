@@ -1398,10 +1398,17 @@ function addToLog(result: GameResult): void {
   const moveLogEl = document.getElementById("move-log") as HTMLElement | null;
   if (!moveLogEl) return; // DOM may be gone if called from a deferred timer
   const index = game.moveHistory.length; // this result is about to be/appended
-  const entry = document.createElement("div");
+  // Echter Button statt div+Click: Tastatur (Enter/Space) und Screenreader
+  // kommen sonst nicht an den Replay-Sprung heran.
+  const entry = document.createElement("button");
+  entry.type = "button";
   entry.className = `move-entry ${result.piece.faction}`;
   entry.dataset.moveIndex = String(index);
   entry.title = "Klicken zum Anspringen";
+  entry.setAttribute(
+    "aria-label",
+    `Zu Zug ${index + 1} springen${result.notation ? `: ${result.notation}` : ""}`,
+  );
   const pieceSpan = document.createElement("span");
   pieceSpan.className = "move-piece";
   pieceSpan.textContent = result.piece.symbol;
@@ -2463,10 +2470,22 @@ function initEventListeners(): void {
 
       const moveLogEl = document.getElementById("move-log") as HTMLElement;
       moveLogEl.innerHTML = "";
-      for (const move of parsed.moves) {
-        const entry = document.createElement("div");
+      for (const [i, move] of parsed.moves.entries()) {
+        const entry = document.createElement("button");
+        entry.type = "button";
         entry.className = `move-entry ${move.faction}`;
+        entry.dataset.moveIndex = String(i);
+        entry.title = "Klicken zum Anspringen";
+        entry.setAttribute(
+          "aria-label",
+          `Zu Zug ${i + 1} springen: ${move.san}`,
+        );
         entry.textContent = `${move.faction} ${move.san}`;
+        entry.addEventListener("click", () => {
+          jumpToMoveImpl?.(i).catch((err) =>
+            console.error("jumpToMove failed:", err),
+          );
+        });
         moveLogEl.appendChild(entry);
       }
 

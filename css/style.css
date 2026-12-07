@@ -697,6 +697,13 @@ input:checked + .slider:before {
   padding: 0.4rem 0.6rem;
   background: rgba(255, 255, 255, 0.03);
   border-radius: 6px;
+  /* Einträge sind echte <button> (Tastatur/Screenreader): UA-Styles zurücksetzen,
+     damit sie wie die früheren divs aussehen. */
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  border: none;
   border-left: 3px solid transparent;
   animation: slide-in 0.3s ease;
   cursor: pointer;

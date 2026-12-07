@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 444726d + Learned-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD 4293a16 + MoveLog-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **131 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **132 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **24,4 KB gzip** (gemessen 24.398 B).
+`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.755 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 992/992 (63 Files)         |
-| E2E        | `npm run test:e2e`       | 40/40                      |
-| Coverage   | `npm test -- --coverage` | 97.0% Stmts / 87.6% Branch |
-| Build      | `npm run build`          | grün, main ≈ 24.4 KB gzip  |
+| Unit-Tests | `npm test`               | 1006/1006 (64 Files)       |
+| E2E        | `npm run test:e2e`       | 41/41                      |
+| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.6% Branch |
+| Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -465,6 +465,20 @@ gilt der gespeicherte Name. Speicherfehler sind kein Showstopper. Kein Konto,
 keine Übertragung — Gegenstück zu Schach9x9 (dort zusätzlich in der Kopfzeile
 angezeigt, PR #339). Gemessen danach: `vitest` 64 Dateien / 1006 Tests,
 E2E 40/40, Build grün (main 24.668 B gzip, Gate 33.000).
+
+## Zugliste per Tastatur bedienbar (2026-12-07)
+
+Die Einträge der Zugliste („Klicken zum Anspringen“) waren `<div>`s mit
+nur-Klick-Handler — für Tastatur/Screenreader unsichtbar. Jetzt echte
+`<button type="button">` an beiden Erzeugungsstellen (`addToLog` und der
+TSPN-Lade-Pfad; dort hatten Einträge vorher gar keinen Handler, obwohl sie
+klickbar aussahen), mit deutschem `aria-label` („Zu Zug N springen: …“) und
+CSS-Reset (font/color/width/border), damit sie aussehen wie bisher.
+Fokus-Sichtbarkeit kommt aus der globalen `button:focus-visible`-Regel.
+Abgesichert: `tests-e2e/move-log-keyboard.spec.ts` (Fokus + Enter öffnet
+die Replay-Steuerung, Tag/Label-Assertion) — die bestehenden
+Klick-Specs (`move-log-jump`) laufen unverändert grün mit. Danach gemessen:
+Unit 1006/1006 (64 Files), E2E 41/41, main 24.755 B gzip.
 
 ## Mess-Integrität
 
