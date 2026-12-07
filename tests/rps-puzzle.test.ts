@@ -179,4 +179,55 @@ describe("evaluateRpsMove — correct vs trap", () => {
       expect(r.outcome).toBe("advantage");
     }
   });
+
+  it("deserializeRpsPosition skips empty entries (trailing/double separators)", () => {
+    const game = deserializeRpsPosition("Fp0,0|Wp1,1|#0");
+    expect(game).not.toBeNull();
+    expect(game!.pieces).toHaveLength(2);
+  });
+
+  it("deserializeRpsPosition returns null when the fen itself is not a string", () => {
+    // The catch guard is defense-in-depth: only a non-string fen (broken
+    // puzzle data) actually throws in fen.split. Garbage STRINGS stay
+    // lenient (see the ### case above).
+    expect(deserializeRpsPosition(null as unknown as string)).toBeNull();
+  });
+
+  it("evaluateRpsMove reports 'Ungültige Position.' when the fen cannot be deserialized", () => {
+    const broken = { fen: null } as unknown as RpsPuzzle;
+    const r = evaluateRpsMove(broken, "0,0", "0,1");
+    expect(r.correct).toBe(false);
+    expect(r.outcome).toBe("neutral");
+    expect(r.rationale).toBe("Ungültige Position.");
+  });
+
+  it("generateRpsPuzzles varies with the seed (the UI asks for one puzzle per round)", () => {
+    // Regression: enumeration used to be fixed-order, so
+    // generateRpsPuzzles(1) — what the solo screen requests per round,
+    // including via "Neues Puzzle" — returned the same puzzle forever.
+    const a = generateRpsPuzzles(1, 1)[0]!;
+    const b = generateRpsPuzzles(1, 2)[0]!;
+    expect(a.id).not.toBe(b.id);
+  });
+
+  it("generateRpsPuzzles balances all three sides round-robin", () => {
+    // Regression: buckets used to be consumed sequentially, so fire filled
+    // the whole quota and every puzzle (any count) was fire-to-move.
+    const puzzles = generateRpsPuzzles(30, 42);
+    expect(puzzles.slice(0, 3).map((p) => p.sideToMove)).toEqual([
+      "fire",
+      "water",
+      "nature",
+    ]);
+    for (const side of ["fire", "water", "nature"] as const) {
+      expect(
+        puzzles.filter((p) => p.sideToMove === side).length,
+      ).toBeGreaterThanOrEqual(9);
+    }
+    // ...and the rationales therefore name all three target factions.
+    const rationales = puzzles.map((p) => p.rationale).join(" ");
+    expect(rationales).toContain("eine Feuer Figur");
+    expect(rationales).toContain("eine Wasser Figur");
+    expect(rationales).toContain("eine Natur Figur");
+  });
 });

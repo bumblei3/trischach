@@ -198,29 +198,54 @@ function labelFaction(f: Faction | undefined): string {
 /**
  * Generate RPS puzzles by enumerating small 2-faction placements on the real
  * board and keeping those with a unique advantage answer + a disadvantage trap.
+ *
+ * Two properties the UI relies on (and the old straight enumeration broke):
+ *  - VARIETY: the solo screen asks for ONE puzzle per round ("Neues Puzzle").
+ *    A fixed enumeration order would return the same first puzzle forever, so
+ *    the bounded cell sample is shuffled per call (seedable for tests).
+ *  - BALANCE: buckets are collected PER SIDE and interleaved round-robin, so
+ *    the first faction cannot fill the whole quota — previously every puzzle
+ *    (at any count) was fire-to-move.
  */
-export function generateRpsPuzzles(count = 10): RpsPuzzle[] {
+export function generateRpsPuzzles(count = 10, seed?: number): RpsPuzzle[] {
+  // mulberry32 — tiny deterministic PRNG; the seed only shuffles the search
+  // order, puzzle validity always comes from deriveRpsPuzzle.
+  let state = (seed ?? Math.floor(Math.random() * 2 ** 31)) >>> 0;
+  const rng = (): number => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
   const cells = Array.from(generateBoard().keys());
-  const out: RpsPuzzle[] = [];
-  // Enumerate 2-piece setups (one attacker + one target per side) over a
-  // bounded cell set so generation is fast and deterministic enough.
+  // Enumerate 2-piece setups over a bounded cell set so generation is fast.
   const sample = cells.slice(0, 12);
-  for (const side of FACTIONS) {
+  for (let i = sample.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = sample[i]!;
+    sample[i] = sample[j]!;
+    sample[j] = tmp;
+  }
+
+  const collectForSide = (side: Faction, limit: number): RpsPuzzle[] => {
+    const bucket: RpsPuzzle[] = [];
     const advTarget = FACTIONS.find(
       (f) => getRPSOutcome(side, f) === "advantage",
     )!;
     const disTarget = FACTIONS.find(
       (f) => getRPSOutcome(side, f) === "disadvantage",
     )!;
-    for (let i = 0; i < sample.length && out.length < count; i++) {
+    for (let i = 0; i < sample.length && bucket.length < limit; i++) {
       // side pawn (attacker)
-      for (let j = 0; j < sample.length && out.length < count; j++) {
+      for (let j = 0; j < sample.length && bucket.length < limit; j++) {
         if (j === i) continue;
         // advantage target piece
-        for (let m = 0; m < sample.length && out.length < count; m++) {
+        for (let m = 0; m < sample.length && bucket.length < limit; m++) {
           if (m === i || m === j) continue;
           // disadvantage target piece
-          for (let k = 0; k < sample.length && out.length < count; k++) {
+          for (let k = 0; k < sample.length && bucket.length < limit; k++) {
             if (k === i || k === j || k === m) continue;
             // side king (so the side has 2 pieces, not just the pawn)
             const spec = {
@@ -241,11 +266,27 @@ export function generateRpsPuzzles(count = 10): RpsPuzzle[] {
               ],
             };
             const p = deriveRpsPuzzle(spec);
-            if (p) out.push(p);
+            if (p) bucket.push(p);
           }
         }
       }
     }
+    return bucket;
+  };
+
+  const buckets = FACTIONS.map((side) => collectForSide(side, count));
+  const out: RpsPuzzle[] = [];
+  for (let n = 0; out.length < count; n++) {
+    let added = false;
+    for (const bucket of buckets) {
+      if (out.length >= count) break;
+      const p = bucket[n];
+      if (p) {
+        out.push(p);
+        added = true;
+      }
+    }
+    if (!added) break;
   }
   return out;
 }

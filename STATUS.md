@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD c518c26 + Captured-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD c2c597e + RPS-Generator-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **137 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **138 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1023/1023 (64 Files)       |
+| Unit-Tests | `npm test`               | 1032/1032 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 97.2% Stmts / 88.2% Branch |
+| Coverage   | `npm test -- --coverage` | 97.5% Stmts / 88.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -662,3 +662,38 @@ eine falsche `inCheck`-Annahme im Test selbst, korrigiert). Gemessen danach:
 `game.ts` hat nur noch ein unabgedecktes Statement (Z. 773, Guard in der
 Angriffs-Klassifikation), Unit 1023/1023 (64 Files), E2E 41/41, main.js
 unverändert 24.774 B gzip.
+
+## RPS-Puzzle: immer dasselbe, immer Feuer (2026-12-07, Bugfix)
+
+Spieler-sichtbarer Bug im Solo-RPS-Taktik-Modus, gefunden über die
+unabgedeckten `labelFaction`-Zweige: Die UI fragt `generateRpsPuzzles(1)` pro
+Runde — auch der „Neues Puzzle“-Button. Die Enumeration war aber fixiert
+(Zellen `slice(0, 12)` in fester Reihenfolge, Fraktionen sequenziell), also
+lieferte jeder Aufruf deterministisch dasselbe erste Feuer-Puzzle. Schlimmer:
+selbst bei `count=500` waren **alle** Puzzles Feuer-am-Zug (Scratch-Beleg:
+Seitenverteilung 500× fire), weil die erste Fraktion das Kontingent
+vollschrieb, bevor Wasser/Natur an der Reihe waren. Die Rationale-Labels
+„eine Feuer/Wasser Figur“ waren entsprechend unerreichbar. (Der E2E-Kommentar
+ging von einer „randomly generated position“ aus — Zufall existierte nicht.)
+
+Fix in `js/rps-puzzle.ts`: `generateRpsPuzzles(count, seed?)` mit
+mulberry32-PRNG (Default: Zufalls-Seed pro Aufruf) nur zur Mischung der
+Suchreihenfolge; Buckets werden pro Fraktion gesammelt und Round-Robin
+interleaved. Der UI-Aufruf bleibt `generateRpsPuzzles(1)` — jetzt wirklich
+pro Klick zufällig; größere Counts sind ausgewogen (30 → 10/10/10 gemessen).
+
+Abgesichert: Seed-Variation der Puzzle-ID, Round-Robin-Reihenfolge
+`[fire, water, nature]` plus alle drei Rationale-Labels über die öffentliche
+API; dazu Deserialisierungs-Guards (leere Einträge/`null`-fen) und
+`evaluateRpsMove` mit exaktem „Ungültige Position.“ (ein Bestandstest matchte
+per Regex `/Ungültig/` nur „Ungültiger Zug.“ und ließ den Zweig dunkel).
+Rest in `rps-puzzle.ts`: nur noch Z. 195 (`labelFaction`-„?“-Fallback,
+unerreichbar, weil `deriveRpsPuzzle` Defender und Ziel in derselben Instanz
+hat) und der defensive Defender-Guard in `attacksWithOutcome`.
+
+Mitgefixt im selben Schritt: vier Dialog-Fokus-Verträge (Aktivierung bei
+bereits sichtbarem Overlay, Doppel-Watch ist No-op inkl. Disconnect,
+`checkVisibility`-Filter, Nicht-Tab-Tasten ändern den Fokus nicht) —
+`dialog-focus.ts` jetzt 100 % Statements/Lines. Gemessen: Unit 1032/1032
+(64 Files), E2E 41/41, Gesamt-Coverage 97,5 %/88,5 %/100 %, main.js unverändert
+24.774 B gzip (rps-puzzle ist ein Lazy-Chunk).

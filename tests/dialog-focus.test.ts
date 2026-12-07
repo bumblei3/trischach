@@ -221,4 +221,64 @@ describe("watchDialogOverlay", () => {
     disconnect();
     expect(document.activeElement).toBe(opener);
   });
+
+  test("activates immediately when the container is already visible at watch time", () => {
+    container.classList.add("visible");
+    const disconnect = watchDialogOverlay(container);
+    // Synchronous activation — no MutationObserver round-trip needed.
+    expect(document.activeElement).toBe(b1);
+    b3.focus();
+    tab();
+    expect(document.activeElement).toBe(b1);
+    disconnect();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  test("a second watchDialogOverlay on the same container is a no-op", async () => {
+    const disconnect = watchDialogOverlay(container);
+    const disconnectAgain = watchDialogOverlay(container);
+    container.classList.add("visible");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(b1);
+
+    // The duplicate watcher's disconnect must not release the real trap.
+    disconnectAgain();
+    b3.focus();
+    tab();
+    expect(document.activeElement).toBe(b1);
+
+    disconnect();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  test("focusableElements excludes elements reporting checkVisibility=false", () => {
+    // Inactive settings tabs report hidden via checkVisibility in real
+    // browsers; the trap must not cycle into them.
+    Object.defineProperty(b2, "checkVisibility", { value: () => false });
+    expect(focusableElements(container)).toEqual([b1, b3]);
+  });
+
+  test("non-Tab keys (incl. Escape without close selector) do not move focus", () => {
+    activateDialogFocus(container);
+    b2.focus();
+    const letter = new KeyboardEvent("keydown", {
+      key: "a",
+      bubbles: true,
+      cancelable: true,
+    });
+    b2.dispatchEvent(letter);
+    expect(letter.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(b2);
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    b2.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(b2);
+    deactivateDialogFocus(container);
+  });
 });
