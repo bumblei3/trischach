@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD be979b9)
+# trischach — Status (Stand: 2026-12-07, HEAD 6dedf81)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **122 Commits** und ist als `v1.7.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **123 Commits** und ist als `v1.7.0` auf GitHub
 veröffentlicht. Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 955/955 (60 Files)         |
+| Unit-Tests | `npm test`               | 959/959 (60 Files)         |
 | E2E        | `npm run test:e2e`       | 37/37                      |
-| Coverage   | `npm test -- --coverage` | 96.5% Stmts / 87.2% Branch |
+| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.7% Branch |
 | Build      | `npm run build`          | grün, main ≈ 23.6 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -288,6 +288,43 @@ Gemessen danach: `ai-core.ts` **96,0 % Stmts / 86,8 % Branch / 100 % Funcs /
 Ponder-Aspiration/-Timing-Pfade und Search-Pruning-Interna
 (Futility/Razoring/Probcut/LMR-Re-Search); die sind wall-clock-abhängig und
 wurden bewusst nicht mit Timing-Tricks erzwungen.
+
+## opening-book-Coverage & reparierte Schein-Tests (2026-12-07)
+
+`opening-book.ts` war mit 92,4 % Stmts / 83,8 % Branch die nächste Lücke —
+und vier Bestandstests deckten ihre Pfade nur vorgeblich ab (alle vier
+asserteten am Ende nur, dass „irgendwas“ passiert):
+
+1. **Promotion in `buildOpeningBook`:** Der Mock lieferte
+   `{action:"promotion"}` ohne das `promotion`-Flag, auf das der Code
+   verzweigt, und prüfte `selectedPiece` erst _nach_ dem Zug (MockGame
+   löscht es beim Zug). Jetzt: Auswahl vor dem Super-Aufruf gemerkt,
+   Ergebnis mit `promotion: true`, und der Test assertet die
+   `completePromotion("queen")`-Aufrufe selbst.
+2. **404 in `loadLearnedDataFromFile`:** Der Test verließ sich auf
+   happy-dom-fetch für eine nicht existierende Datei — der wirft, statt
+   `!ok` aufzulösen, also lief nur der Catch-Pfad. Jetzt deterministischer
+   Fetch-Stub mit `{ok:false,status:404}`.
+3. **Gültige Learned-Daten:** Das Payload hatte Objekte statt
+   `LearnedVariation[]`-Arrays; `loadLearnedData` warf beim Iterieren und
+   landete im Catch, bevor das Erfolgs-Log erreicht war. Jetzt echtes
+   Array-Payload plus Assertion, dass der Eintrag in `getLearnedData()`
+   landet.
+4. **`pickBookMove`-Fallback:** Der Alt-Test tötete alle Figuren bis auf
+   eine — damit änderte sich der Hash und der Zug war nie im Buch; die
+   Assertion stand unter `if (move)` und griff nie. Jetzt Hash-stabiler
+   Stub (`getAlivePieces` liefert die volle Stellung, `pieces` ohne die
+   gewählte Figur) mit fixiertem `Math.random`, plus Null-Fall bei
+   komplett fehlenden Buchfiguren. Dazu ein Invalid-Line-Test für
+   `buildOpeningBook` (leerer Mock-Game → Warnung + Abbruch statt Throw).
+
+Gemessen danach: `opening-book.ts` **99,0 % Stmts / 90,4 % Branch /
+100 % Funcs / 100 % Lines** (vorher 92,4 / 83,8 / 96,9 / 93,1),
+Gesamt-Coverage 96,9 % / 87,7 %. Übrig bleiben exakt 2 Statements —
+beide nachweislich unerreichbar: `if (!moveStr) continue` (hartcodierte
+Buchzeilen enthalten keine leeren Einträge) und `if (!entry) return null`
+im `pickBookMove`-Fallback (durch den vorangegangenen Non-Null-Check
+garantiert). Keine Produktionsänderung in diesem Schritt.
 
 ## Mess-Integrität
 
