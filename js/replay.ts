@@ -668,7 +668,20 @@ function toHexOrNull(
   coord: { q: number; r: number } | Hex | string | null | undefined,
 ): Hex | null {
   if (coord === null || coord === undefined) return null;
-  if (typeof coord === "string") return null;
+  if (typeof coord === "string") {
+    // formatMove accepts "q,r" string coordinates, so replay must execute
+    // them too instead of silently skipping the move. Non-coordinate
+    // strings (e.g. a promotion symbol in `to`) parse to NaN -> null.
+    const parts = coord.split(",").map(Number);
+    if (
+      parts.length !== 2 ||
+      !Number.isFinite(parts[0]) ||
+      !Number.isFinite(parts[1])
+    ) {
+      return null;
+    }
+    return new Hex(parts[0]!, parts[1]!);
+  }
   return new Hex((coord as { q: number }).q, (coord as { r: number }).r);
 }
 

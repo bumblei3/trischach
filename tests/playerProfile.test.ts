@@ -6,7 +6,7 @@
  * Verdrahtung: Übernehmen, Speichern, Parameter aus der URL entfernen
  * (andere Parameter bleiben stehen).
  */
-import { describe, test, expect, beforeEach } from "vitest";
+import { describe, test, expect, beforeEach, vi } from "vitest";
 import {
   PLAYER_NAME_STORAGE_KEY,
   getStoredPlayerName,
@@ -62,6 +62,14 @@ describe("playerNameFromSearch", () => {
     expect(playerNameFromSearch("?spieler=")).toBeNull();
     expect(playerNameFromSearch("?spieler=%20%20")).toBeNull();
   });
+
+  test("Nicht-String-Eingabe (Symbol) → null statt Throw", () => {
+    // URLSearchParams wirft auf Symbolen — der catch in playerNameFromSearch
+    // muss das abfangen (Defense-in-Depth gegen kaputte Aufrufer).
+    expect(
+      playerNameFromSearch(Symbol("spieler") as unknown as string),
+    ).toBeNull();
+  });
 });
 
 describe("resolvePlayerName", () => {
@@ -114,6 +122,40 @@ describe("resolvePlayerName", () => {
     };
     expect(getStoredPlayerName(throwing)).toBeNull();
   });
+
+  test("getItem-Fehler beim Lesen über resolvePlayerName → kein Name, kein Throw", () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {},
+    };
+    expect(resolvePlayerName("", throwing)).toEqual({
+      name: null,
+      fromUrl: false,
+    });
+  });
+
+  test("blockierter localStorage-Zugriff (Getter wirft) ist kein Showstopper", () => {
+    localStorage.setItem(PLAYER_NAME_STORAGE_KEY, "Ada");
+    const desc = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        throw new Error("SecurityError");
+      },
+    });
+    try {
+      // Ohne den catch in defaultStorage() würde hier geworfen.
+      expect(getStoredPlayerName()).toBeNull();
+      expect(resolvePlayerName("")).toEqual({ name: null, fromUrl: false });
+    } finally {
+      if (desc) Object.defineProperty(globalThis, "localStorage", desc);
+      else
+        delete (globalThis as unknown as Record<string, unknown>).localStorage;
+    }
+    expect(getStoredPlayerName()).toBe("Ada");
+  });
 });
 
 describe("receivePlayerNameFromUrl (happy-dom)", () => {
@@ -134,5 +176,14 @@ describe("receivePlayerNameFromUrl (happy-dom)", () => {
     localStorage.setItem(PLAYER_NAME_STORAGE_KEY, "Ada");
     expect(receivePlayerNameFromUrl()).toBe("Ada");
     expect(window.location.search).toBe("");
+  });
+
+  test("ohne window (SSR/Node) → null statt Throw", () => {
+    vi.stubGlobal("window", undefined);
+    try {
+      expect(receivePlayerNameFromUrl()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

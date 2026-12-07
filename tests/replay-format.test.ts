@@ -37,6 +37,15 @@ describe("formatMove", () => {
     expect(out).toBe("water_Promotion=Q");
   });
 
+  test("string coordinate target renders as-is", () => {
+    const out = formatMove(
+      { action: "move", piece: { faction: "fire", type: "pawn" }, to: "1,2" },
+      {},
+      0,
+    );
+    expect(out).toBe("fire_Pawn_1,2");
+  });
+
   test("combat with advantage/disadvantage/neutral RPS symbol", () => {
     expect(
       formatMove(

@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD c2c597e + RPS-Generator-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 02bb957 + Storage-/Replay-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **138 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **139 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1032/1032 (64 Files)       |
+| Unit-Tests | `npm test`               | 1042/1042 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 97.5% Stmts / 88.5% Branch |
+| Coverage   | `npm test -- --coverage` | 97.8% Stmts / 88.9% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -697,3 +697,34 @@ bereits sichtbarem Overlay, Doppel-Watch ist No-op inkl. Disconnect,
 `dialog-focus.ts` jetzt 100 % Statements/Lines. Gemessen: Unit 1032/1032
 (64 Files), E2E 41/41, Gesamt-Coverage 97,5 %/88,5 %/100 %, main.js unverändert
 24.774 B gzip (rps-puzzle ist ein Lazy-Chunk).
+
+## Storage-Fehler-Tests waren Schein-Tests (+ Replay-String-Koordinaten)
+
+Die beiden `game-stats`-Tests für Save-/Reset-Fehler stubbten
+`Storage.prototype` — und bestanden in der Suite **ohne je den
+catch-Zweig zu erreichen** (Coverage 0 Hits auf beiden Warn-Zeilen, im
+Einzeltest dagegen 1 Hit). Empirisch nachgestellt: In happy-dom greift ein
+Prototype-Stub nur, solange `setItem` noch nie echt aufgerufen wurde; danach
+schlägt er leer durch, Persistenz und Reset funktionieren real, und die
+Assertions (`totalGames` 0 nach Reset) bestehen über den falschen Pfad.
+Dazu ein Kopierfehler im Alt-Test: `Storage.prototype.removeItem = orig`,
+wobei `orig` die **setItem**-Funktion war. Instanz-Zuweisungen/`delete` auf
+dem happy-dom-Proxy erwiesen sich als kontextabhängig (Proxy-`deleteProperty`-
+Trap wirft) — der deterministische Weg ist der komplette Global-Ersatz per
+`vi.stubGlobal("localStorage", fake)` mit Warn-Spy und Persistenz-Assertion
+über die Fake-Map.
+
+Mitgenommen: `playerProfile`-Guards getestet (`getItem`-Wurf in
+`resolvePlayerName`, `localStorage`-Getter-Wurf in `defaultStorage`,
+`window`-undefined in `receivePlayerNameFromUrl`, Symbol-Eingabe in
+`playerNameFromSearch`) — Datei jetzt 100 % Statements/Lines. Dazu kleiner
+Konsistenz-Fix in `replay.ts`: `toHexOrNull` parst jetzt `"q,r"`-Strings
+(`formatMove` akzeptierte sie schon, die Wiedergabe übersprang solche Züge
+still); Nicht-Koordinaten wie ein Promotions-Symbol bleiben `null`. Plus
+Controller-`=Q`-Promotions-Test und `loadGameFromFile`-Reject-Pfad sowie
+`formatMove`-String-Test. In `analysis.ts`: nicht-endliche Scores rendern
+„–“, PV-Bau bricht sauber ab, wenn die nächste Fraktion keinen Zug hat
+(Stalemate-Position über die echte Engine) — Datei 100 % Statements.
+
+Gemessen: Unit 1042/1042 (64 Files), E2E 41/41, Gesamt-Coverage
+97,8 %/88,9 %/100 %, main.js unverändert 24.774 B gzip.

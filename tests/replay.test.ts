@@ -1258,4 +1258,58 @@ describe("Replay: promotion execution against a real Game", () => {
     expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
     expect(game.pendingPromotion).toBeNull();
   });
+
+  test("replayGame executes a move whose target is a string coordinate", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 5));
+    game.pieces = [pawn];
+    game._rebuildOccupiedMap();
+    game.rpsEnabled = true;
+
+    // formatMove accepts "q,r" string targets; replay must execute them
+    // too instead of silently skipping the move (toHexOrNull parses them).
+    const steps = [
+      ...replayGame(game, [
+        {
+          action: "move",
+          faction: FACTION.FIRE,
+          pieceName: "pawn",
+          target: "0,4",
+        },
+      ]),
+    ];
+    expect(steps).toHaveLength(2);
+    expect(`${pawn.pos.q},${pawn.pos.r}`).toBe("0,4");
+  });
+
+  test("ReplayController promotes through a combined =Q token", () => {
+    const game = promotionGame();
+    const { moves } = parseTSPN('[Event "Promotion"]\n\n1. fire_Pawn_0,-2=Q\n');
+    expect(moves).toHaveLength(1);
+
+    new ReplayController(game, moves);
+    expect(pieceTypeAt(game, 0, -2)).toBe(PIECE_TYPE.QUEEN);
+    expect(game.pendingPromotion).toBeNull();
+  });
+});
+
+describe("loadGameFromFile error path", () => {
+  test("rejects when reading yields a non-string result", async () => {
+    class FakeReader {
+      onload: ((e: { target: { result: unknown } }) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      readAsText(): void {
+        this.onload?.({ target: { result: null } });
+      }
+    }
+    vi.stubGlobal("FileReader", FakeReader);
+    try {
+      await expect(
+        loadGameFromFile(new File(["x"], "x.tspn")),
+      ).rejects.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

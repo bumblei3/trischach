@@ -1,10 +1,33 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   GAME_STATS_KEY,
   loadGameStats,
   recordGameResult,
   resetGameStats,
 } from "../js/game-stats";
+
+/** In-memory Storage double. Stubbing via vi.stubGlobal is deterministic —
+ * assigning methods onto happy-dom's real localStorage proxy is not (a
+ * prototype stub stops applying after the first real setItem call, and
+ * instance assignments get swallowed by the proxy in full-suite context). */
+function fakeStorage(initial: Record<string, string> = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      map.set(k, String(v));
+    },
+    removeItem: (k: string) => {
+      map.delete(k);
+    },
+    clear: () => map.clear(),
+    key: (i: number) => [...map.keys()][i] ?? null,
+    get length() {
+      return map.size;
+    },
+    _map: map,
+  };
+}
 
 beforeEach(() => {
   // Other test files (e.g. main.test.ts) may leave records behind in the
@@ -73,41 +96,54 @@ describe("game stats", () => {
   });
 
   it("save failures are non-fatal (quota exceeded / private mode)", () => {
-    const orig = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => {
+    // Replace the whole localStorage global with a throwing fake. (This
+    // test previously stubbed Storage.prototype and passed vacuously in
+    // the full suite: after the first real setItem call the prototype
+    // stub no longer applied, persistence actually worked, and neither
+    // catch branch ever ran — see fakeStorage above.)
+    const fake = fakeStorage();
+    fake.setItem = () => {
       throw new Error("QuotaExceededError");
     };
+    vi.stubGlobal("localStorage", fake);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const returned = recordGameResult({
         winner: "fire",
         mode: "auto",
         moves: 5,
       });
-      // the RETURNED stats object reflects the recorded game even though
-      // persistence failed (recordGameResult mutates + returns before save)
+      // The RETURNED stats object reflects the recorded game even though
+      // persistence failed, and the save catch actually ran.
       expect(returned.totalGames).toBe(1);
-      // and nothing was persisted — a fresh read starts empty again
-      localStorage.setItem = orig; // restore so loadGameStats can read
-      Storage.prototype.removeItem = () => {
-        throw new Error("x");
-      };
-      resetGameStats(); // no-op on storage, but clears nothing persisted
-      Storage.prototype.removeItem = orig;
-      expect(loadGameStats().totalGames).toBe(0);
+      expect(warn).toHaveBeenCalled();
+      expect(fake._map.has(GAME_STATS_KEY)).toBe(false);
     } finally {
-      Storage.prototype.setItem = orig;
+      vi.unstubAllGlobals();
+      warn.mockRestore();
     }
+    // Nothing was persisted into the real storage either.
+    expect(loadGameStats().totalGames).toBe(0);
   });
 
   it("reset failures are non-fatal", () => {
-    const orig = Storage.prototype.removeItem;
-    Storage.prototype.removeItem = () => {
-      throw new Error("QuotaExceededError");
-    };
+    const fake = fakeStorage();
+    vi.stubGlobal("localStorage", fake);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
+      recordGameResult({ winner: "fire", mode: "auto", moves: 1 });
+      expect(loadGameStats().totalGames).toBe(1);
+
+      fake.removeItem = () => {
+        throw new Error("QuotaExceededError");
+      };
       expect(() => resetGameStats()).not.toThrow();
+      expect(warn).toHaveBeenCalled();
+      // The removal really failed, so the entry is still there.
+      expect(loadGameStats().totalGames).toBe(1);
     } finally {
-      Storage.prototype.removeItem = orig;
+      vi.unstubAllGlobals();
+      warn.mockRestore();
     }
   });
 

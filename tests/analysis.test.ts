@@ -14,6 +14,7 @@ import { setAIDepth, getAIDepth } from "../js/ai.ts";
 import { calculateBestMove } from "../js/ai-core.ts";
 import type { AIAction, Faction } from "../js/types.ts";
 import { Hex } from "../js/hex.ts";
+import { Piece, PIECE_TYPE } from "../js/pieces.ts";
 
 describe("formatEvalScore", () => {
   test("labels decisive scores as mate", () => {
@@ -25,6 +26,12 @@ describe("formatEvalScore", () => {
     expect(formatEvalScore(25)).toBe("+2.5");
     expect(formatEvalScore(-12)).toBe("-1.2");
     expect(formatEvalScore(0)).toBe("0.0");
+  });
+
+  test("non-finite scores render as the neutral dash, not Infinity/NaN", () => {
+    expect(formatEvalScore(Number.POSITIVE_INFINITY)).toBe("–");
+    expect(formatEvalScore(Number.NEGATIVE_INFINITY)).toBe("–");
+    expect(formatEvalScore(Number.NaN)).toBe("–");
   });
 });
 
@@ -227,5 +234,34 @@ describe("analyzePosition", () => {
     game.init(generateBoard());
     analyzePosition(game, 1);
     expect(getAIDepth()).toBe(3);
+  });
+
+  test("PV stops after the first ply when the next faction has no legal move", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    game.rpsEnabled = false;
+    // Water king cornered at (7,-7): stalemated (verified in
+    // game-state.test.ts). After Fire's simulated move the PV search asks
+    // Water for a move, calculateBestMove returns null, and the line must
+    // stop at one ply instead of looping or crashing.
+    const firePawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 4));
+    game.pieces = [
+      new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(7, -7)),
+      new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 5)),
+      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(-3, 3)),
+      firePawn,
+    ];
+    game._rebuildOccupiedMap();
+    game.currentFactionIdx = 0;
+    game.currentFaction = FACTION.FIRE;
+    game.state = "select_piece";
+
+    expect(game.isStalemate(FACTION.WATER)).toBe(true);
+    const result = analyzePosition(game, 2);
+    expect(result.bestMove).not.toBeNull();
+    expect(result.pv).toHaveLength(1);
+    // Simulate/undo round-trip must leave the game untouched.
+    expect(`${firePawn.pos.q},${firePawn.pos.r}`).toBe("0,4");
+    expect(game.currentFaction).toBe(FACTION.FIRE);
   });
 });
