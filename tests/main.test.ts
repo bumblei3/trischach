@@ -214,6 +214,24 @@ describe("Main UI & Events", () => {
     expect(autoBattleBtn.classList.contains("active")).toBe(false);
   });
 
+  test("auto-battle result arriving after restart is not applied to the fresh game", async () => {
+    await import("../js/main.ts");
+    byId("auto-battle-btn").click();
+    // Fire the 400ms auto-move timer. The callback suspends at its first
+    // await (dynamic opening-book import) — the search is "in flight".
+    vi.advanceTimersByTime(400);
+    // Restart while the search is in flight.
+    byId("restart-btn").click();
+    // Let the pending search settle (worker fallback timer included).
+    await vi.advanceTimersByTimeAsync(20000);
+
+    // The stale result must not be applied to the fresh game: no moves
+    // logged, fresh-game status, auto-battle stays off.
+    expect(byId("move-log").querySelectorAll("button").length).toBe(0);
+    expect(byId("status").textContent).toContain("Wähle eine Figur");
+    expect(byId("auto-battle-btn").classList.contains("active")).toBe(false);
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

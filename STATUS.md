@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD afa3b0e + Settings-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 54b4f24 + Stale-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **143 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **144 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **24,9 KB gzip** (gemessen 25.016 B).
+`tspn-viewer.html` gelöscht. main.js **25,1 KB gzip** (gemessen 25.057 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1063/1063 (64 Files)       |
+| Unit-Tests | `npm test`               | 1064/1064 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.0 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.1 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -830,3 +830,28 @@ erreichbar — feste Microtask-Flushes liefen nachweislich vakuum grün,
 Negativkontrolle per Stash: ohne Fix `rotate(NaNdeg)` statt 120°). Gültige
 Seed-Werte überleben die Sanitisierung unverändert. Gemessen: Unit
 1063/1063 (64 Files), E2E 41/41, main.js 25.016 B gzip (Gate 33.000 B).
+
+## Auto-Battle-Ergebnis nach Restart ins frische Spiel angewendet (2026-12-07, Bugfix)
+
+`triggerAutoMove` prüfte `autoBattleActive`/Spielzustand nur beim
+Timer-Start. Nach den awaits (Opening-Book-Import, `stopPondering`,
+Worker-Suche) wurde das Ergebnis ungeprüft angewendet und sogar neu
+geplant: Ein Restart (oder Stopp) während der Suche ließ den Zug in der
+frischen Partie landen — deterministische Piece-IDs machen den Lookup
+erfolgreich, und das Ziel aus der alten Stellung ist in der neuen oft
+legal. `playSoloMove` hatte den Schutz längst (Generation + Fraktion +
+History-Länge, via `cancelSoloSearch`), der Auto-Battle-Pfad nicht.
+Gleiches Muster, kleinere Folgen, im Combat-Overlay-Timer: Nach Restart
+innerhalb der 2,2-s-Anzeige schrieb er Status/Sounds/Lern-Daten der
+alten Partie auf das frische Spiel.
+
+Fix: Generation und Fraktion werden vor den awaits eingefangen; nach der
+Suche wird bei geänderter Generation, ausgeschaltetem Auto-Battle oder
+gewanderter Fraktion verworfen statt angewendet. Der Combat-Timer kehrt
+nach dem Ausblenden sofort zurück, wenn die Generation gewechselt hat.
+
+Abgesichert in `tests/main.test.ts`: Auto-Battle starten, 400-ms-Timer
+feuern (Callback hängt am ersten await), Restart klicken, alle Timer
+settlen lassen — Move-Log muss leer bleiben, Status ist der frische
+Anfangszustand. Vor dem Fix rot (1 Eintrag im frischen Spiel). Gemessen:
+Unit 1064/1064 (64 Files), E2E 41/41, main.js 25.057 B gzip.

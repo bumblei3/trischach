@@ -1829,6 +1829,13 @@ function triggerAutoMove(): void {
       return;
     }
 
+    // Capture the search context BEFORE any await: a restart (or stop)
+    // during the search bumps soloGeneration / clears autoBattleActive,
+    // and the stale result must never be applied to the fresh game.
+    // (playSoloMove already guards this way; auto-battle did not.)
+    const gen = soloGeneration;
+    const factionAtStart = game.currentFaction;
+
     // Check if current position is in opening book before making move
     // Check if current position is in opening book before making move
     const {
@@ -1853,6 +1860,16 @@ function triggerAutoMove(): void {
       };
     } else {
       action = await calculateBestMoveWorker(game, game.currentFaction, 2);
+    }
+
+    // Stale result? (restart/stop during the search, or the turn moved
+    // on) — drop it instead of applying it to whatever game is live now.
+    if (
+      gen !== soloGeneration ||
+      !autoBattleActive ||
+      game.currentFaction !== factionAtStart
+    ) {
+      return;
     }
 
     if (action) {
@@ -1949,6 +1966,7 @@ function triggerAutoMove(): void {
 // ─── Combat Overlay ─────────────────────────────────────────────────
 
 function showCombat(result: GameResult): void {
+  const gen = soloGeneration;
   const piece = result.piece;
   const defender = result.defender;
   if (!piece || !defender) return;
@@ -2014,6 +2032,10 @@ function showCombat(result: GameResult): void {
     ) as HTMLElement | null;
     const boardGroup = document.getElementById("board-group");
     if (combatOverlay) combatOverlay.classList.remove("visible");
+    // Restarted during the combat display? The captured result belongs
+    // to the old game — don't re-render, play sounds, overwrite the
+    // fresh status, learn from it, or resume auto-battle on top of it.
+    if (gen !== soloGeneration) return;
     if (boardGroup) {
       boardGroup.querySelectorAll(".piece").forEach((el) => el.remove());
     }
