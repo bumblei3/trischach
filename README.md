@@ -18,7 +18,7 @@
   - **Pondering** – Denkt während Gegnerzug
   - **Adaptives Zeitmanagement** – Nutzt gesamte Bedenkzeit intelligent
   - **Web Worker (non-blocking)** – UI bleibt flüssig
-- **Auto Battle Modus:** Engine vs. Engine mit Turnier-System & Elo-Rating
+- **Auto Battle Modus:** Engine gegen Engine (alle Fraktionen werden automatisch gespielt)
 - **Schere-Stein-Papier (RPS) Kampf:** Zusätzliche taktische Ebene
 - **Check-Escape Move Ordering:** Priorisiert König-Züge, Angreifer-Capture, Block-Züge
 - **Check-Visualisierung:** Pulsierender König + Sound bei Schach
