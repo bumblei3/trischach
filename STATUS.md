@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD cbffd93 + SW-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD 444726d + Learned-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **129 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **131 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,4 KB gzip** (gemessen 24.398 B).
@@ -441,6 +441,18 @@ Template-Kontrakt) und `tests-e2e/sw-offline.spec.ts` (echter SW unter
 `/trischach/`: Precache vollständig, Offline-Reload rendert 135
 Figuren-Elemente/66 Zellen aus dem Cache; vor dem Fix rot). Der Test
 importiert bewusst _nicht_ `./base` (dessen SW-Stub verdeckte den Defekt).
+
+## Gelerntes Eröffnungsbuch wird mit ausgeliefert (2026-12-07)
+
+`opening-book.learned.json` (89 Selfplay-Stellungen, `updated` 2026-06-14)
+lag committet im Repo, wurde aber nie nach `dist/` kopiert — das Weighted
+Learning war in Produktion seit jeher tot (404 bei jedem Laden, nur geloggt;
+`./base` faked `opening-book*.json` in E2E mit `{}` und verdeckte es).
+Jetzt kopiert `copy-assets.mjs` die Datei mit, der SW-Precache führt sie
+(34 Einträge). Abgesichert: `live-site.spec.ts` prüft per Node-Fetch gegen
+den Subpath-Server (HTTP 200 + >0 Stellungen; Negativkontrolle per
+Entfernen der Datei verifiziert) und `tests/sw-precache.test.ts` den
+Precache-Eintrag.
 
 ## Mess-Integrität
 

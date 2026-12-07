@@ -12,6 +12,10 @@ const assets = [
   // (browser would fetch js/main.ts, which 404s in production).
   { src: "manifest.json", dest: "dist/manifest.json" },
   { src: "puzzles.json", dest: "dist/puzzles.json" },
+  // Gelerntes Eröffnungsbuch (Selfplay-Seed, 89 Stellungen): wird zur Laufzeit
+  // per fetch geladen — ohne Kopie war das Weighted Learning in Produktion
+  // seit jeher tot (404 bei jedem Laden, nur geloggt).
+  { src: "opening-book.learned.json", dest: "dist/opening-book.learned.json" },
   // sw.js wird unten speziell behandelt (Precache-Liste aus dist/ generieren).
   { src: "css", dest: "dist/css", isDir: true },
   { src: "icons", dest: "dist/icons", isDir: true },

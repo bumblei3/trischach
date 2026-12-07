@@ -34,6 +34,7 @@ describe("buildPrecacheList", () => {
     expect(list).toContain("./icons/icon-192.svg");
     expect(list).toContain("./index.html");
     expect(list).toContain("./manifest.json");
+    expect(list).toContain("./opening-book.learned.json");
   });
 
   test("never precaches the service worker script itself", () => {
