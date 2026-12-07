@@ -3861,7 +3861,15 @@ function initEventListeners(): void {
         break;
       case "escape":
         settingsOverlay?.classList.remove("visible");
-        hideTutorial();
+        // Dismissing the tutorial with Escape is a skip — persist it like
+        // the "Überspringen" button, otherwise it reappears on every load.
+        // (Only when actually open: a stray Escape elsewhere must not
+        // silently mark an unseen tutorial as done.)
+        if (tutorialOverlay?.classList.contains("visible")) {
+          finishTutorial();
+        } else {
+          hideTutorial();
+        }
         break;
       case "?":
         showHintToast(

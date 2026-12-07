@@ -343,6 +343,28 @@ describe("Main UI & Events", () => {
     expect(log.querySelectorAll("button").length).toBeGreaterThan(afterUndo);
   });
 
+  test("Escape closes the tutorial permanently, but only when it is open", async () => {
+    localStorage.removeItem("trischach-tutorial-done");
+    await import("../js/main.ts");
+    const overlay = byId("tutorial-overlay");
+
+    // Escape without an open tutorial must NOT mark it done.
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(localStorage.getItem("trischach-tutorial-done")).toBeNull();
+
+    // Open the tutorial and dismiss it with Escape: that is a skip and
+    // must persist, otherwise it reappears on every load.
+    byId("tutorial-btn").click();
+    expect(overlay.classList.contains("visible")).toBe(true);
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(overlay.classList.contains("visible")).toBe(false);
+    expect(localStorage.getItem("trischach-tutorial-done")).toBe("1");
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD a2b9f14 + Lazy-Pool)
+# trischach — Status (Stand: 2026-12-07, HEAD 414ee7d + Tutorial-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **153 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **154 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.396 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.407 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1075/1075 (64 Files)       |
+| Unit-Tests | `npm test`               | 1076/1076 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.2% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.1% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1066,3 +1066,20 @@ unverändert (`spawnWorker` → `null` → Main-Thread-Fallback,
 
 Verifiziert: Unit 1075/1075, E2E 41/41 (die Auto-Battle-Specs in Chromium
 üben den echten Pool ab dem ersten Zug), main.js 25.396 B gzip.
+
+## Escape im Tutorial markierte nie „fertig“ (2026-12-07, Bugfix)
+
+Der globale Escape-Handler rief nur `hideTutorial()` — verstecken ohne
+`markTutorialDone()`. Wer das Erststart-Tutorial per Escape schloss,
+bekam es bei jedem Load erneut serviert (Auto-Show nach 400 ms), während
+der „Überspringen“-Button korrekt persistierte. Jetzt beendet Escape auf
+dem offenen Tutorial wie Überspringen/Los-geht's (`finishTutorial()` mit
+Persistenz); ist das Tutorial nicht offen, bleibt es beim bloßen
+Ausblenden — ein zufälliges Escape anderswo markiert nie ein ungesehenes
+Tutorial als fertig. Wiederansehen bleibt jederzeit über den
+Settings-Button möglich.
+
+Abgesichert in `tests/main.test.ts`: Escape ohne offenes Tutorial setzt
+kein Flag; Öffnen + Escape setzt `trischach-tutorial-done=1` und blendet
+aus (vorher rot: Flag blieb `null`). Gemessen: Unit 1076/1076 (64 Files),
+E2E 41/41, main.js 25.407 B gzip.
