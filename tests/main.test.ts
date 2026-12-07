@@ -140,6 +140,40 @@ describe("Main UI & Events", () => {
     expect(svg.style.transform).toBe("rotate(240deg)");
   });
 
+  test("corrupt persisted settings are sanitized instead of poisoning the UI", async () => {
+    // A hand-edited or truncated settings blob must not permanently break
+    // rotation (NaN + 120 stays NaN), the depth label, or the personality
+    // select. loadSettings merges over defaults but never validated types.
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({
+        boardRotation: "abc",
+        aiDepth: 2,
+        aiPersonality: "tactical",
+        rpsEnabled: "yes",
+      }),
+    );
+    await import("../js/main.ts");
+    const svg = byId("board-svg");
+    // Wait until applySettings provably ran: the depth label only flips to
+    // "KI: Mittel" (seeded depth 2) once the async init chain loaded the
+    // settings. The HTML default label is already "KI: Schwer", so a fixed
+    // microtask flush races the chain and can pass vacuously.
+    const label = byId("depth-label");
+    for (let i = 0; i < 200 && label.textContent !== "KI: Mittel"; i++) {
+      await vi.advanceTimersByTimeAsync(10);
+    }
+    expect(label.textContent).toBe("KI: Mittel");
+    // Valid seeded values survive sanitization untouched.
+    const personality = byId("personality-select") as HTMLSelectElement;
+    expect(personality.value).toBe("tactical");
+
+    // Rotation recovered from the sanitized 0: one click advances to 120.
+    // (With the poisoned NaN this stayed "" — NaN + 120 is NaN forever.)
+    byId("rotate-btn").click();
+    expect(svg.style.transform).toBe("rotate(120deg)");
+  });
+
   test("rotate continues from the persisted rotation after reload", async () => {
     localStorage.setItem(
       "trischach-settings",
@@ -149,10 +183,9 @@ describe("Main UI & Events", () => {
     // Flush the async init chain (opening-book fetch -> applySettings)
     // until the persisted rotation is actually visible.
     const svg0 = byId("board-svg");
-    for (let i = 0; i < 500 && svg0.style.transform !== "rotate(240deg)"; i++) {
-      await Promise.resolve();
+    for (let i = 0; i < 200 && svg0.style.transform !== "rotate(240deg)"; i++) {
+      await vi.advanceTimersByTimeAsync(10);
     }
-    await vi.advanceTimersByTimeAsync(0);
 
     const svg = byId("board-svg");
     expect(svg.style.transform).toBe("rotate(240deg)");

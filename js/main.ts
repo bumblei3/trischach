@@ -155,11 +155,70 @@ const depthNames: Record<number, string> = {
   4: "Extrem",
 };
 
+const PERSONALITY_KEYS: GameSettings["aiPersonality"][] = [
+  "balanced",
+  "aggressive",
+  "defensive",
+  "tactical",
+];
+
+/**
+ * Validate a stored settings blob field by field. The blob is only ever
+ * written by saveSettings, but a truncated/hand-edited value must not
+ * poison the session forever: boardRotation "abc" becomes NaN and
+ * NaN + 120 stays NaN (rotation broken until storage is manually
+ * cleared), aiDepth "x" renders "KI: undefined" and sets MAX_DEPTH=NaN.
+ * Same pattern as parseHumanFaction for humanFaction.
+ */
+function sanitizeSettings(raw: Partial<GameSettings>): GameSettings {
+  const merged: GameSettings = { ...DEFAULT_SETTINGS, ...raw };
+
+  const depth = Number(merged.aiDepth);
+  merged.aiDepth = (
+    Number.isInteger(depth) && depth >= 1 && depth <= 4
+      ? depth
+      : DEFAULT_SETTINGS.aiDepth
+  ) as GameSettings["aiDepth"];
+
+  const rotation = Number(merged.boardRotation);
+  merged.boardRotation = Number.isFinite(rotation) ? rotation % 360 : 0;
+
+  if (!PERSONALITY_KEYS.includes(merged.aiPersonality)) {
+    merged.aiPersonality = DEFAULT_SETTINGS.aiPersonality;
+  }
+
+  for (const key of ["rpsEnabled", "soundEnabled", "autoBattle"] as const) {
+    if (typeof merged[key] !== "boolean") merged[key] = DEFAULT_SETTINGS[key];
+  }
+  if (typeof merged.autoQueen !== "boolean") {
+    merged.autoQueen = DEFAULT_SETTINGS.autoQueen;
+  }
+  if (typeof merged.animationsEnabled !== "boolean") {
+    merged.animationsEnabled = DEFAULT_SETTINGS.animationsEnabled;
+  }
+
+  for (const key of ["abGames", "abDepth", "abMaxMoves"] as const) {
+    const n = Number(merged[key]);
+    merged[key] = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS[key];
+  }
+  if (Array.isArray(merged.abPersonalities)) {
+    const valid = merged.abPersonalities.filter((p) =>
+      (PERSONALITY_KEYS as string[]).includes(p),
+    );
+    merged.abPersonalities =
+      valid.length > 0 ? valid : [...DEFAULT_SETTINGS.abPersonalities!];
+  } else {
+    merged.abPersonalities = [...DEFAULT_SETTINGS.abPersonalities!];
+  }
+
+  return merged;
+}
+
 function loadSettings(): GameSettings {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+      return sanitizeSettings(JSON.parse(stored) as Partial<GameSettings>);
     }
   } catch (e) {
     console.warn("Failed to load settings:", e);
