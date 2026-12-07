@@ -41,7 +41,6 @@ export default defineConfig({
         "scripts/**",
         "opening-book.compiled.json",
         "js/main.ts", // UI/event code (~100KB) — covered by E2E, not unit tests
-        "js/sounds.ts", // Audio - hard to unit test
         "js/types.ts", // Pure type definitions + re-exports — no logic to cover
         "js/ai-worker.ts", // Web Worker message handler — covered by E2E, not unit tests
         "js/puzzle.ts", // Puzzle generator is engine-driven (AI search) — covered by E2E, not unit tests

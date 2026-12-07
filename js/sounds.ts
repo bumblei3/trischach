@@ -20,7 +20,15 @@ export class SoundManager {
             webkitAudioContext?: typeof AudioContext;
           }
         ).webkitAudioContext;
-      this.ctx = new Ctor();
+      // No Web Audio in this environment (headless, SSR, embedded webview):
+      // stay silent instead of throwing `new undefined()` into the move
+      // flow — _playTone already no-ops when ctx is null.
+      if (!Ctor) return;
+      try {
+        this.ctx = new Ctor();
+      } catch {
+        return;
+      }
     }
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
@@ -49,8 +57,10 @@ export class SoundManager {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
     if (slide !== 0) {
+      // exponentialRampToValueAtTime throws for targets <= 0 — clamp so a
+      // future caller with a large negative slide cannot crash playback.
       osc.frequency.exponentialRampToValueAtTime(
-        freq + slide,
+        Math.max(1, freq + slide),
         ctx.currentTime + duration,
       );
     }

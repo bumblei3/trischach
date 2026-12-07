@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 1b0cbee + Guard-Tests)
+# trischach — Status (Stand: 2026-12-07, HEAD 9ab850d + Sound-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **140 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **141 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
+`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.785 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,7 +17,7 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1052/1052 (64 Files)       |
+| Unit-Tests | `npm test`               | 1061/1061 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
@@ -759,3 +759,28 @@ Defender-Guard in `game.ts` (nur mit stale Occupied-Map erreichbar),
 
 Gemessen: Unit 1052/1052 (64 Files), E2E 41/41, Gesamt-Coverage
 98,2 %/89,5 %/100 %, main.js unverändert 24.774 B gzip.
+
+## SoundManager: Absturz ohne Web Audio (2026-12-07, Bugfix)
+
+`_init()` rief `new Ctor()` auch dann auf, wenn weder `AudioContext` noch
+`webkitAudioContext` existiert — ein `TypeError` mitten im Zug-Flow
+(headless, SSR, eingebettete Webview). Der `createOscillator`-Guard in
+`_playTone` kam erst danach und half nicht. Dazu war die Datei aus der
+Coverage ausgeschlossen („hard to unit test“), und die Bestandstests
+asserteten nur „ein Konstruktor wurde aufgerufen“ — keine
+Knoten-Verdrahtung, Frequenzen, Sequenzen oder Fallbacks.
+
+Fix: `_init()` bleibt ohne Konstruktor still (`ctx` bleibt `null`,
+`_playTone` kehrt zurück), ein werfender Konstruktor wird abgefangen, und
+das `exponentialRamp`-Ziel ist auf ≥ 1 Hz geclampt (Ramp auf ≤ 0 wirft
+`RangeError`; alle heutigen Slides sind positiv, der Clamp schützt künftige
+Aufrufer). Tests zeichnen jetzt jeden erzeugten Oszillator/Gain auf und
+prüfen Typ, Frequenz, Gain-Hüllkurve, Connect-Kette und Stop-Zeit,
+Slide-Ramps, Arpeggio-Reihenfolgen (`playWin`/`playPromotion`),
+Sequenz-Abbruch bei Toggle aus im Flug, den `webkitAudioContext`-Fallback,
+den No-AudioContext- und den Werf-Konstruktor-Fall sowie den nackten
+Kontext ohne `createOscillator`. `js/sounds.ts` ist aus der
+Coverage-Exclude-Liste genommen: 63/63 Statements, 26/26 Funktionen.
+
+Gemessen: Unit 1061/1061 (64 Files), E2E 41/41, Gesamt-Coverage
+98,2 %/89,5 %/100 %, main.js 24.785 B gzip (+11 B für die Guards).
