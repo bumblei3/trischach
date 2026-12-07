@@ -119,6 +119,24 @@ test("built site renders the board under a subpath (base './')", async ({
       unacceptable,
       `unexpected failed requests: ${unacceptable.join("; ")}`,
     ).toEqual([]);
+
+    // Das gelernte Eröffnungsbuch wird mit ausgeliefert (Selfplay-Seed) —
+    // per Node-Fetch geprüft, weil ./base die *.json-Requests mit {} faked
+    // und einen fehlenden dist-Eintrag sonst verdecken würde.
+    const learnedResp = await fetch(
+      `${new URL(url).origin}${SUBPATH}/opening-book.learned.json`,
+    );
+    expect(
+      learnedResp.ok,
+      `opening-book.learned.json nicht im dist (HTTP ${learnedResp.status})`,
+    ).toBe(true);
+    const learned = (await learnedResp.json()) as {
+      positions?: Record<string, unknown>;
+    };
+    expect(
+      Object.keys(learned.positions ?? {}).length,
+      "learned opening book ohne Stellungen",
+    ).toBeGreaterThan(0);
   } finally {
     await new Promise<void>((r) => {
       server.closeAllConnections();

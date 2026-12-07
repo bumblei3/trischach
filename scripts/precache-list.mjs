@@ -15,6 +15,7 @@ export function buildPrecacheList(distFiles = [], iconFiles = []) {
     "./css/style.css",
     "./manifest.json",
     "./puzzles.json",
+    "./opening-book.learned.json",
   ];
   const built = distFiles
     .filter((f) => (f.endsWith(".js") || f.endsWith(".css")) && f !== "sw.js")
