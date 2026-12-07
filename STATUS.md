@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-11-19, HEAD 6977815)
+# trischach — Status (Stand: 2026-12-07, HEAD 99c23f0)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **27 Commits** und ist als `v1.7.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **120 Commits** und ist als `v1.7.0` auf GitHub
 veröffentlicht. Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **23.5 KB gzip**.
+`tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.642 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,8 +17,8 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 903/903 (59 Files)         |
-| E2E        | `npm run test:e2e`       | 35/35                      |
+| Unit-Tests | `npm test`               | 904/904 (59 Files)         |
+| E2E        | `npm run test:e2e`       | 37/37                      |
 | Coverage   | `npm test -- --coverage` | 92.8% Stmts / 82.3% Branch |
 | Build      | `npm run build`          | grün, main ≈ 23.6 KB gzip  |
 
@@ -194,8 +194,8 @@ Eval-Qualität, und jede Methode, eine bessere zu LERNEN, scheitert an der
 ## Infrastruktur-Notizen
 
 - **Bundle-Gate-Historie** (`.github/workflows/ci-cd.yml`): 29000 → 31000 (#141,
-  Statistik-Dashboard) → 33000 (Feedback-Kanal). Real heute: main.js **24.71 KB gzip**
-  (Marge ~8 KB), nachdem puzzle.ts/replay.ts/analysis.ts in eigene Chunks gewandert sind.
+  Statistik-Dashboard) → 33000 (Feedback-Kanal). Real heute: main.js **23,6 KB gzip**
+  (gemessen 23.642 B, Marge ~9,4 KB), nachdem puzzle.ts/replay.ts/analysis.ts in eigene Chunks gewandert sind.
   Das Gate läuft im
   `e2e-tests`-Job **vor** den E2E-Tests; ein zu niedriger Wert macht alle offenen PRs
   rot, ohne dass je ein Test lief. Bei Feature-Zuwächsen mitziehen.
@@ -242,6 +242,26 @@ game state is not SELECT_PIECE` lief in CI in den Timeout (gemessen 621 s statt 
   gegen den persistierten `autoBattle`-Wert und `isAutoBattleActive()` (neu exportiert)
   als explizite Vorbedingung. Verifiziert: 18 parallele Läufe unter Last (vorher 14/18
   Hänger) und die volle Suite im CI-Pool ohne Hänger.
+
+## Positionsanalyse ohne geladene Partie (2026-12-07)
+
+Die Analyse-Lücke ist geschlossen — der zweite Versuch (69f57db) wurde zurecht
+revertiert: er entfernte nur den Controller-Guard am Handler, der Button lag
+aber weiterhin im versteckten `#replay-controls`-Container (`display: none` bis
+eine TSPN-Partie geladen wird). Jetzt richtig herum:
+
+- Eigener Button `#analyze-btn` („🔍 Analysieren“) in der Spiele-Leiste —
+  immer sichtbar, ruft `renderReplayAnalysis()` auf der aktuellen Stellung auf.
+- Das Panel `#replay-analysis` liegt jetzt **außerhalb** von `#replay-controls`
+  (direkt danach in der Section), sonst bliebe es ohne geladene Partie
+  unsichtbar. Die Replay-Steuerung selbst wird dadurch nicht eingeblendet —
+  Playback braucht weiterhin einen Controller (`soloUiBlocked()` unverändert).
+- Der Guard am `#replay-analyze`-Handler ist entfernt (die Analyse bewertet
+  `game`, nicht den Controller); `restartGame()` räumt eine angezeigte Analyse
+  der alten Partie jetzt mit weg (Panel + Text zurückgesetzt).
+- Abgesichert: `tests/control-labels.test.ts` (Button vor dem Container, Panel
+  dahinter, kein Toast-Guard mehr) und `tests-e2e/analyze-current.spec.ts`
+  (Ergebnis ohne geladene Partie, Controls bleiben versteckt, Neustart räumt auf).
 
 ## Mess-Integrität
 

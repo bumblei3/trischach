@@ -155,8 +155,8 @@ npm run typecheck
 npm run lint
 ```
 
-- **903 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 59 Test-Files)
-- **35 E2E Tests** ✅ (Playwright Chromium)
+- **904 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 59 Test-Files)
+- **37 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
@@ -215,7 +215,8 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings
 - [✅] **Puzzle Uniqueness + Daily Streak** – deterministisches Tagespuzzle, Streak-Tracking
-- [✅] **Replay-Analyse** – „Engine empfiehlt…" mit Eval an der aktuellen Position
+- [✅] **Replay-Analyse** – „Engine empfiehlt…“ mit Eval an der aktuellen Position,
+  auch ohne geladene Partie über 🔍 Analysieren in der Spiele-Leiste
 - [✅] **RPS-Taktik-Puzzles** – 🎯 Solo-Modus: RPS-Konter-Schlag wählen (Vorteil vs. Risiko)
 - [✅] **Analyse-Modus vertiefen** – PV-Linie + RPS-Erklärung
 - [✅] **RPS-Preview + Coach-Strip** – Tooltip/Confirm bei Nachteil, „Was jetzt?"-Zeile
