@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 36a1188 + Tastatur-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD 6591c0c + E2E-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **126 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **127 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
@@ -353,6 +353,28 @@ Rand, Rotation 120°, Fokus-/Klick-Sync, Enter/Space, Label-Lebenszyklus) und
 `tests-e2e/board-keyboard.spec.ts` (Fokus-Wanderung + Enter-Auswahl + Label im
 echten Chromium). Offen bleibt nur die Fokusführung _in_ Dialogen (kein
 `focus()`/keine Falle in Settings/Tutorial/Promotion).
+
+## Deaktivierte E2E-Specs aktiviert (2026-12-07)
+
+Zwei Specs lagen seit jeher mit `_`-Prefix im Baum (`_board-smoke.spec.ts`,
+`_live-site.spec.ts`) und liefen in **keiner** Suite — Playwright ignoriert
+Dateien mit `_`-Prefix bei der Discovery. Ausgerechnet die `_live-site` sollte
+den #24-Blank-Board-Fehler (absolute Asset-URLs → 404 unter dem Pages-Subpath)
+abfangen. Schlimmer: selbst beim Direktaufruf wäre sie ein Schein-Test gewesen —
+ihr Server servierte `dist/` auch für Pfade _außerhalb_ von `/trischach/`,
+sodass ein `/main.js` aus einem `base:"/"`-Build lokal gefunden worden wäre und
+der Test grün bliebe.
+
+Jetzt aktiviert und Pages-echt (`tests-e2e/live-site.spec.ts`,
+`board-smoke.spec.ts`): der Server liefert nur unter `/trischach/` aus,
+alles am Domain-Root ist 404 (wie auf einer Pages-Projektseite); fehlt
+`dist/`, skippt die Spec sichtbar statt an einem stale Build zu scheitern
+(CI baut im `e2e-tests`-Job vor Playwright, läuft dort also echt). Server wird
+jetzt im `finally` geschlossen. Verifiziert per Negativkontrolle: Build mit
+`vite build --base=/` → Spec **rot** (404 auf `/main.js`, leeres Brett);
+regulärer Build → grün (135 Figuren-Elemente, einziger 404 ist das optionale
+`opening-book.learned.json`). `board-smoke` wartet jetzt per `expect.poll`
+statt fixer 1500 ms. Volle Suite gemessen: 38/38 E2E grün, inkl. beider Specs.
 
 ## Mess-Integrität
 
