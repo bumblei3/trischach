@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 1d3eabb + Dialog-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD cbffd93 + SW-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **128 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **129 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **24,4 KB gzip** (gemessen 24.398 B).
@@ -17,8 +17,8 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 985/985 (62 Files)         |
-| E2E        | `npm run test:e2e`       | 39/39                      |
+| Unit-Tests | `npm test`               | 992/992 (63 Files)         |
+| E2E        | `npm run test:e2e`       | 40/40                      |
 | Coverage   | `npm test -- --coverage` | 97.0% Stmts / 87.6% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.4 KB gzip  |
 
@@ -405,6 +405,42 @@ Abgesichert: `tests/dialog-focus.test.ts` (14 Tests) und
 `tests-e2e/dialog-focus.spec.ts` (echtes Chromium: 30× Tab bleibt im
 Settings-Dialog, Escape schließt aus einem Input heraus und restauriert den
 Fokus auf den Settings-Button). main.js 23.635 → 24.398 B gzip (Gate 33.000).
+
+## Service Worker repariert (2026-12-07)
+
+Die PWA war offline komplett kaputt — drei Fehler übereinander, alle
+unsichtbar, weil `tests-e2e/base.ts` den SW für die ganze Suite stubbt:
+
+1. **Precache-Liste verrottet:** Die Handliste in `sw.js` führte noch die
+   Chunk-Namen von vor dem Code-Splitting; die echten Chunks (`game2.js`,
+   `board2.js`, `ai-core2.js`, `puzzle.js`, `main.css`, …) fehlten.
+2. **Absolute Root-Pfade:** `/main.js` & Co. laufen unter dem Pages-Subpath
+   `/trischach/` ins 404 — `cache.addAll()` verwirft dann die _komplette_
+   Installation.
+3. **Promise als Cache:** Die Strategien bekamen `caches.open()` (eine
+   Promise) als `cache` übergeben und riefen darauf `.match()` — jeder
+   Request unter SW-Kontrolle warf → `net::ERR_FAILED`. Erster Besuch ging
+   (noch kein Controller), jeder Reload war leer. Zusätzlich war die
+   Worker-Bypass-Erkennung subpath-blind (exakter Pfadvergleich) und hätte
+   als Suffix-Regex den Main-Thread-Import von `ai-core2.js` mitgerissen
+   (Modulgraph offline tot).
+
+Fix: Precache-Liste wird beim Build aus dem echten `dist/` generiert
+(`scripts/precache-list.mjs` + Injection in `scripts/copy-assets.mjs`,
+33 Einträge, alles scope-relative `./…`-Pfade, SW selbst nicht precached);
+Strategien öffnen den Cache selbst; Navigationen fallen offline auf die
+precachte `index.html` zurück (URL-Key-Mismatch `/trischach/` vs.
+`/trischach/index.html`); Worker-Bypass nur noch für den Worker-Einstieg
+und nachweislich worker-interne Requests (`clientId` → `type==="worker"`).
+`CACHE_VERSION` v4 → v5. Bewusst _nicht_ precached: der gehashte
+Worker-Chunk unter `assets/` (Worker geht weiterhin per Pass-through
+ans Netz und fällt offline auf den Main-Thread-Fallback zurück).
+
+Abgesichert: `tests/sw-precache.test.ts` (7 Tests: Generator-Vertrag +
+Template-Kontrakt) und `tests-e2e/sw-offline.spec.ts` (echter SW unter
+`/trischach/`: Precache vollständig, Offline-Reload rendert 135
+Figuren-Elemente/66 Zellen aus dem Cache; vor dem Fix rot). Der Test
+importiert bewusst _nicht_ `./base` (dessen SW-Stub verdeckte den Defekt).
 
 ## Mess-Integrität
 

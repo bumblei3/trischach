@@ -2,36 +2,29 @@
 /* eslint-env serviceworker */
 // Provides offline support and caching for PWA
 
-const CACHE_VERSION = "v4";
+const CACHE_VERSION = "v5";
 const CACHE_NAME = `trischach-${CACHE_VERSION}`;
 const STATIC_CACHE = `trischach-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `trischach-dynamic-${CACHE_VERSION}`;
 
-// All JS chunks must be listed here. main.ts dynamically imports several
-// modules (board.js, hex.js, opening-book.js, game-check.js) at runtime; if
-// they are not pre-cached, a stale SW from a previous deploy can serve an old
-// main.js whose dynamic imports resolve to chunk names that no longer exist
-// after a new build → 404. Listing every chunk guarantees a consistent set.
-const STATIC_ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/css/style.css",
-  "/main.js",
-  "/ai.js",
-  "/ai-core.js",
-  "/ai-worker.js",
-  "/board.js",
-  "/hex.js",
-  "/game-check.js",
-  "/opening-book.js",
-  "/opening-book.compiled.js",
-];
+// Precache list is GENERATED at build time from the real dist/ chunks
+// (scripts/copy-assets.mjs + scripts/precache-list.mjs) and injected at the
+// placeholder below. A hand-maintained list rotted silently: chunk names
+// went missing and absolute root paths 404 under the Pages subpath
+// (/trischach/), which makes cache.addAll() reject the whole install.
+// All entries are scope-relative ("./…") so they resolve under any
+// deployment subpath. The SW script itself is never precached.
+const STATIC_ASSETS = [/* __PRECACHE_ASSETS__ */];
 
 const CACHE_STRATEGIES = {
-  // Cache first for static assets
-  static: async (request, cache) => {
-    const cached = await cache.match(request);
+  // Cache first for static assets.
+  // NOTE: caches.open() must be awaited INSIDE the strategy — passing the
+  // Promise as "cache" (previous bug) makes cache.match throw, which rejects
+  // respondWith() and fails every request the SW controls (first load works
+  // because no SW controls the page yet; every reload was blank).
+  static: async (request) => {
+    const cache = await caches.open(STATIC_CACHE);
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
 
     try {
@@ -47,7 +40,8 @@ const CACHE_STRATEGIES = {
   },
 
   // Network first for API/dynamic content
-  networkFirst: async (request, cache) => {
+  networkFirst: async (request) => {
+    const cache = await caches.open(DYNAMIC_CACHE);
     try {
       const response = await fetch(request);
       if (response.ok) {
@@ -55,7 +49,7 @@ const CACHE_STRATEGIES = {
       }
       return response;
     } catch (e) {
-      const cached = await cache.match(request);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
       return new Response("Offline", { status: 503 });
     }
@@ -109,51 +103,75 @@ self.addEventListener("fetch", (event) => {
   // Skip chrome-extension and other non-http(s) requests
   if (!url.protocol.startsWith("http")) return;
 
-  // Determine cache strategy based on request type
-  const isStaticAsset = STATIC_ASSETS.some(
-    (asset) =>
-      url.pathname === asset || url.pathname.endsWith(asset.replace("/", "")),
+  // Navigations to the scope root ("/trischach/") must fall back to the
+  // precached index.html when offline — cache.match(request) alone would
+  // miss ("…/trischach/" vs stored "…/trischach/index.html").
+  if (request.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const indexUrl = new URL("./index.html", self.registration.scope).href;
+        try {
+          const fresh = await fetch(request);
+          cache.put(indexUrl, fresh.clone());
+          return fresh;
+        } catch {
+          const cached =
+            (await cache.match(indexUrl, { ignoreSearch: true })) ||
+            (await cache.match(request, { ignoreSearch: true }));
+          return cached || new Response("Offline", { status: 503 });
+        }
+      })(),
+    );
+    return;
+  }
+
+  // Entries are scope-relative ("./main.js"); compare by path suffix so the
+  // subpath prefix ("/trischach/…") does not break the match.
+  const isStaticAsset = STATIC_ASSETS.some((asset) => {
+    const name = asset.replace(/^\.\//, "");
+    return name !== "" && url.pathname.endsWith("/" + name);
+  });
+
+  // The AI worker entry must be served from the network, never from the SW
+  // cache: a cache-served module Worker fails to initialise reliably
+  // (`workerReady` never flips, Auto-Battle freezes). The worker's _imports_
+  // get the same pass-through — but ONLY when they actually originate from
+  // the worker (clientId → client.type === "worker"). A pathname-based
+  // bypass also caught the main thread's static import of ai-core2.js,
+  // which offline made the whole module graph fail (blank page).
+  const isWorkerEntry =
+    /\/ai-worker\.js$/.test(url.pathname) || request.destination === "worker";
+  if (isWorkerEntry) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      if (event.clientId) {
+        const client = await clients.get(event.clientId).catch(() => undefined);
+        if (client?.type === "worker") return fetch(request);
+      }
+
+      // Non-precached module scripts pass through to the network directly
+      // (dynamic imports outside the precache set are not SW-served).
+      if (request.destination === "script" && !isStaticAsset) {
+        return fetch(request);
+      }
+
+      if (
+        isStaticAsset ||
+        request.destination === "style" ||
+        request.destination === "font"
+      ) {
+        // Cache first for static assets
+        return CACHE_STRATEGIES.static(request);
+      }
+      // Network first for dynamic content
+      return CACHE_STRATEGIES.networkFirst(request);
+    })(),
   );
-
-  // The AI worker (and its `./ai-core.js` module import) must be served from
-  // the network, never from the SW cache. When the browser loads a module
-  // Worker, the request arrives with `destination === "script"` (not
-  // "worker") and `ai-worker.js` is also listed in STATIC_ASSETS, so it would
-  // otherwise be served cache-first. A cache-served module Worker fails to
-  // initialise reliably (the main thread then blocks on every AI move because
-  // `workerReady` never flips), which freezes Auto-Battle. Pass it through.
-  const isWorkerModule =
-    url.pathname === "/ai-worker.js" || url.pathname === "/ai-core.js";
-  if (isWorkerModule || request.destination === "worker") {
-    event.respondWith(fetch(request));
-    return;
-  }
-
-  // Service Workers and dynamically imported ES modules (incl. the AI
-  // worker and its `./ai-core.js` import) cannot be served reliably from
-  // the SW cache — the module fetch in the SW scope fails with
-  // net::ERR_FAILED, which blocks the worker from loading entirely.
-  // Pass these through to the network directly (no caching).
-  if (request.destination === "script" && !isStaticAsset) {
-    event.respondWith(fetch(request));
-    return;
-  }
-
-  if (
-    isStaticAsset ||
-    request.destination === "style" ||
-    request.destination === "font"
-  ) {
-    // Cache first for static assets
-    event.respondWith(
-      CACHE_STRATEGIES.static(request, caches.open(STATIC_CACHE)),
-    );
-  } else {
-    // Network first for dynamic content
-    event.respondWith(
-      CACHE_STRATEGIES.networkFirst(request, caches.open(DYNAMIC_CACHE)),
-    );
-  }
 });
 
 // Background sync for offline game saves
@@ -173,12 +191,15 @@ self.addEventListener("push", (event) => {
   if (!event.data) return;
 
   const data = event.data.json();
+  // Scope-relative URLs: absolute root paths 404 under the Pages subpath,
+  // and the repo icons are SVG (there never was a .png set).
+  const homeUrl = new URL("./", self.registration.scope).href;
   const options = {
     body: data.body,
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-72.png",
+    icon: "./icons/icon-192.svg",
+    badge: "./icons/icon-72.svg",
     vibrate: [200, 100, 200],
-    data: data.url || "/",
+    data: data.url ? new URL(data.url, self.registration.scope).href : homeUrl,
     actions: [
       { action: "play", title: "Spielen" },
       { action: "close", title: "Schließen" },
