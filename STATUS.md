@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 4293a16 + MoveLog-PR)
+# trischach — Status (Stand: 2026-12-07, HEAD bc8c89d + Font-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **132 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **134 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.755 B).
+`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.774 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1006/1006 (64 Files)       |
+| Unit-Tests | `npm test`               | 1009/1009 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.6% Branch |
+| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.7% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -479,6 +479,25 @@ Abgesichert: `tests-e2e/move-log-keyboard.spec.ts` (Fokus + Enter öffnet
 die Replay-Steuerung, Tag/Label-Assertion) — die bestehenden
 Klick-Specs (`move-log-jump`) laufen unverändert grün mit. Danach gemessen:
 Unit 1006/1006 (64 Files), E2E 41/41, main 24.755 B gzip.
+
+## Schrift selbst gehostet + SW-Registrierungs-Race (2026-12-07)
+
+Outfit kommt jetzt per Fontsource (`@fontsource/outfit`, Latin-Subsets der
+Gewichte 300–800) statt von Google Fonts: keine externen Requests mehr,
+CSP ohne `googleapis`/`gstatic` (`font-src 'self'`), 6 woff2 (~96 KB) im
+dist-Root und im SW-Precache (40 Einträge). `font-display: swap` wie vorher.
+
+Der Fontwechsel deckte eine latente Race in `js/pwa.ts` auf: Die
+Registrierung hing an einem `window.load`-Listener — das Modul läuft aber
+hinter `main.ts` (Top-Level-Await, Modulreihenfolge) und kann erst
+_ausgeführt_ werden, wenn `load` (mit den schnellen lokalen Fonts)
+längst gefeuert hat. Der Listener verpasste das Ereignis, der SW wurde
+nie registriert (das langsame Google-CSS hatte das kaschiert; reproduziert
+per Offline-Test, der vorher rot war). Fix: bei `readyState === "complete"`
+sofort registrieren, sonst load-Listener (`once`). Abgesichert:
+`tests/pwa.test.ts` (readyState-complete-Regressionstest),
+`tests/sw-precache.test.ts` (woff2 im Precache, keine Google-Fonts in
+index.html) und `sw-offline.spec.ts` (Fonts im Precache + Offline-Reload).
 
 ## Mess-Integrität
 

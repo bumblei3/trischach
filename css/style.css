@@ -1,4 +1,14 @@
 /* TriSchach – Design System */
+/* Outfit selbst gehostet via Fontsource (Latin-Subsets der im CSS genutzten
+   Gewichte 300–800). Ersetzt den früheren Google-Fonts-Request: keine
+   externen Requests, offline sofort die richtige Schrift, CSP ohne
+   googleapis/gstatic. Vite bündelt die woff2 ins dist-Root. */
+@import "@fontsource/outfit/latin-300.css";
+@import "@fontsource/outfit/latin-400.css";
+@import "@fontsource/outfit/latin-500.css";
+@import "@fontsource/outfit/latin-600.css";
+@import "@fontsource/outfit/latin-700.css";
+@import "@fontsource/outfit/latin-800.css";
 *,
 *::before,
 *::after {
