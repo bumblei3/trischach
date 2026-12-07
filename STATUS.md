@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 9ab850d + Sound-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 9ef7a4f + Rotations-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **141 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **142 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.785 B).
+`tspn-viewer.html` gelöscht. main.js **24,8 KB gzip** (gemessen 24.787 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,7 +17,7 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1061/1061 (64 Files)       |
+| Unit-Tests | `npm test`               | 1062/1062 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 24.8 KB gzip  |
@@ -784,3 +784,24 @@ Coverage-Exclude-Liste genommen: 63/63 Statements, 26/26 Funktionen.
 
 Gemessen: Unit 1061/1061 (64 Files), E2E 41/41, Gesamt-Coverage
 98,2 %/89,5 %/100 %, main.js 24.785 B gzip (+11 B für die Guards).
+
+## Rotate-Button schattete die persistierte Rotation (2026-12-07, Bugfix)
+
+Beim Settings-Audit gefunden (alle anderen Regler sind sauber verdrahtet:
+`applySettings` und die Change-Handler decken RPS, Ton, Tiefe,
+Persönlichkeit, Animationen und „Spiele als“ ab): `initEventListeners`
+deklarierte ein **lokales** `let currentBoardRotation = 0`, das die
+Modulvariable schattete, die `applySettings` aus den persistierten
+Settings setzt. Wer mit gespeicherter Rotation 240° neu lud und „Rotieren“
+klickte, sprang auf 120° statt auf 360°/0° weiter — und speicherte den
+falschen Wert. Der Bestandstest klickte nur aus dem frischen Zustand
+(0 → 120 → 240) und sah den Schatten nie. (Gegenrichtung des Audits —
+Code-referenzierte IDs gegen `index.html` — war sauber; kein totes
+Element, keine fehlende ID.)
+
+Fix: lokale Deklaration entfernt; der Handler schaltet jetzt die
+Modulvariable. Abgesichert in `tests/main.test.ts` mit Seed
+(`boardRotation: 240` im localStorage vor dem Import, Async-Init bis zum
+sichtbaren `rotate(240deg)` geflushed): ein Klick muss auf
+`rotate(360deg)` führen und 360 speichern. Vor dem Fix rot (120 statt
+360). Gemessen: Unit 1062/1062 (64 Files), E2E 41/41, main.js 24.787 B gzip.

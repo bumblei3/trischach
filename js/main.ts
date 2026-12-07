@@ -2337,8 +2337,11 @@ function initEventListeners(): void {
     saveSettings({ ...loadSettings(), aiDepth: depth });
   });
 
-  let currentBoardRotation = 0;
   const rotateBtn = document.getElementById("rotate-btn") as HTMLButtonElement;
+  // NOTE: no local currentBoardRotation here — the handler must advance
+  // the module-level variable that applySettings initialized from the
+  // persisted settings. A local shadow starting at 0 made the first
+  // click after reload jump back to 120deg and save that.
   rotateBtn?.addEventListener("click", () => {
     currentBoardRotation += 120;
     renderer.setRotation(currentBoardRotation);

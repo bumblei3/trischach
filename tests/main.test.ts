@@ -140,6 +140,34 @@ describe("Main UI & Events", () => {
     expect(svg.style.transform).toBe("rotate(240deg)");
   });
 
+  test("rotate continues from the persisted rotation after reload", async () => {
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({ boardRotation: 240 }),
+    );
+    await import("../js/main.ts");
+    // Flush the async init chain (opening-book fetch -> applySettings)
+    // until the persisted rotation is actually visible.
+    const svg0 = byId("board-svg");
+    for (let i = 0; i < 500 && svg0.style.transform !== "rotate(240deg)"; i++) {
+      await Promise.resolve();
+    }
+    await vi.advanceTimersByTimeAsync(0);
+
+    const svg = byId("board-svg");
+    expect(svg.style.transform).toBe("rotate(240deg)");
+
+    byId("rotate-btn").click();
+    // 240 + 120 = 360 — NOT a restart from a shadow variable's 0 (the
+    // handler used to declare its own currentBoardRotation, so the
+    // first click after reload jumped 240 -> 120 and saved that).
+    expect(svg.style.transform).toBe("rotate(360deg)");
+    const saved = JSON.parse(
+      localStorage.getItem("trischach-settings") ?? "{}",
+    ) as { boardRotation?: number };
+    expect(saved.boardRotation).toBe(360);
+  });
+
   test("Auto Battle toggle button", async () => {
     await import("../js/main.ts");
     const autoBattleBtn = byId("auto-battle-btn");
