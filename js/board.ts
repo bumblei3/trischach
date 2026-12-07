@@ -1,5 +1,42 @@
-import { Hex, hexToPixel, hexPolygonPoints, hexCorners } from "./hex.ts";
-import type { Faction, RPSResult, Cell, Zone, Piece } from "./types.ts";
+import {
+  Hex,
+  hexToPixel,
+  hexPolygonPoints,
+  hexCorners,
+  HEX_DIRECTIONS,
+} from "./hex.ts";
+import type {
+  Faction,
+  RPSResult,
+  Cell,
+  Zone,
+  Piece,
+  PieceType,
+} from "./types.ts";
+
+/** Deutsche Figuren-/Fraktionsnamen für die Screenreader-Beschriftung der Zellen. */
+const PIECE_NAMES_DE: Record<PieceType, string> = {
+  king: "König",
+  queen: "Dame",
+  rook: "Turm",
+  bishop: "Läufer",
+  knight: "Springer",
+  pawn: "Bauer",
+};
+
+const FACTION_NAMES_DE: Record<Faction, string> = {
+  fire: "Feuer",
+  water: "Wasser",
+  nature: "Natur",
+};
+
+/** Basisrichtung je Pfeiltaste in Bildschirmkoordinaten (Rotation 0). */
+const ARROW_VECTORS: Record<string, { x: number; y: number }> = {
+  ArrowRight: { x: 1, y: 0 },
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
 
 export const ZONE: Zone = {
   TRIANGLE: "triangle",
@@ -116,6 +153,8 @@ interface HexElement {
 interface PieceElement {
   id: string;
   element: SVGGElement;
+  /** Hex-Key der aktuellen Zellposition (für das aria-label der Zelle). */
+  hexKey: string;
 }
 
 interface TouchState {
@@ -143,6 +182,10 @@ export class BoardRenderer {
     | null = null;
   private _ox = 0;
   private _oy = 0;
+  /** Hex-Key der Zelle mit dem Roving-Tabindex (genau eine Zelle ist Tab-Stopp). */
+  private _focusedCellKey: string | null = null;
+  /** Hex-Key → Figurenbeschreibung („Feuer König“) für das aria-label der Zelle. */
+  private _cellPieceLabels = new Map<string, string>();
   public currentRotation = 0;
   private _touchState: TouchState = {
     touches: new Map(),
@@ -293,8 +336,76 @@ export class BoardRenderer {
     this.svg.style.transformOrigin = `${(cx / w) * 100}% ${(cy / h) * 100}%`;
   }
 
+  private _cellAriaLabel(cell: Cell): string {
+    const piece = this._cellPieceLabels.get(cell.hex.key);
+    // Mit Figur nennt das Label direkt Figur+Faktion („Feuer König“) — die
+    // Zonennennung davor wäre dieselbe Information noch einmal.
+    if (piece) return `Hex ${cell.hex.q},${cell.hex.r}, ${piece}`;
+    const zone = cell.faction ? ` (${FACTION_NAMES_DE[cell.faction]})` : "";
+    return `Hex ${cell.hex.q},${cell.hex.r}${zone}`;
+  }
+
+  private _refreshCellLabel(hexKey: string): void {
+    const e = this.hexElements.get(hexKey);
+    if (e) e.group.setAttribute("aria-label", this._cellAriaLabel(e.cell));
+  }
+
+  /** Roving-Tabindex fortschreiben: nur `hexKey` bleibt Tab-Stopp. */
+  private _setFocusedCell(hexKey: string): void {
+    if (this._focusedCellKey !== hexKey) {
+      const prev = this._focusedCellKey
+        ? this.hexElements.get(this._focusedCellKey)
+        : undefined;
+      prev?.group.setAttribute("tabindex", "-1");
+      this._focusedCellKey = hexKey;
+    }
+    this.hexElements.get(hexKey)?.group.setAttribute("tabindex", "0");
+  }
+
+  private _focusCell(hexKey: string): void {
+    this._setFocusedCell(hexKey);
+    const g = this.hexElements.get(hexKey)?.group;
+    if (g && typeof g.focus === "function") g.focus();
+  }
+
+  /**
+   * Pfeiltasten-Navigation auf dem Hexgitter: gewählt wird der Nachbar, dessen
+   * (um die aktuelle Brett-Rotation gedrehte) Richtung am besten zum gewünschten
+   * Bildschirm-Vektor zeigt. Bei Rotation 120° zeigt „Rechts“ also auf die
+   * Nachbarzelle, die auf dem gedrehten Brett rechts liegt.
+   */
+  private _moveFocusByArrow(
+    from: Hex,
+    desired: { x: number; y: number },
+  ): void {
+    const rad = (this.currentRotation * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    let best: Hex | null = null;
+    let bestScore = -Infinity;
+    for (const dir of HEX_DIRECTIONS) {
+      const p = hexToPixel(dir, 1);
+      const rx = p.x * cos - p.y * sin;
+      const ry = p.x * sin + p.y * cos;
+      const len = Math.hypot(rx, ry) || 1;
+      const score = (rx * desired.x + ry * desired.y) / len;
+      if (score > bestScore) {
+        bestScore = score;
+        best = dir;
+      }
+    }
+    if (!best) return;
+    const target = from.add(best);
+    if (this.hexElements.has(target.key)) this._focusCell(target.key);
+  }
+
   public render(): void {
     this.svg.innerHTML = "";
+    this._focusedCellKey = null;
+    this._cellPieceLabels.clear();
+    // DOM wird unten neu aufgebaut — stale Figuren-Einträge (alte Hex-Keys)
+    // würden sonst beim nächsten renderPiece Labels fremder Zellen löschen.
+    this.pieceElements.clear();
     this._calcBounds();
     const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
     this._addDefs(defs);
@@ -334,16 +445,27 @@ export class BoardRenderer {
       cg.appendChild(label);
 
       cg.setAttribute("role", "button");
-      cg.setAttribute("tabindex", "0");
-      cg.setAttribute(
-        "aria-label",
-        `Hex ${cell.hex.q},${cell.hex.r}${cell.faction ? " (" + cell.faction + ")" : ""}`,
-      );
+      // Roving tabindex: genau eine Zelle (zunächst die erste) ist Tab-Stopp,
+      // Pfeiltasten wandern über den Fokus — sonst müsste man 66 Zellen per Tab durchklicken.
+      const isFirstCell = this._focusedCellKey === null;
+      if (isFirstCell) this._focusedCellKey = cell.hex.key;
+      cg.setAttribute("tabindex", isFirstCell ? "0" : "-1");
+      cg.setAttribute("aria-label", this._cellAriaLabel(cell));
+      cg.addEventListener("focus", () => {
+        this._setFocusedCell(cell.hex.key);
+      });
       cg.addEventListener("pointerdown", (e: PointerEvent) => {
         e.preventDefault();
+        this._setFocusedCell(cell.hex.key);
         if (this.onCellClick) this.onCellClick(cell.hex, cell);
       });
       cg.addEventListener("keydown", (e: KeyboardEvent) => {
+        const arrow = ARROW_VECTORS[e.key];
+        if (arrow) {
+          e.preventDefault();
+          this._moveFocusByArrow(cell.hex, arrow);
+          return;
+        }
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           if (this.onCellClick) this.onCellClick(cell.hex, cell);
@@ -478,6 +600,9 @@ export class BoardRenderer {
     const px = hexToPixel(piece.pos, this.hexSize);
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.classList.add("piece", `piece-${piece.faction}`);
+    // Die Figur selbst ist Dekoration — die Information („Feuer König“ auf Hex …)
+    // trägt das aria-label der Zelle, sonst liest der Screenreader nur das Symbol.
+    g.setAttribute("aria-hidden", "true");
     g.dataset.pieceId = piece.id;
     g.setAttribute("transform", `translate(${px.x},${px.y})`);
     const circ = document.createElementNS(
@@ -530,7 +655,16 @@ export class BoardRenderer {
     const boardGroup = this.boardGroup;
     if (boardGroup) {
       boardGroup.appendChild(g);
-      this.pieceElements.set(piece.id, { id: piece.id, element: g });
+      this.pieceElements.set(piece.id, {
+        id: piece.id,
+        element: g,
+        hexKey: piece.pos.key,
+      });
+      this._cellPieceLabels.set(
+        piece.pos.key,
+        `${FACTION_NAMES_DE[piece.faction]} ${PIECE_NAMES_DE[piece.type]}`,
+      );
+      this._refreshCellLabel(piece.pos.key);
     } else {
       console.warn("board-group not found, piece not rendered");
     }
@@ -541,6 +675,8 @@ export class BoardRenderer {
     if (e) {
       e.element.remove();
       this.pieceElements.delete(id);
+      this._cellPieceLabels.delete(e.hexKey);
+      this._refreshCellLabel(e.hexKey);
     }
   }
 
@@ -563,6 +699,16 @@ export class BoardRenderer {
   ): Promise<void> {
     const el = this.pieceElements.get(piece.id);
     if (!el) return;
+    // Figurenbeschreibung der Zielzelle mitgeben, sonst zeigt das aria-label
+    // die Figur weiter auf der Herkunftszelle.
+    const label = this._cellPieceLabels.get(el.hexKey);
+    if (label) {
+      this._cellPieceLabels.delete(el.hexKey);
+      this._refreshCellLabel(el.hexKey);
+      this._cellPieceLabels.set(to.key, label);
+      this._refreshCellLabel(to.key);
+      el.hexKey = to.key;
+    }
     const tp = hexToPixel(to, this.hexSize);
     el.element.style.transition = "transform 0.3s ease";
     el.element.setAttribute("transform", `translate(${tp.x},${tp.y})`);

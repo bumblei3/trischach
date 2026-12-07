@@ -758,6 +758,15 @@ input:checked + .slider:before {
   stroke: var(--text-dim);
   stroke-width: 2;
 }
+/* Tastatur-Fokus auf dem Brett: die Zelle selbst bekommt kein Outline (SVG-`g`),
+   der Fokus liegt sichtbar auf dem Polygon. */
+.hex-cell:focus {
+  outline: none;
+}
+.hex-cell:focus .hex-polygon {
+  stroke: var(--water);
+  stroke-width: 3;
+}
 
 .hex-label {
   font-size: 10px;

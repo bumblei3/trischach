@@ -242,9 +242,13 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       3-Spieler-Struktur (keine terminalen Labels, Kingmaker bricht 2P-Tricks).
       Gemessen via `scripts/engine-strength.ts`; Zahlen und Messregeln in
       [STATUS.md](./STATUS.md). Kein Hebel ohne Bench-Artefakt.
-- [ ] **Tastatur- & Screenreader-Bedienung** – Das SVG-Brett ist derzeit Maus/Touch-only
-      (kein `tabindex`, kein `focus()`; Modals setzen keinen Fokus). Brettspiele sind
-      traditionell gute Kandidaten für Tastatur-Bedienung via algebraischer Notation.
+- [x] **Tastatur-Bedienung des Bretts** – Roving Tabindex (ein Tab-Stopp für alle
+      66 Zellen), Pfeiltasten wandern über das Hexgitter (rotationsbewusst, bei
+      120° gedrehtem Brett zeigt „Rechts“ auf die dann rechte Nachbarzelle),
+      Enter/Space zieht. Zellen-`aria-label` nennt Figur + Fraktion
+      („Hex -3,7, Feuer König“), damit ist das Brett auch per Screenreader spielbar.
+- [ ] **Fokusführung in Dialogen** – Modals (Einstellungen, Tutorial, Promotion)
+      setzen noch keinen Fokus und haben keine Fokus-Falle; Escape schließt sie.
 - [x] **Code-Splitting** – `js/puzzle.ts`, `js/replay.ts` (sowie `analysis.ts`,
       `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
       (`puzzle.js` 4.0 KB, `replay.js` 3.5 KB gzip). `js/game.ts`/`js/opening-book.ts`
