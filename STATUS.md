@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 6dedf81)
+# trischach — Status (Stand: 2026-12-07, HEAD 36a1188 + Tastatur-PR)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **124 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **126 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **23,6 KB gzip** (gemessen 23.635 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 959/959 (60 Files)         |
-| E2E        | `npm run test:e2e`       | 37/37                      |
-| Coverage   | `npm test -- --coverage` | 96.9% Stmts / 87.7% Branch |
+| Unit-Tests | `npm test`               | 971/971 (61 Files)         |
+| E2E        | `npm run test:e2e`       | 38/38                      |
+| Coverage   | `npm test -- --coverage` | 97.1% Stmts / 87.8% Branch |
 | Build      | `npm run build`          | grün, main ≈ 23.6 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -325,6 +325,34 @@ beide nachweislich unerreichbar: `if (!moveStr) continue` (hartcodierte
 Buchzeilen enthalten keine leeren Einträge) und `if (!entry) return null`
 im `pickBookMove`-Fallback (durch den vorangegangenen Non-Null-Check
 garantiert). Keine Produktionsänderung in diesem Schritt.
+
+## Tastatur-Bedienung des Bretts (2026-12-07)
+
+Roadmap-Punkt „Tastatur- & Screenreader-Bedienung“ war nur halb umgesetzt:
+jede der 66 Zellen hatte `tabindex="0"` (66 Tab-Stops), Enter/Space ging,
+aber Pfeiltasten liefen ins Leere — obwohl der Hilfe-Toast „←/→ Nav, F Flip,
+C Copy“ versprach (umgesetzt war global nur D/Esc/?). Das `aria-label` der
+Zelle nannte nur Koordinaten + Zone, nie die Figur; das `<svg>` trug
+`role="img"`, was Nachfahren für AT als präsentational markiert.
+
+Jetzt (`js/board.ts`, `css/style.css`, `index.html`, Hilfe-Text in `js/main.ts`):
+
+- **Roving Tabindex:** genau eine Zelle ist Tab-Stopp; Fokus/Klick ziehen den
+  Stopp mit. Sichtbarer Fokus aufs Polygon (`.hex-cell:focus .hex-polygon`).
+- **Pfeiltasten:** Nachbarwahl über den besten Winkel zum Bildschirm-Vektor,
+  um die aktuelle Brett-Rotation gedreht — bei 120° zeigt „Rechts“ auf die
+  Zelle, die auf dem gedrehten Brett rechts liegt. Am Rand bleibt der Fokus.
+- **Figuren-Labels:** `renderPiece`/`removePiece`/`animateMove` pflegen das
+  Zellen-`aria-label` („Hex -3,7, Feuer König“); die Figuren-`g` ist
+  `aria-hidden`. `<svg role="group">` statt `img`.
+- Hilfe-Text sagt jetzt nur noch, was der globale Handler wirklich tut
+  (Pfeiltasten/Enter laufen über die Zelle selbst).
+
+Abgesichert: `tests/board-keyboard.test.ts` (12 Tests: Roving, 4 Richtungen,
+Rand, Rotation 120°, Fokus-/Klick-Sync, Enter/Space, Label-Lebenszyklus) und
+`tests-e2e/board-keyboard.spec.ts` (Fokus-Wanderung + Enter-Auswahl + Label im
+echten Chromium). Offen bleibt nur die Fokusführung _in_ Dialogen (kein
+`focus()`/keine Falle in Settings/Tutorial/Promotion).
 
 ## Mess-Integrität
 

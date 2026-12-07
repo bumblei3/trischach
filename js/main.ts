@@ -3703,7 +3703,7 @@ function initEventListeners(): void {
         break;
       case "?":
         showHintToast(
-          "Shortcuts: ←/→ Nav, Space Play/Pause, F Flip, D Dark, C Copy, ? Help",
+          "Tastatur: Pfeiltasten wählen ein Feld, Enter/Space zieht, D Dunkelmodus, Esc schließt, ? Hilfe",
         );
         break;
     }
