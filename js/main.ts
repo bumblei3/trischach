@@ -71,6 +71,10 @@ import {
   resetFeedback,
   type FeedbackContext,
 } from "./game-feedback.ts";
+import {
+  getStoredPlayerName,
+  receivePlayerNameFromUrl,
+} from "./playerProfile.ts";
 
 // ─── Global Type Augmentation ────────────────────────────────────────
 
@@ -387,6 +391,7 @@ function currentFeedbackContext(): FeedbackContext {
   const names = { fire: "Feuer", water: "Wasser", nature: "Natur" } as const;
   return {
     version: "1.8.0",
+    player: getStoredPlayerName() ?? undefined,
     mode: humanFaction ? `Solo ${names[humanFaction]}` : "Runde zu dritt",
     auto: autoBattleActive,
     moves: game.moveHistory.length,
@@ -1191,6 +1196,11 @@ function init(): void {
     }
 
     updateUI();
+
+    // Spielername aus einem base3-Link (?spieler=…) übernehmen und lokal
+    // speichern, bevor die Shortcuts laufen — die Berührung ist unabhängig
+    // von den Einstellungen und entfernt nur ihren eigenen Parameter.
+    receivePlayerNameFromUrl();
 
     // PWA-Shortcuts: erst nach dem Laden der Einstellungen, damit
     // ?autobattle=true nicht von applySettings wieder überschrieben wird.

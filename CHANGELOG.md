@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Hinzugefügt
+
+- **Spielername aus base3 übernehmen**: Kommt der Spieler über einen base3-Link
+  (`?spieler=…`), wird der Name bereinigt lokal gespeichert
+  (`trischach-player-name`), aus der URL entfernt (andere Parameter wie die
+  PWA-Shortcuts bleiben stehen) und steht im Feedback-Kontext des
+  vorbereiteten Issues. Ohne Parameter bleibt der gespeicherte Name wirksam;
+  ein Konto gibt es weiterhin nicht (Cross-Origin-Speicher sind getrennt —
+  Gegenstück zu Schach9x9, dort in der Kopfzeile angezeigt).
+
 ## [1.8.0] - 2026-12-07
 
 ### Added
