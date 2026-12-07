@@ -1,6 +1,6 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 22bd732 + v1.9.0-Release)
+# trischach — Status (Stand: 2026-12-07, HEAD 22bd732 + Coverage-Runde)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **151 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **152 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.363 B).
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1061/1061 (64 Files)       |
+| Unit-Tests | `npm test`               | 1075/1075 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 98.5% Stmts / 90.0% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.2% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1009,3 +1009,43 @@ deckt das Import-Fenster und die Handler-Verdrahtung ab; die
 Generation-Mechanik selbst ist durch die Stale-Guard-Tests der
 Vorrunde belegt. Gemessen: Unit 1061/1061 (64 Files), E2E 41/41,
 main.js 25.362 B gzip.
+
+## Deterministische ai-core-Restzeilen geschlossen (2026-12-07)
+
+Von den 41 unabgedeckten Statements in `ai-core.ts` waren entgegen der
+bisherigen STATUS-Notiz („wall-clock-abhängig, bewusst nicht erzwungen“)
+14 deterministisch erreichbar — jetzt mit Tests in
+`ai-core-coverage.test.ts` geschlossen: die Zeitbudget-Stufen 300/400 ms
+(Könige-Setup mit Queen im bewegungsarmen Band, sonst verfälschen die
+±150-ms-Justierungen den Tier-Wert), die Pawn-Forward-Stufen in
+`evaluatePawnStructure` (0.25-Tier) und `evaluateEndgame`
+(0.6-Tier +80 spät, 0.15-Tier +10 — Deltas gegen dieselbe Stellung ohne
+Tier-Bonus), die `isActionReversal`-Guards (der Scan läuft vom
+Listenende — fehlerhafte Einträge gehören ans Ende, sonst wird der
+gültige zuerst gefunden), die `minimaxAdversarial`-Terminals
+(`game_over`, keine Aktionen, Timeout-Sample bei 256 Knoten per
+Deadline in der Vergangenheit deterministisch), die
+Single-Action-Shortcuts in beiden Iterative-Deepening-Varianten
+(Pawn am Apex mit genau einem Zug — von (0,5) aus sind es drei),
+der Stale-Defender-Skip in `getAllActions` (Verteidiger aus `pieces[]`
+entfernt, Karte noch stale), der Diagonal-Block in
+`getCheckEscapeType` (Turm statt Läufer: Läufer-Diagonalen sind im
+Hex-System andere Vektoren als die axiale (1,-1)-Richtung),
+`captureReplyPenalty` ohne Occupied-Map sowie die leere Worker-Gruppe
+in `calculateBestMoveParallel` (3 Aktionen, 4 Worker).
+
+Bewusst offen bleiben: ProbCut/Razoring-Interna und die
+Deadline-Breaks (wall-clock-abhängig), die Comparator-Tiebreaks in der
+Minimax-Ordnung (nur über volatile Suchpfade erreichbar), der
+SEE-Counter-Break (konstruktionsbedingt unerreichbar: Counter- und
+Recapture-Value sind immer der Typ des Angreifers), der
+Kingmaker-Neutralfall und das `otherFaction`-Guard in der
+2v1-Dynamik (beide Listen kommen aus derselben Quelle),
+`getCheckEscapeType` ohne König (`isKingdomCheck` impliziert einen
+lebenden), der `categorizeAttacks`-Defender-Guard in `game.ts` (nur
+mit stale Map), der One-shot-Book-Build in `calculateBestMove`
+(Modulzustand `_bookBuilt`).
+
+Gemessen: Unit 1075/1075 (64 Files), E2E 41/41, Gesamt-Coverage
+99,0 %/91,2 %/100 %, ai-core 98,7 % Lines, main.js 25.363 B gzip
+(unverändert, reine Teständerungen).

@@ -36,6 +36,9 @@ import {
   ttNewSearch,
   isCheckEscape,
   getCheckEscapeType,
+  evaluatePawnStructure,
+  evaluateEndgame,
+  isActionReversal,
   progressPenalty,
   resultHexKey,
   REVERSAL_PENALTY,
@@ -43,6 +46,7 @@ import {
   computeZobristHash,
   minimax,
   minimaxAdversarial,
+  iterativeDeepening,
   iterativeDeepeningAdversarial,
   setAIDepth,
   quickSee,
@@ -455,6 +459,37 @@ describe("ai-core: calculateTimeBudget", () => {
     // <=8 pieces tier (600) - 50 for >40 moves.
     expect(calculateTimeBudget(g)).toBe(550);
   });
+
+  test("26-35 pieces land on the 300ms tier, 16-25 on 400ms", () => {
+    // Kings only besides the lone fire queen at the origin: her move count
+    // stays inside the 5..40 band (no ±150 adjustments), so the budget is
+    // the pure piece-count tier.
+    const kingsGame = (total: number): Game => {
+      const cells = [...generateBoard().keys()]
+        .map((k) => k.split(",").map(Number) as [number, number])
+        .filter(([q, r]) => Math.abs(q) + Math.abs(r) + Math.abs(-q - r) > 2)
+        .slice(0, total - 1);
+      const pieces = [piece(PIECE_TYPE.QUEEN, FACTION.FIRE, 0, 0)];
+      cells.forEach(([q, r], i) => {
+        pieces.push(
+          piece(PIECE_TYPE.KING, i % 2 ? FACTION.WATER : FACTION.NATURE, q, r),
+        );
+      });
+      return customGame(pieces);
+    };
+
+    const g30 = kingsGame(30);
+    const moves30 = getAllActions(g30, FACTION.FIRE).length;
+    expect(moves30).toBeGreaterThanOrEqual(5);
+    expect(moves30).toBeLessThanOrEqual(40);
+    expect(calculateTimeBudget(g30)).toBe(300);
+
+    const g20 = kingsGame(20);
+    const moves20 = getAllActions(g20, FACTION.FIRE).length;
+    expect(moves20).toBeGreaterThanOrEqual(5);
+    expect(moves20).toBeLessThanOrEqual(40);
+    expect(calculateTimeBudget(g20)).toBe(400);
+  });
 });
 
 // ─── SEE / quickSee ────────────────────────────────────────────────
@@ -804,5 +839,226 @@ describe("ai-core: kingmakerTerm / replyFaction", () => {
     expect(
       captureReplyPenalty(stub(["water", "nature"], true, 0), FACTION.FIRE),
     ).toBe(0);
+  });
+
+  test("captureReplyPenalty without occupied map/board returns 0", () => {
+    // Stub has neither _occupiedMap nor boardCells (guard clause) — the
+    // real search path always sets both via rebuildOccupiedMap.
+    expect(captureReplyPenalty(stub([], true, 0), FACTION.FIRE)).toBe(0);
+  });
+});
+
+// ─── Pawn forward tiers (evaluatePawnStructure / evaluateEndgame) ──
+
+describe("ai-core: pawn forward tiers", () => {
+  test("evaluatePawnStructure: water pawn at depth 2/7 earns the 0.25 tier", () => {
+    const base = evaluatePawnStructure(
+      [piece(PIECE_TYPE.PAWN, FACTION.WATER, 0, 2)],
+      FACTION.WATER,
+    );
+    const advanced = evaluatePawnStructure(
+      [piece(PIECE_TYPE.PAWN, FACTION.WATER, -2, 2)],
+      FACTION.WATER,
+    );
+    // Single pawn: doubled/neighbor/connected terms identical in both
+    // positions, so the delta is exactly the forward-tier bonus.
+    expect(advanced - base).toBe(2);
+  });
+
+  test("evaluateEndgame: water pawn tiers 0.6+ (+80 late) and 0.15+ (+10)", () => {
+    const scoreAt = (q: number): number => {
+      const g = customGame(
+        [piece(PIECE_TYPE.PAWN, FACTION.WATER, q, 2)],
+        FACTION.WATER,
+      );
+      return evaluateEndgame(g, g.pieces, FACTION.WATER);
+    };
+    // 1 piece total -> late endgame. Depth q=-5: 5/7≈0.71 (0.6 tier, +80);
+    // q=-2: 2/7≈0.29 (0.15 tier, +10); q=0: no tier bonus.
+    expect(scoreAt(-5) - scoreAt(0)).toBe(80);
+    expect(scoreAt(-2) - scoreAt(0)).toBe(10);
+  });
+});
+
+// ─── isActionReversal guards ───────────────────────────────────────
+
+describe("ai-core: isActionReversal guards", () => {
+  test("skips history entries without piece or coordinates", () => {
+    const g = customGame([piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 4)]);
+    const pawn = g.pieces[0]!;
+    // The scan walks from the END: malformed entries after the valid one
+    // are exercised first (null piece, non-move action, missing coords).
+    g.moveHistory.push(
+      { action: "move", piece: pawn, from: new Hex(0, 5), to: new Hex(0, 4) },
+      {
+        action: "move",
+        piece: pawn,
+        from: undefined,
+        to: undefined,
+      } as never,
+      {
+        action: "select",
+        piece: pawn,
+        from: new Hex(0, 5),
+        to: new Hex(0, 4),
+      } as never,
+      {
+        action: "move",
+        piece: null,
+        from: new Hex(9, 9),
+        to: new Hex(8, 8),
+      } as never,
+    );
+    const reverse: AIAction = {
+      piece: pawn,
+      target: new Hex(0, 5),
+      type: "move",
+      rps: "neutral",
+    };
+    expect(isActionReversal(g, reverse)).toBe(true);
+  });
+
+  test("only malformed entries -> false", () => {
+    const g = customGame([piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 4)]);
+    const pawn = g.pieces[0]!;
+    g.moveHistory.push({
+      action: "move",
+      piece: null,
+      from: new Hex(9, 9),
+      to: new Hex(8, 8),
+    } as never);
+    const reverse: AIAction = {
+      piece: pawn,
+      target: new Hex(0, 5),
+      type: "move",
+      rps: "neutral",
+    };
+    expect(isActionReversal(g, reverse)).toBe(false);
+  });
+});
+
+// ─── minimaxAdversarial terminals ──────────────────────────────────
+
+describe("ai-core: minimaxAdversarial terminals", () => {
+  test("game-over state returns evaluateLeaf score with no action", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+    ]);
+    (g as { state: string }).state = "game_over";
+    const r = minimaxAdversarial(
+      g,
+      2,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+    );
+    expect(r.action).toBeNull();
+    expect(Number.isFinite(r.score)).toBe(true);
+  });
+
+  test("faction without actions returns no action", () => {
+    const g = customGame(
+      [piece(PIECE_TYPE.KING, FACTION.WATER, 0, 0)],
+      FACTION.FIRE,
+    );
+    const r = minimaxAdversarial(
+      g,
+      2,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+    );
+    expect(r.action).toBeNull();
+    expect(Number.isFinite(r.score)).toBe(true);
+  });
+
+  test("past deadline surfaces the timeout branch at the 256-node sample", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
+    ]);
+    (g as { state: string }).state = "game_over";
+    let sawTimeout = false;
+    for (let i = 0; i < 600 && !sawTimeout; i++) {
+      const r = minimaxAdversarial(
+        g,
+        1,
+        -Infinity,
+        Infinity,
+        FACTION.FIRE,
+        FACTION.FIRE,
+        1,
+      );
+      sawTimeout = r.timeout === true;
+    }
+    expect(sawTimeout).toBe(true);
+  });
+});
+
+// ─── Single-action shortcuts ───────────────────────────────────────
+
+describe("ai-core: single-action shortcuts", () => {
+  test("iterativeDeepening returns the only legal action directly", () => {
+    // Pawn one step from the apex: exactly one legal move exists.
+    const pawn = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, -1);
+    const g = customGame([pawn]);
+    const mv = iterativeDeepening(g, FACTION.FIRE);
+    expect(mv?.piece.id).toBe(pawn.id);
+    expect(mv?.target.equals(new Hex(0, -2))).toBe(true);
+  });
+
+  test("iterativeDeepeningAdversarial returns the only legal action directly", () => {
+    const pawn = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, -1);
+    const g = customGame([pawn]);
+    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
+    expect(mv?.piece.id).toBe(pawn.id);
+    expect(mv?.target.equals(new Hex(0, -2))).toBe(true);
+  });
+
+  test("calculateBestMoveParallel skips empty worker groups", () => {
+    // 3 legal pawn moves across 4 workers -> group 3 stays empty and is
+    // skipped rather than searched.
+    const g = customGame([piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 3)]);
+    expect(getAllActions(g, FACTION.FIRE)).toHaveLength(3);
+    const mv = calculateBestMoveParallel(g, FACTION.FIRE, 4);
+    expect(mv).not.toBeNull();
+    expect(mv?.piece.id).toBe(g.pieces[0]!.id);
+  });
+});
+
+// ─── getAllActions stale defender ──────────────────────────────────
+
+describe("ai-core: getAllActions stale defender", () => {
+  test("attack squares without a defender in pieces[] are skipped", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 1),
+      piece(PIECE_TYPE.PAWN, FACTION.NATURE, 0, 0),
+    ]);
+    // Defender vanishes from pieces[] but the occupied map still lists it:
+    // geometry still reports the attack square, the defender lookup fails.
+    g.pieces = g.pieces.filter((p) => p.faction !== FACTION.NATURE);
+    const actions = getAllActions(g, FACTION.FIRE);
+    expect(actions.some((a) => a.type === "attack")).toBe(false);
+  });
+});
+
+// ─── getCheckEscapeType diagonal block ─────────────────────────────
+
+describe("ai-core: getCheckEscapeType diagonal block", () => {
+  test("blocking on the (1,-1) diagonal classifies as block (1)", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, 0),
+      piece(PIECE_TYPE.ROOK, FACTION.WATER, 2, -2),
+    ]);
+    const pawn = g.pieces.find((p) => p.type === PIECE_TYPE.PAWN)!;
+    const action = getAllActions(g, FACTION.FIRE).find(
+      (a) => a.piece.id === pawn.id && a.target.equals(new Hex(1, -1)),
+    );
+    expect(action).toBeDefined();
+    expect(getCheckEscapeType(g, FACTION.FIRE, action!)).toBe(1);
   });
 });
