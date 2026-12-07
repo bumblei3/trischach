@@ -5,6 +5,56 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-07
+
+### Added
+
+- **Positionsanalyse in der Spiele-Leiste** (#192). Neuer Button „Analysieren“ bewertet
+  die aktuelle Stellung auch ohne geladene TSPN-Partie; das Analyse-Panel liegt jetzt
+  außerhalb der Replay-Steuerung (Playback bleibt der geladenen Partie vorbehalten),
+  und ein Neustart räumt eine angezeigte Analyse der alten Partie weg.
+
+- **Tastaturbedienung der Hex-Zellen** (6441cdc). Zellen sind fokussierbar
+  (tabindex/role/aria-label); Auswahl und Zug per Enter/Leertaste.
+
+### Changed
+
+- **Durchgängig deutsche UI-Beschriftungen** (u. a. e1650d5). Spiele-Leiste,
+  Statistik, Einstellungen (Ton und Farben), Puzzle (Schwierigkeit Leicht/Mittel/
+  Schwer, Tages-Serie/Bestwert/Mittel, Titel ohne Modus), Eröffnungsbuch-Status
+  („zuletzt kompiliert und aktualisiert“), Hinweis am KI-Tiefe-Regler. Das Feedback
+  öffnet ein vorausgefülltes GitHub-Issue und führt zurück zur Statistik; der
+  Problem-Button öffnet das Formular direkt.
+
+- **Abhängigkeiten aktualisiert** (#193). Vite 8.4.1, Vitest 5.1.2, Playwright 1.65.2,
+  ESLint 10.16.0 u. a.; ungenutztes `@vitest/coverage-v8` entfernt (Provider ist
+  Istanbul). `npm audit` meldet 0 Befunde (vorher 2 in den Dev-Dependencies).
+
+### Fixed
+
+- **PWA-Installation** (a5d0b98). Manifest-Pfade sind relativ zur Seite statt zur
+  Host-Wurzel; die installierte App startet korrekt unter `/trischach/` statt auf
+  der GitHub-Pages-Wurzel (404).
+- **PWA-Shortcuts** (081c900). „Neues Spiel“ (`?new=true`) und „Automatisch“
+  (`?autobattle=true`) wirken jetzt wirklich — vorher wurde der Zustand vor dem
+  asynchronen Laden der Einstellungen gesetzt und wieder überschrieben.
+- **Statistik: Remis-Partien** (8c0009b). `onDraw` war nie verdrahtet; dreifache
+  Stellungswiederholung und 50-Züge-Regel erreichten das Dashboard nie (Gesamtzahl
+  um eins zu kurz, Remis-Zähler tot).
+- **Engine: Parallel-Suche** (c8c175d). Argument-Reihenfolge in
+  `calculateBestMoveParallel` korrigiert.
+- **Service-Worker-Cache** auf v4 gehoben, damit installierte PWAs die neuen Dateien
+  ausliefern statt der cache-first-Static-Caches von v3 (die seit Juli unverändert
+  waren).
+
+### Tests
+
+- **Coverage-Sprung** (#194, #195). `ai-core.ts` 87 % → 96 % Statements (51 neue
+  Vertragstests, totes Zobrist-Duplikat entfernt), `opening-book.ts` 92 % → 99 % —
+  dabei vier nur vorgeblich wirksame Bestandstests repariert (Promotion-Flag,
+  Fetch-404, Learned-Payload-Form, vakuoser Fallback-Test). Gesamtstand: 959
+  Unit-Tests, 37 E2E, 96,9 % Statements.
+
 ## [1.7.0] - 2026-10-20
 
 ### Added
