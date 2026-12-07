@@ -1104,6 +1104,41 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
       expect(res.move.targetR).toBe(target.r);
     });
 
+    test("'searchSubset' echoes callId so the main thread can drop stale results", () => {
+      const gameState = createGameState({
+        pieces: [
+          createPiece("pawn", FACTION.FIRE, 0, 3),
+          createPiece("king", FACTION.FIRE, -5, 5),
+          createPiece("king", FACTION.WATER, 5, 5),
+          createPiece("king", FACTION.NATURE, 0, -5),
+        ],
+        currentFaction: FACTION.FIRE,
+        currentFactionIdx: 0,
+      });
+      const { moves } = getLegalMoves(gameState, gameState.pieces[0]!);
+      const target = moves[0]!;
+
+      runHandler({
+        type: "searchSubset",
+        gameState,
+        faction: FACTION.FIRE,
+        depth: 2,
+        searchDepth: 2,
+        callId: 42,
+        subset: [
+          {
+            pieceId: gameState.pieces[0]!.id,
+            targetQ: target.q,
+            targetR: target.r,
+          },
+        ],
+      });
+
+      const res = posted.find((m) => m.type === "subsetResult");
+      expect(res).toBeDefined();
+      expect(res.callId).toBe(42);
+    });
+
     test("'searchSubset' with empty subset posts subsetResult move: null", () => {
       const gameState = createGameState({
         pieces: [createPiece("pawn", FACTION.FIRE, 0, 3)],

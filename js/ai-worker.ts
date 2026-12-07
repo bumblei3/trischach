@@ -210,6 +210,7 @@ ctx.onmessage = function (e: MessageEvent) {
             rps: res.action.rps,
           }
         : null,
+      ...(msg.callId !== undefined ? { callId: msg.callId } : {}),
     });
   } else if (type === "startPonder") {
     applyIncomingPersonality(personality);

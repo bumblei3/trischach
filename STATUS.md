@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 815a3a8 + Learning-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 28c659d + Pool-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **145 Commits** und ist als `v1.8.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **146 Commits** und ist als `v1.8.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.294 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.391 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1068/1068 (64 Files)       |
+| Unit-Tests | `npm test`               | 1069/1069 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
 | Coverage   | `npm test -- --coverage` | 98.2% Stmts / 89.5% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -889,3 +889,30 @@ Abgesichert: Helper-Tests; Learning-Lauf in `main.test.ts` (1 Spiel,
 `maxMoves` 5 → „Fertig!“ + Unentschieden 1); Resume mit `stats:null`-Seed
 läuft zu „Fortgesetzt & abgeschlossen“ durch statt zu crashen. Gemessen:
 Unit 1068/1068 (64 Files), E2E 41/41, main.js 25.294 B gzip.
+
+## Worker-Pool ohne Timeout und ohne Call-ID-Prüfung (2026-12-07, Bugfix)
+
+Der Parallel-Pfad von `calculateBestMoveWorker` (Auto-Battle) hatte zwei
+Lücken, die der Single-Worker-Pfad (`requestEngineMove`) längst geschlossen
+hatte: **Kein Timeout.** Stirbt ein Pool-Worker mitten in der Suche,
+hängt das Promise für immer — Auto-Battle steht still, und weder Toggle
+noch Restart heilen das (der Pool überlebt beides; nur ein Reload hilft).
+Und die erzeugte `callId` wurde weder an die Worker geschickt noch geprüft:
+`subsetResult` spiegelte sie nicht zurück (anders als `result`), sodass ein
+verspätetes Teilergebnis eines früheren Calls einen späteren Call
+verfälschen konnte. Die Legacy- und Degenerate-Pfade über den gemeinsamen
+`pendingWorkerCallback`-Slot hatten ebenfalls kein Timeout.
+
+Fix: Der Worker spiegelt die `callId` jetzt auch bei `subsetResult`; der
+Main-Thread sendet sie im Pool-Pfad mit und verwirft Ergebnisse mit
+fremder ID vor dem Zähler-Dekrement. Ein 15-s-Pool-Timeout resolved mit
+dem besten Teilergebnis oder einer Main-Thread-Suche; die Legacy-Pfade
+sind über `armLegacyTimeout` mit demselben Fallback gesichert (Muster wie
+`requestEngineMove`s `onError`).
+
+Abgesichert: Worker-Echo-Test (`callId: 42` wird zurückgespiegelt; vorher
+rot mit `undefined`). Der Pool-Timeout selbst ist im Unit-Harness nicht
+erreichbar (happy-dom kann keine Worker spawnen, der Pfad nutzt den
+Main-Thread-Fallback) — Regressionsschutz läuft über die E2E-Auto-Battle-
+Specs in Chromium mit echten Workern plus Typecheck. Gemessen: Unit
+1069/1069 (64 Files), E2E 41/41, main.js 25.391 B gzip.

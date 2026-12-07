@@ -778,6 +778,22 @@ function calculateBestMoveWorker(
   const searchDepth = depthOverride ?? getAIDepth();
   const callId = ++cbmwCallCounter;
   return new Promise((resolve) => {
+    // Legacy/degenerate single-worker calls hang forever if the worker
+    // dies mid-search (pendingWorkerCallback never fires). Arm a 15s
+    // fallback — same pattern as requestEngineMove's onError path.
+    const armLegacyTimeout = (
+      finish: (m: WorkerMove | null) => void,
+    ): ((m: WorkerMove | null) => void) => {
+      const timer = setTimeout(() => {
+        finish(
+          workerMoveFromAction(calculateBestMove(game, faction as Faction)),
+        );
+      }, 15000);
+      return (m) => {
+        clearTimeout(timer);
+        finish(m);
+      };
+    };
     if (!aiWorker || !workerReady) {
       // Single-thread fallback — use parallel root-splitting on the main thread
       // (degrades gracefully to iterativeDeepening for tiny positions).
@@ -815,7 +831,7 @@ function calculateBestMoveWorker(
       }
       if (allActions.length === 1) {
         // Degenerate case — let the legacy worker do a full search.
-        pendingWorkerCallback = resolve;
+        pendingWorkerCallback = armLegacyTimeout(resolve);
         aiWorker!.postMessage({
           type: "calculate",
           gameState,
@@ -855,9 +871,12 @@ function calculateBestMoveWorker(
           if (handlers[i]) worker.removeEventListener("message", handlers[i]!);
         });
       };
+      let poolTimer: ReturnType<typeof setTimeout>;
       workerPool.forEach((worker, idx) => {
         const handler = (e: MessageEvent) => {
           if (e.data.type !== "subsetResult") return;
+          // Drop results from an earlier pool call sharing this worker.
+          if (e.data.callId !== undefined && e.data.callId !== callId) return;
           const { score, move } = e.data;
           if (move && score > bestScore) {
             bestScore = score;
@@ -872,6 +891,7 @@ function calculateBestMoveWorker(
           pending--;
           if (pending <= 0 && !settled) {
             settled = true;
+            clearTimeout(poolTimer);
             cleanup();
             resolve(bestMove);
           } else if (!settled) {
@@ -889,13 +909,27 @@ function calculateBestMoveWorker(
           depth: searchDepth,
           personality: getPersonality(),
           subset: groups[idx],
+          callId,
         });
       });
+      // A pool worker that dies mid-search must not hang auto-battle
+      // forever (the single-worker path has a 15s fallback; the pool
+      // path had none). Resolve with the best subset answer so far, or
+      // a main-thread search if none arrived.
+      poolTimer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(
+          bestMove ??
+            workerMoveFromAction(calculateBestMove(game, faction as Faction)),
+        );
+      }, 15000);
       return;
     }
 
     // Legacy single-worker path (pool unavailable).
-    pendingWorkerCallback = resolve;
+    pendingWorkerCallback = armLegacyTimeout(resolve);
     const gameState = serializeGameForWorker(game);
     aiWorker!.postMessage({
       type: "calculate",
