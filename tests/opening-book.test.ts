@@ -459,21 +459,33 @@ describe("Opening Book: pickBookMove", () => {
     }
   });
 
-  test("falls back to first move if piece not found", () => {
+  test("falls back to first move if the weighted pick's piece is missing", () => {
     buildOpeningBook(MockGame);
     const game = createStartingGame();
-
-    // Kill all pieces except one
-    for (const p of game.pieces) {
-      if (p.id !== "fire_pawn_10") p.alive = false;
-    }
-    game._rebuildOccupiedMap();
-
-    const move = pickBookMove(game);
-
-    // Should still return a move if any valid piece exists
-    if (move) {
-      expect(move.piece.alive).toBe(true);
+    const moves = getBookMoves(game)!;
+    expect(moves.length).toBeGreaterThan(1);
+    const first = moves[0]!;
+    const last = moves[moves.length - 1]!;
+    const allPieces = game.pieces;
+    // Killing pieces changes boardHash and leaves the book entirely — the
+    // previous version of this test killed everything but one piece and
+    // then asserted only inside `if (move)`, which never held. Keep the
+    // hash alive via getAlivePieces and remove only the picked piece
+    // from the lookup list instead.
+    const stub: BookQueryGame = {
+      pieces: allPieces.filter((p) => p.id !== last.move.pieceId),
+      getAlivePieces: () => allPieces,
+      currentFactionIdx: game.currentFactionIdx,
+      currentFaction: game.currentFaction,
+    };
+    const rand = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const move = pickBookMove(stub);
+      expect(move).not.toBeNull();
+      expect(move!.piece.id).toBe(first.move.pieceId);
+      expect(move!.piece.alive).toBe(true);
+    } finally {
+      rand.mockRestore();
     }
   });
 });
@@ -1043,45 +1055,68 @@ describe("Opening Book: buildOpeningBook edge cases", () => {
   });
 
   test("handles promotion results in buildOpeningBook", () => {
-    // This tests the promotion handling branch in buildOpeningBook
+    // The promotion branch in buildOpeningBook keys on the `promotion`
+    // flag of the GameResult (not the action string) and then calls
+    // completePromotion("queen"). The previous version of this test
+    // returned neither the flag nor a live selectedPiece (MockGame clears
+    // it during the move), so it never reached that branch.
+    const promotionCalls: PieceType[] = [];
     const mockGameWithPromotion = class extends MockGame {
-      constructor() {
-        super();
-        this.pendingPromotion = null;
-      }
-
       override handleCellClick(pos: Hex): GameResult | null {
+        const wasSelected = this.selectedPiece;
         const result = super.handleCellClick(pos);
-        // Simulate promotion on 8th rank
         if (
           result?.action === "move" &&
-          this.selectedPiece &&
-          this.selectedPiece.type === PIECE_TYPE.PAWN
+          wasSelected?.type === PIECE_TYPE.PAWN
         ) {
-          if (
-            (this.selectedPiece.faction === FACTION.FIRE && pos.r <= -6) ||
-            (this.selectedPiece.faction === FACTION.WATER && pos.r >= 6) ||
-            (this.selectedPiece.faction === FACTION.NATURE && pos.q <= -6)
-          ) {
-            this.pendingPromotion = { piece: this.selectedPiece, pos } as any;
-            return {
-              action: "promotion",
-              piece: this.selectedPiece,
-            } as GameResult;
-          }
+          return {
+            action: "promotion",
+            piece: wasSelected,
+            promotion: true,
+          } as GameResult;
         }
         return result;
       }
 
-      override completePromotion(_newType?: PieceType): GameResult | null {
+      override completePromotion(newType?: PieceType): GameResult | null {
+        promotionCalls.push(newType ?? "queen");
         this.pendingPromotion = null;
         return null;
       }
     };
 
-    // Should not throw
     buildOpeningBook(mockGameWithPromotion);
     expect(OPENING_BOOK.size).toBeGreaterThan(0);
+    expect(promotionCalls.length).toBeGreaterThan(0);
+    expect(promotionCalls.every((t) => t === "queen")).toBe(true);
+  });
+
+  test("unparseable book lines warn and abort without throwing", () => {
+    // A game with no pieces makes parseMove fail on ply 0 of every line:
+    // buildOpeningBook must warn and break out of the line, not throw,
+    // and must not record anything.
+    class EmptyGame implements BuildBookGame {
+      pieces: Piece[] = [];
+      currentFactionIdx = 0;
+      init(): void {}
+      handleCellClick(): GameResult | null {
+        return null;
+      }
+      completePromotion(): GameResult | null {
+        return null;
+      }
+      _rebuildOccupiedMap(): void {}
+    }
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => buildOpeningBook(EmptyGame)).not.toThrow();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("Invalid move"),
+      );
+      expect(OPENING_BOOK.size).toBe(0);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("handles illegal moves during build (continues with next line)", () => {

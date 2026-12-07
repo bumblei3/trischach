@@ -7,7 +7,7 @@
  *
  * Uses a real Game so buildOpeningBook's piece-id resolution works.
  */
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach, vi } from "vitest";
 import { Game } from "../js/game.ts";
 import { generateBoard, FACTION } from "../js/board.ts";
 import {
@@ -23,6 +23,7 @@ import {
   saveLearnedDataToStorage,
   loadLearnedDataFromStorage,
   loadLearnedDataFromFile,
+  type BookQueryGame,
 } from "../js/opening-book.ts";
 import type { IGame } from "../js/types.ts";
 
@@ -66,6 +67,46 @@ describe("opening book population + lookup", () => {
     expect(picked.piece.alive).toBe(true);
     expect(picked.target).toBeDefined();
     expect(typeof picked.target.q).toBe("number");
+  });
+
+  test("weighted pick landing on a missing piece falls back to the first entry", () => {
+    const game = makeGame();
+    const moves = getBookMoves(game)!;
+    expect(moves.length).toBeGreaterThan(1);
+    const first = moves[0]!;
+    const last = moves[moves.length - 1]!;
+    const allPieces = game.pieces;
+    // Killing the piece would change boardHash and leave the book, so the
+    // stub keeps the hash alive via getAlivePieces while `pieces` (used by
+    // pickBookMove's lookup) no longer contains the last entry's piece.
+    const stub: BookQueryGame = {
+      pieces: allPieces.filter((p) => p.id !== last.move.pieceId),
+      getAlivePieces: () => allPieces,
+      currentFactionIdx: game.currentFactionIdx,
+      currentFaction: game.currentFaction,
+    };
+    const rand = vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    try {
+      const mv = pickBookMove(stub);
+      expect(mv).not.toBeNull();
+      expect(mv!.piece.id).toBe(first.move.pieceId);
+      expect(mv!.target.q).toBe(first.move.targetQ);
+      expect(mv!.target.r).toBe(first.move.targetR);
+    } finally {
+      rand.mockRestore();
+    }
+  });
+
+  test("pickBookMove returns null when no book piece can be found", () => {
+    const game = makeGame();
+    const allPieces = game.pieces;
+    const stub: BookQueryGame = {
+      pieces: [],
+      getAlivePieces: () => allPieces,
+      currentFactionIdx: game.currentFactionIdx,
+      currentFaction: game.currentFaction,
+    };
+    expect(pickBookMove(stub)).toBeNull();
   });
 
   test("a drastically altered position is not in book", () => {
@@ -331,12 +372,27 @@ describe("opening book learning integration", () => {
     }
   });
 
-  test("loadLearnedDataFromFile: missing file (404) is silent, invalid JSON is caught", async () => {
-    // happy-dom fetch: a non-existent local file resolves !response.ok
-    await expect(
-      loadLearnedDataFromFile("/nonexistent/learned.json"),
-    ).resolves.toBeUndefined();
+  test("loadLearnedDataFromFile: missing file (404) is silent", async () => {
+    // Deterministic stub: relying on happy-dom's fetch for a nonexistent
+    // path throws instead of resolving !ok, which exercised only the
+    // catch path and never the 404 branch.
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      ({
+        ok: false,
+        status: 404,
+        json: async () => ({}),
+      }) as unknown as Response) as typeof fetch;
+    try {
+      await expect(
+        loadLearnedDataFromFile("/nonexistent/learned.json"),
+      ).resolves.toBeUndefined();
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 
+  test("loadLearnedDataFromFile: invalid JSON is caught", async () => {
     // A response that throws inside .json() must not reject the caller.
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
@@ -357,17 +413,36 @@ describe("opening book learning integration", () => {
   });
 
   test("loadLearnedDataFromFile loads valid data with positions", async () => {
+    // Proper LearnedVariation arrays: object values (the previous payload)
+    // made loadLearnedData throw on iteration, so only the catch path ran
+    // and the success log line was never reached.
     const origFetch = globalThis.fetch;
     globalThis.fetch = (async () =>
       ({
         ok: true,
         status: 200,
-        json: async () => ({ positions: { someHash: { wins: 1, losses: 0 } } }),
+        json: async () => ({
+          positions: {
+            testhash123: [
+              {
+                move: { pieceId: "fire_pawn_8", targetQ: 0, targetR: 5 },
+                wins: 2,
+                draws: 1,
+                losses: 0,
+                visits: 3,
+              },
+            ],
+          },
+        }),
       }) as unknown as Response) as typeof fetch;
     try {
       await expect(
         loadLearnedDataFromFile("/valid/learned.json"),
       ).resolves.toBeUndefined();
+      const learned = getLearnedData();
+      expect(learned["testhash123"]).toEqual([
+        expect.objectContaining({ wins: 2, draws: 1, losses: 0, visits: 3 }),
+      ]);
     } finally {
       globalThis.fetch = origFetch;
     }
