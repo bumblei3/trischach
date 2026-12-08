@@ -188,7 +188,7 @@ describe("pwa bootstrap", () => {
     expect(btn.style.display).toBe("none");
   });
 
-  test("dismissed install prompt keeps the button visible", async () => {
+  test("dismissed install prompt hides the button and consumes the prompt", async () => {
     mockNavigator(false);
     const promptFn = vi.fn();
     const evt = Object.assign(new Event("beforeinstallprompt"), {
@@ -209,9 +209,15 @@ describe("pwa bootstrap", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(promptFn).toHaveBeenCalled();
-    // dismissed -> deferredPrompt stays armed, button stays visible
-    expect(btn.style.display).toBe("inline-block");
+    expect(promptFn).toHaveBeenCalledTimes(1);
+    // The prompt event is single-use (a second prompt() call throws
+    // InvalidStateError in Chrome): after dismissal the button must go
+    // away instead of staying visible-but-dead. A later
+    // beforeinstallprompt event re-arms and re-shows it.
+    expect(btn.style.display).toBe("none");
+    btn.click();
+    await Promise.resolve();
+    expect(promptFn).toHaveBeenCalledTimes(1);
   });
 
   test("appinstalled clears the deferred prompt (no stale re-prompt)", async () => {

@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 582711c + Storage-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD e5b471c + PWA-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **159 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.448 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.454 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -1230,3 +1230,21 @@ Abgesichert mit werfendem Storage-Fake (beide Male vorher rot):
 Compiled-Zahlen und Learned-„0“ statt „Fehler“, Export meldet
 „keine Daten“, Reset meldet ehrlich „fehlgeschlagen“. Gemessen: Unit
 1089/1089 (64 Files), E2E 41/41, main.js 25.448 B gzip.
+
+## Dismissed Install-Prompt ließ toten Button zurück (2026-12-07, Bugfix)
+
+Der Install-Button blieb nach einem abgelehnten Prompt sichtbar — und
+sein nächster Klick war kaputt: Das `beforeinstallprompt`-Event ist
+single-use, ein zweites `prompt()` wirft `InvalidStateError` (fängt jetzt
+sogar der bestehende Test nicht ab, weil er das alte Verhalten mit
+„button stays visible“ pinnete). Nach Dismiss blieb also ein sichtbarer,
+aber toter Button zurück.
+
+Fix: Der Prompt wird beim Klick sofort verbraucht (`deferredPrompt = null`
+vor dem await) und der Button ausgeblendet; `prompt()`/`userChoice` laufen
+in try/catch. Ein späteres `beforeinstallprompt`-Event macht den Button
+wieder sichtbar (Listener unverändert), und `appinstalled` räumt weiter
+alles ab. Der Bestands-Test ist auf den Spec-Vertrag umgeschrieben:
+Dismiss → Button weg, zweiter Klick ist No-op (Prompt-Zähler bleibt 1).
+
+Gemessen: Unit 1089/1089 (64 Files), E2E 41/41, main.js 25.454 B gzip.

@@ -63,11 +63,18 @@ installBtn?.addEventListener("click", async () => {
     console.log("[PWA] No deferred prompt available");
     return;
   }
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  console.log("[PWA] Install prompt outcome:", outcome);
-  if (outcome === "accepted") {
-    deferredPrompt = null;
-    if (installBtn) installBtn.style.display = "none";
+  // The prompt event is single-use: consume it up front (and hide the
+  // button) so a dismissed prompt can never leave a dead button behind
+  // whose next click throws InvalidStateError. A later
+  // beforeinstallprompt event re-arms and re-shows the button.
+  const prompt = deferredPrompt;
+  deferredPrompt = null;
+  if (installBtn) installBtn.style.display = "none";
+  try {
+    await prompt.prompt();
+    const { outcome } = await prompt.userChoice;
+    console.log("[PWA] Install prompt outcome:", outcome);
+  } catch (err) {
+    console.warn("[PWA] Install prompt failed:", err);
   }
 });
