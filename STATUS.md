@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
 veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.344 B).
+`tspn-viewer.html` gelöscht. main.js **27,9 KB gzip** (gemessen 27.910 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1100/1100 (65 Files)       |
-| E2E        | `npm run test:e2e`       | 45/45                      |
-| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.6% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
+| Unit-Tests | `npm test`               | 1105/1105 (66 Files)       |
+| E2E        | `npm run test:e2e`       | 47/47                      |
+| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.7% Branch |
+| Build      | `npm run build`          | grün, main ≈ 27.9 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1567,3 +1567,22 @@ Treffer). Keine Produktionsänderung, kein SW-Bump nötig.
 
 Gemessen: Unit 1100/1100 (65 Files), E2E 45/45, Coverage
 99,8 %/92,6 %, main.js unverändert 25.344 B gzip.
+
+## i18n Stufe 1: Sprachschalter für statische UI-Texte (2026-12-08, Feature)
+
+Neuer Sprachschalter (Einstellungen → Sprache, Deutsch/English,
+persistent in `trischach-language`): Alle statischen Texte der
+index.html — Hauptbuttons, Replay-Leiste, Settings-Dialog inkl. Tabs,
+Optionen und Eröffnungsbuch-Panel — plus title/aria-label der
+Hauptbedienelemente, Dokumenttitel und html-lang wechseln mit.
+Dynamische, zur Laufzeit erzeugte Texte (Toasts, Menüs, Tutorial,
+Analyse, Status- und Zugtexte, Labels mit verschachtelten Inputs)
+bleiben in Stufe 1 deutsch; sie per Schlüssel-Wörterbuch
+nachzuziehen ist der nächste Schritt. Die Wörterbücher leben in
+`js/i18n.ts` (by-id); ein Vollständigkeits-Test pinnt jeden Eintrag
+gegen index.html, und die E2E prüft Umschalten plus Persistenz beim
+Start (Mutation ohne die Anfangs-Anwendung: Startup-Test rot).
+SW-Cache v17.
+
+Gemessen: Unit 1105/1105 (66 Files), E2E 47/47, Coverage
+99,8 %/92,7 %, main.js 27.910 B gzip (Wörterbücher im Main-Chunk).

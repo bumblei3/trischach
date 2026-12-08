@@ -152,10 +152,16 @@
                 title="Gegen die KI spielen"
                 aria-label="Gegen die KI spielen"
               >
-                <option value="">Runde zu dritt</option>
-                <option value="fire">Ich spiele Feuer</option>
-                <option value="water">Ich spiele Wasser</option>
-                <option value="nature">Ich spiele Natur</option>
+                <option value="" id="opt-play-as-empty">Runde zu dritt</option>
+                <option value="fire" id="opt-play-as-fire">
+                  Ich spiele Feuer
+                </option>
+                <option value="water" id="opt-play-as-water">
+                  Ich spiele Wasser
+                </option>
+                <option value="nature" id="opt-play-as-nature">
+                  Ich spiele Natur
+                </option>
               </select>
             </div>
             <div class="btn-group" role="group" aria-label="Datei">
@@ -370,11 +376,21 @@
           </button>
         </header>
         <div class="settings-tabs">
-          <button class="settings-tab active" data-tab="general">
+          <button
+            id="tab-general"
+            class="settings-tab active"
+            data-tab="general"
+          >
             Allgemein
           </button>
-          <button class="settings-tab" data-tab="learning">Lernen</button>
-          <button class="settings-tab" data-tab="opening-book">
+          <button id="tab-learning" class="settings-tab" data-tab="learning">
+            Lernen
+          </button>
+          <button
+            id="tab-opening-book"
+            class="settings-tab"
+            data-tab="opening-book"
+          >
             Eröffnungsbuch
           </button>
         </div>
@@ -382,31 +398,37 @@
           <!-- General Tab -->
           <div class="settings-panel active" id="panel-general">
             <div class="setting-group">
-              <h3>Spiel</h3>
+              <h3 id="group-game-heading">Spiel</h3>
             </div>
             <div class="setting-row">
-              <label for="rps-toggle">Schere-Stein-Papier (RPS)</label>
+              <label for="rps-toggle" id="rps-setting-label"
+                >Schere-Stein-Papier (RPS)</label
+              >
               <label class="switch">
                 <input type="checkbox" id="rps-toggle" checked />
                 <span class="slider round"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label for="sound-toggle">Ton</label>
+              <label for="sound-toggle" id="sound-setting-label">Ton</label>
               <label class="switch">
                 <input type="checkbox" id="sound-toggle" checked />
                 <span class="slider round"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label for="animations-toggle">Animationen</label>
+              <label for="animations-toggle" id="animations-setting-label"
+                >Animationen</label
+              >
               <label class="switch">
                 <input type="checkbox" id="animations-toggle" checked />
                 <span class="slider round"></span>
               </label>
             </div>
             <div class="setting-row">
-              <label for="depth-slider">KI-Tiefe</label>
+              <label for="depth-slider" id="depth-setting-label"
+                >KI-Tiefe</label
+              >
               <div class="slider-with-value">
                 <input
                   type="range"
@@ -424,22 +446,43 @@
               </p>
             </div>
             <div class="setting-row">
-              <label for="personality-select">KI-Modus</label>
+              <label for="personality-select" id="personality-setting-label"
+                >KI-Modus</label
+              >
               <select id="personality-select" class="setting-select">
-                <option value="balanced">⚖️ Ausgewogen</option>
-                <option value="aggressive">⚔️ Aggressiv</option>
-                <option value="defensive">🛡️ Defensiv</option>
-                <option value="tactical">🎯 Taktisch</option>
+                <option value="balanced" id="opt-personality-balanced">
+                  ⚖️ Ausgewogen
+                </option>
+                <option value="aggressive" id="opt-personality-aggressive">
+                  ⚔️ Aggressiv
+                </option>
+                <option value="defensive" id="opt-personality-defensive">
+                  🛡️ Defensiv
+                </option>
+                <option value="tactical" id="opt-personality-tactical">
+                  🎯 Taktisch
+                </option>
               </select>
             </div>
             <div class="setting-group">
-              <h3>Darstellung</h3>
+              <h3 id="group-appearance-heading">Darstellung</h3>
             </div>
             <div class="setting-row">
-              <label for="skin-select">Farben</label>
+              <label for="skin-select" id="skin-setting-label">Farben</label>
               <select id="skin-select" class="setting-select">
-                <option value="default">🎨 Klassisch (Elemente)</option>
+                <option value="default" id="opt-skin-default">
+                  🎨 Klassisch (Elemente)
+                </option>
                 <option value="schwarz-rot-gold">🇩🇪 Schwarz-Rot-Gold</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="language-select" id="language-setting-label"
+                >Sprache</label
+              >
+              <select id="language-select" class="setting-select">
+                <option value="de">Deutsch</option>
+                <option value="en">English</option>
               </select>
             </div>
             <div class="setting-row">
@@ -453,25 +496,29 @@
               </button>
             </div>
             <div class="setting-group">
-              <h3>Umwandlung</h3>
+              <h3 id="group-promotion-heading">Umwandlung</h3>
             </div>
             <div class="setting-row">
-              <label for="auto-queen">Automatische Damen-Umwandlung</label>
+              <label for="auto-queen" id="auto-queen-setting-label"
+                >Automatische Damen-Umwandlung</label
+              >
               <input type="checkbox" id="auto-queen" />
             </div>
           </div>
           <!-- Learning Tab -->
           <div class="settings-panel" id="panel-learning">
             <div class="setting-group">
-              <h3>Lernen</h3>
-              <p class="setting-desc">
+              <h3 id="group-learning-heading">Lernen</h3>
+              <p class="setting-desc" id="learning-desc">
                 Führt viele KI-Selbstspiele durch, um das Eröffnungsbuch durch
                 Erfahrung zu verbessern. Die gelernten Gewichte bleiben in
                 diesem Browser und werden beim nächsten Spielstart geladen.
               </p>
             </div>
             <div class="setting-row">
-              <label for="ab-games">Anzahl Spiele</label>
+              <label for="ab-games" id="ab-games-setting-label"
+                >Anzahl Spiele</label
+              >
               <div class="slider-with-value">
                 <input
                   type="range"
@@ -485,7 +532,7 @@
               </div>
             </div>
             <div class="setting-row">
-              <label for="ab-depth">KI-Tiefe</label>
+              <label for="ab-depth" id="ab-depth-setting-label">KI-Tiefe</label>
               <div class="slider-with-value">
                 <input
                   type="range"
@@ -499,7 +546,9 @@
               </div>
             </div>
             <div class="setting-row">
-              <label for="ab-max-moves">Max. Züge pro Spiel</label>
+              <label for="ab-max-moves" id="ab-max-moves-setting-label"
+                >Max. Züge pro Spiel</label
+              >
               <div class="slider-with-value">
                 <input
                   type="range"
@@ -513,7 +562,9 @@
               </div>
             </div>
             <div class="setting-group">
-              <label>Persönlichkeiten (Mehrfachauswahl)</label>
+              <label id="ab-personalities-setting-label"
+                >Persönlichkeiten (Mehrfachauswahl)</label
+              >
               <div class="personality-checkboxes">
                 <label class="checkbox-label"
                   ><input type="checkbox" value="balanced" checked /> ⚖️
@@ -568,8 +619,8 @@
           <!-- Eröffnungsbuch -->
           <div class="settings-panel" id="panel-opening-book">
             <div class="setting-group">
-              <h3>Eröffnungsbuch</h3>
-              <p class="setting-desc">
+              <h3 id="group-opening-book-heading">Eröffnungsbuch</h3>
+              <p class="setting-desc" id="ob-desc">
                 Zeigt das geladene Eröffnungsbuch und die Gewichte aus den
                 Selbstspielen.
               </p>
@@ -578,32 +629,44 @@
               <div class="stats-grid" id="ob-stats">
                 <div class="stat-card">
                   <span class="stat-value" id="ob-positions">–</span>
-                  <span class="stat-label">Positionen</span>
+                  <span class="stat-label" id="ob-label-positions"
+                    >Positionen</span
+                  >
                 </div>
                 <div class="stat-card">
                   <span class="stat-value" id="ob-variations">–</span>
-                  <span class="stat-label">Variationen</span>
+                  <span class="stat-label" id="ob-label-variations"
+                    >Variationen</span
+                  >
                 </div>
                 <div class="stat-card">
                   <span class="stat-value" id="ob-max-depth">–</span>
-                  <span class="stat-label">Max. Tiefe (Ply)</span>
+                  <span class="stat-label" id="ob-label-max-depth"
+                    >Max. Tiefe (Ply)</span
+                  >
                 </div>
                 <div class="stat-card">
                   <span class="stat-value" id="ob-learned">–</span>
-                  <span class="stat-label">Gelernte Positionen</span>
+                  <span class="stat-label" id="ob-label-learned"
+                    >Gelernte Positionen</span
+                  >
                 </div>
                 <div class="stat-card">
                   <span class="stat-value" id="ob-compiled">–</span>
-                  <span class="stat-label">Zuletzt kompiliert</span>
+                  <span class="stat-label" id="ob-label-compiled"
+                    >Zuletzt kompiliert</span
+                  >
                 </div>
                 <div class="stat-card">
                   <span class="stat-value" id="ob-updated">–</span>
-                  <span class="stat-label">Zuletzt aktualisiert</span>
+                  <span class="stat-label" id="ob-label-updated"
+                    >Zuletzt aktualisiert</span
+                  >
                 </div>
               </div>
             </div>
             <div class="setting-group">
-              <h3>Aktionen</h3>
+              <h3 id="group-ob-actions-heading">Aktionen</h3>
               <div class="buttons-row">
                 <button id="ob-refresh" class="btn-secondary">
                   🔄 Aktualisieren

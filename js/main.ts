@@ -14,6 +14,12 @@ import { retryImport } from "./lazy-retry.ts";
 import { activateDialogFocus, watchDialogOverlay } from "./dialog-focus.ts";
 import type { CoachModule, RpsBuckets } from "./coach-loader";
 import { applySkin, loadSkinId, saveSkinId, SKINS } from "./skins.ts";
+import {
+  applyStaticLanguage,
+  loadUiLanguage,
+  parseUiLanguage,
+  saveUiLanguage,
+} from "./i18n.ts";
 import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
 import type { Game, GameResult } from "./game.ts";
 import { loadGame, createGame } from "./game-loader.ts";
@@ -4590,6 +4596,21 @@ function initEventListeners(): void {
   const initialSkin = loadSkinId();
   if (skinSelect) skinSelect.value = initialSkin;
   applyAndRenderSkin(initialSkin);
+
+  // UI-Sprache (Stufe 1: nur statische Texte) beim Start anwenden.
+  const languageSelect = document.getElementById(
+    "language-select",
+  ) as HTMLSelectElement | null;
+  const initialLanguage = loadUiLanguage();
+  applyStaticLanguage(initialLanguage);
+  if (languageSelect) {
+    languageSelect.value = initialLanguage;
+    languageSelect.addEventListener("change", () => {
+      const lang = parseUiLanguage(languageSelect.value);
+      saveUiLanguage(lang);
+      applyStaticLanguage(lang);
+    });
+  }
 
   // We can also just load once when initEventListeners runs
   loadOpeningBookStats();

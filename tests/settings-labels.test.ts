@@ -82,8 +82,12 @@ describe("Einstellungen", () => {
     expect(html).toContain("Zuletzt aktualisiert");
     expect(html).not.toContain("Letztes Kompiliert");
     expect(html).not.toContain("Letztes Update");
-    expect(html).toContain('<label for="sound-toggle">Ton</label>');
-    expect(html).toContain('<label for="skin-select">Farben</label>');
+    expect(html).toContain(
+      '<label for="sound-toggle" id="sound-setting-label">Ton</label>',
+    );
+    expect(html).toContain(
+      '<label for="skin-select" id="skin-setting-label">Farben</label>',
+    );
     expect(html).not.toContain(">Sound<");
     expect(html).not.toContain("Skin (Farben)");
   });

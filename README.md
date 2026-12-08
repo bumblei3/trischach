@@ -154,12 +154,12 @@ npm run typecheck
 npm run lint
 ```
 
-- **1100 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 65 Test-Files)
-- **45 E2E Tests** ✅ (Playwright Chromium)
+- **1105 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
+- **47 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **99.8%** Statements / **92.6%** Branches / **100%** Functions / **99.9%** Lines
+  - Overall: **99.8%** Statements / **92.7%** Branches / **100%** Functions / **99.9%** Lines
   - `ai-core.ts`: 99.7% Lines · `game.ts`: 100% Lines (99.7% Statements, 100% Functions) · `game-check.ts`: 100% · `board.ts`: 100% Lines/Statements/Functions
   - `js/main.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
@@ -261,6 +261,9 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
       (`puzzle.js` 4.4 KB, `replay.js` 3.6 KB gzip). `js/game.ts`/`js/opening-book.ts`
       sind weiterhin doppelt gebundelt (statisch + dynamisch).
-- [ ] **i18n** – Die UI ist konsistent deutsch; Englisch wäre der größte Reichweiten-Hebel.
+- [ ] **i18n** – Stufe 1 umgesetzt: Sprachschalter (Deutsch/English) für die
+      statischen UI-Texte + aria/title der Hauptbuttons, persistent im Browser
+      (`trischach-language`). Dynamische JS-Texte (Toasts, Menüs, Tutorial,
+      Analyse, Status-/Zugtexte) sind noch deutsch — nächste Stufen.
 
 **Bewusst nicht geplant:** Online Multiplayer (WebRTC), Distributed Match Runner.
