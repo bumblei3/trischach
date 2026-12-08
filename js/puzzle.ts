@@ -7,7 +7,13 @@ import { Game, GAME_STATE, GameState } from "./game.ts";
 import { Hex } from "./hex.ts";
 import { generateBoard } from "./board.ts";
 import type { IGame, Piece, Faction, PieceType, Cell } from "./types.ts";
-import { calculateBestMove, setAIDepth, setAIPersonality } from "./ai.ts";
+import {
+  calculateBestMove,
+  getAIDepth,
+  getPersonality,
+  setAIDepth,
+  setAIPersonality,
+} from "./ai.ts";
 import { boardHash, getBookMoves, OPENING_BOOK } from "./opening-book.ts";
 import { isCheckmateInternal, isKingdomCheck } from "./game-check.ts";
 
@@ -217,29 +223,39 @@ function generateBoardForPuzzle(): Map<string, Cell> {
  * Search for a forced mate from the given position using the AI engine.
  */
 async function findMatePuzzle(game: Game): Promise<Puzzle | null> {
-  const originalDepth = 4; // We'll use iterative deepening
   const faction = game.currentFaction;
-
-  // First, check if there's an immediate mate
-  const immediateMate = findImmediateMate(game);
-  if (immediateMate) {
-    return buildPuzzle(game, [immediateMate], 1, faction);
-  }
-
-  // Use AI to search for forced mate sequences
-  // We'll simulate the AI search with increasing depth
-  for (let depth = 2; depth <= MATE_SEARCH_DEPTH; depth++) {
-    setAIDepth(depth);
-    setAIPersonality("tactical"); // Tactical personality finds mates better
-
-    const moves = await searchForcedMate(game, depth, faction);
-    if (moves && moves.length > 0) {
-      const mateIn = Math.ceil(moves.length / 3); // 3 factions per full ply
-      return buildPuzzle(game, moves, mateIn, faction);
+  // The depth loop below reconfigures the GLOBAL engine (depth +
+  // personality) for mate finding. Restore the caller's configuration
+  // afterwards — analyzePosition does the same around its search —
+  // otherwise puzzle generation silently changes how the user's engine
+  // plays for the rest of the session.
+  const prevDepth = getAIDepth();
+  const prevPersonality = getPersonality();
+  try {
+    // First, check if there's an immediate mate
+    const immediateMate = findImmediateMate(game);
+    if (immediateMate) {
+      return buildPuzzle(game, [immediateMate], 1, faction);
     }
-  }
 
-  return null;
+    // Use AI to search for forced mate sequences
+    // We'll simulate the AI search with increasing depth
+    for (let depth = 2; depth <= MATE_SEARCH_DEPTH; depth++) {
+      setAIDepth(depth);
+      setAIPersonality("tactical"); // Tactical personality finds mates better
+
+      const moves = await searchForcedMate(game, depth, faction);
+      if (moves && moves.length > 0) {
+        const mateIn = Math.ceil(moves.length / 3); // 3 factions per full ply
+        return buildPuzzle(game, moves, mateIn, faction);
+      }
+    }
+
+    return null;
+  } finally {
+    setAIDepth(prevDepth);
+    setAIPersonality(prevPersonality);
+  }
 }
 
 /**
