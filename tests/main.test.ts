@@ -412,6 +412,52 @@ describe("Main UI & Events", () => {
     }
   });
 
+  test("opening-book stats survive blocked storage (compiled stats still shown)", async () => {
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("SecurityError");
+      },
+      removeItem: () => {
+        throw new Error("SecurityError");
+      },
+      clear: () => {},
+      key: () => null,
+      length: 0,
+    };
+    vi.stubGlobal("localStorage", throwingStorage);
+    vi.stubGlobal("confirm", () => true);
+    try {
+      await import("../js/main.ts");
+      const obPositions = byId("ob-positions");
+      for (
+        let i = 0;
+        i < 200 && !/^\d+$/.test(obPositions.textContent?.trim() ?? "");
+        i++
+      ) {
+        await vi.advanceTimersByTimeAsync(10);
+      }
+      // Compiled stats rendered despite blocked storage...
+      expect(obPositions.textContent).toMatch(/^\d+$/);
+      // ...and the learned count falls back to 0 instead of "Fehler".
+      expect(byId("ob-learned").textContent).toBe("0");
+
+      // Export under blocked storage reports "no data" instead of throwing.
+      byId("ob-export-learned").click();
+      expect(byId("puzzle-hint-toast").textContent).toContain(
+        "Keine gelernten Daten",
+      );
+
+      // Reset under blocked storage: guarded removeItem, honest toast.
+      byId("ob-reset-learned").click();
+      expect(byId("puzzle-hint-toast").textContent).toContain("fehlgeschlagen");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

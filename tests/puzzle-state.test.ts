@@ -355,6 +355,30 @@ describe("puzzle persistence shape guards", () => {
     });
   });
 
+  test("getDailyPuzzle survives blocked storage (getItem throws)", async () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("SecurityError");
+      },
+      removeItem: () => {},
+      clear: () => {},
+      key: () => null,
+      length: 0,
+    };
+    vi.stubGlobal("localStorage", throwing);
+    try {
+      // The date-key read sat outside any try — blocked storage used to
+      // reject the whole daily-puzzle load instead of regenerating.
+      const result = await getDailyPuzzle();
+      expect(result === null || typeof result.id === "string").toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("getPuzzleStreak clamps negatives and drops non-string dates", () => {
     localStorage.setItem(
       STREAK_KEY,

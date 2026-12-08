@@ -4152,17 +4152,10 @@ function initEventListeners(): void {
         await playGame(i);
       }
 
-      // Save learned data
+      // Save learned data (guarded storage write via opening-book — a
+      // quota/blocked failure must not fail the finished run)
       const learnedData = getLearnedData();
-      const saveData = {
-        version: 1,
-        updated: new Date().toISOString(),
-        positions: learnedData,
-      };
-      localStorage.setItem(
-        "trischach-opening-book-learned",
-        JSON.stringify(saveData),
-      );
+      saveLearnedDataToStorage();
 
       clearLearnState();
 
@@ -4365,17 +4358,10 @@ function initEventListeners(): void {
         await playGame(i);
       }
 
-      // Save learned data
+      // Save learned data (guarded storage write via opening-book — a
+      // quota/blocked failure must not fail the finished run)
       const learnedData = getLearnedData();
-      const saveData = {
-        version: 1,
-        updated: new Date().toISOString(),
-        positions: learnedData,
-      };
-      localStorage.setItem(
-        "trischach-opening-book-learned",
-        JSON.stringify(saveData),
-      );
+      saveLearnedDataToStorage();
 
       clearLearnState();
 
@@ -4450,10 +4436,14 @@ function initEventListeners(): void {
             : "\u2013";
       }
 
-      // Load learned data from localStorage
-      const learnedStored = localStorage.getItem(
-        "trischach-opening-book-learned",
-      );
+      // Load learned data from localStorage (guarded: blocked storage
+      // must not blank the compiled stats rendered above)
+      let learnedStored: string | null = null;
+      try {
+        learnedStored = localStorage.getItem("trischach-opening-book-learned");
+      } catch {
+        learnedStored = null;
+      }
       if (learnedStored) {
         try {
           const learnedData = JSON.parse(learnedStored);
@@ -4494,9 +4484,12 @@ function initEventListeners(): void {
 
   // Export learned data
   obExportLearned?.addEventListener("click", () => {
-    const learnedStored = localStorage.getItem(
-      "trischach-opening-book-learned",
-    );
+    let learnedStored: string | null = null;
+    try {
+      learnedStored = localStorage.getItem("trischach-opening-book-learned");
+    } catch {
+      learnedStored = null;
+    }
     if (!learnedStored) {
       showHintToast("⚠️ Keine gelernten Daten vorhanden");
       return;
@@ -4527,7 +4520,13 @@ function initEventListeners(): void {
     ) {
       return;
     }
-    localStorage.removeItem("trischach-opening-book-learned");
+    try {
+      localStorage.removeItem("trischach-opening-book-learned");
+    } catch (e) {
+      console.warn("Failed to clear learned data:", e);
+      showHintToast("⚠️ Löschen fehlgeschlagen (Speicher blockiert)");
+      return;
+    }
     if (obLearned) obLearned.textContent = "0";
     if (obUpdated) obUpdated.textContent = "–";
     showHintToast("🗑️ Lernen zurückgesetzt");

@@ -943,7 +943,12 @@ export function recordDailyPuzzleSolved(
 
 export async function getDailyPuzzle(): Promise<Puzzle | null> {
   const today = todayISO();
-  const storedDate = localStorage.getItem(DAILY_PUZZLE_DATE_KEY);
+  let storedDate: string | null = null;
+  try {
+    storedDate = localStorage.getItem(DAILY_PUZZLE_DATE_KEY);
+  } catch {
+    storedDate = null; // blocked storage: fall through to regeneration
+  }
 
   if (storedDate === today) {
     try {
