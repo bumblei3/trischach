@@ -17,7 +17,7 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1099/1099 (65 Files)       |
+| Unit-Tests | `npm test`               | 1100/1100 (65 Files)       |
 | E2E        | `npm run test:e2e`       | 45/45                      |
 | Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.6% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
@@ -1519,3 +1519,24 @@ gefüllt — vor dem Fix war genau diese Assertion rot. SW-Cache v16.
 
 Gemessen: Unit 1099/1099 (65 Files), E2E 45/45, Coverage
 99,8 %/92,6 %, main.js 25.344 B gzip.
+
+## IterativeDeepening-Timeout-Break getestet (2026-12-08, Tests)
+
+Der Timeout-Else-Break in iterativeDeepening (die letzte ungedeckte
+Zeile in ai-core neben der LMR-Pfadstrafe) ist jetzt
+deterministisch getestet statt wanduhr-abhängig: Gezähltes
+Date.now-Mock — Aufruf 2 ist der Loop-Top-Check (Normalzeit, kein
+Break), Aufruf 3 der Hard-Ceiling-Check im Depth-1-minimax-Root
+(Zukunftszeit → Timeout-Rückgabe) — der Else-Break hält die
+Fallback-Action, nodesSearched bleibt 1 und die Call-Zahl exakt 3.
+Mutation (Else-Break entfernt): Die Schleife läuft in den
+Depth-2-Loop-Top-Check (Call 4) — der Test fällt über die
+Call-Anzahl, obwohl die zurückgegebene Action identisch bleibt.
+Übrig als dokumentierte Lücke bleibt nur die LMR-Pfadstrafe im
+Re-Search (eine Stellung, in der der Umkehrzug nach Abzug vorne
+bleibt, ist geometrisch kaum zu bauen — Brute-Force über alle
+ausgelieferten Puzzle-Stellungen fand keinen root-best-relevanten
+Treffer). Keine Produktionsänderung, kein SW-Bump nötig.
+
+Gemessen: Unit 1100/1100 (65 Files), E2E 45/45, Coverage
+99,8 %/92,6 %, main.js unverändert 25.344 B gzip.

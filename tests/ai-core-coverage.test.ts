@@ -1290,3 +1290,33 @@ describe("ai-core: iterative-deepening loop-top deadline breaks", () => {
     expect(calls).toBe(2);
   });
 });
+
+// ─── Iterative-deepening timeout else-break ────────────────────────
+// Deterministic via counted Date.now mock: call 1 = searchStart,
+// call 2 = loop-top check (normal time, no break), call 3 = the
+// depth-1 minimax root's hard-ceiling check (future time → timeout
+// result) — the else-break keeps the pre-search fallback action.
+
+describe("ai-core: iterativeDeepening timeout break", () => {
+  test("a depth-1 timeout breaks out and returns the fallback action", () => {
+    const g = startGame();
+    const first = getAllActions(g, FACTION.FIRE)[0]!;
+    const t0 = Date.now();
+    let calls = 0;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => {
+      calls++;
+      return calls <= 2 ? t0 : t0 + 100000;
+    });
+    try {
+      const mv = iterativeDeepening(g, FACTION.FIRE);
+      expect(mv?.piece.id).toBe(first.piece.id);
+      expect(mv?.target.equals(first.target)).toBe(true);
+      // Depth-1 minimax was entered exactly once and timed out at its
+      // root hard-ceiling check.
+      expect(nodesSearched).toBe(1);
+    } finally {
+      nowSpy.mockRestore();
+    }
+    expect(calls).toBe(3);
+  });
+});
