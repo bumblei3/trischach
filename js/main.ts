@@ -4015,6 +4015,12 @@ function initEventListeners(): void {
       abResult.textContent = "";
     }
 
+    // The run reconfigures the shared main-thread engine (its own depth
+    // and per-game personalities) — restore the user's configuration in
+    // finally below, or solo moves afterwards silently play with
+    // learning config (same save/restore pattern as analyzePosition).
+    const prevDepth = getAIDepth();
+    const prevPersonality = getPersonality();
     try {
       const { calculateBestMove, setAIDepth, setAIPersonality } =
         await import("./ai-core.ts");
@@ -4182,6 +4188,8 @@ function initEventListeners(): void {
       showHintToast("❌ Lernen fehlgeschlagen");
       clearLearnState();
     } finally {
+      setAIDepth(prevDepth);
+      setAIPersonality(prevPersonality);
       if (runAbBtn) runAbBtn.disabled = false;
     }
   });
@@ -4226,6 +4234,9 @@ function initEventListeners(): void {
       abResult.textContent = "";
     }
 
+    // Restore the user's engine configuration afterwards (see run handler).
+    const prevDepth = getAIDepth();
+    const prevPersonality = getPersonality();
     try {
       const { calculateBestMove, setAIDepth, setAIPersonality } =
         await import("./ai-core.ts");
@@ -4392,6 +4403,8 @@ function initEventListeners(): void {
       }
       showHintToast("❌ Fortsetzen fehlgeschlagen");
     } finally {
+      setAIDepth(prevDepth);
+      setAIPersonality(prevPersonality);
       if (resumeAbBtn) resumeAbBtn.disabled = false;
     }
   });

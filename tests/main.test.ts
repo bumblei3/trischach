@@ -240,15 +240,32 @@ describe("Main UI & Events", () => {
         abDepth: 1,
         abMaxMoves: 5,
         abPersonalities: ["balanced"],
+        aiDepth: 2,
+        aiPersonality: "defensive",
       }),
     );
     await import("../js/main.ts");
+    // Wait until applySettings provably ran (depth label flips to the
+    // seeded "KI: Mittel") — otherwise the init chain and the learning
+    // handler race over the shared engine config and the init side wins.
+    const label = byId("depth-label");
+    for (let i = 0; i < 200 && label.textContent !== "KI: Mittel"; i++) {
+      await vi.advanceTimersByTimeAsync(10);
+    }
+    expect(label.textContent).toBe("KI: Mittel");
     byId("run-auto-battle-learning").click();
     await vi.advanceTimersByTimeAsync(60000);
 
     const result = byId("ab-result");
     expect(result.textContent).toContain("Fertig! 1 Spiele gespielt");
     expect(result.textContent).toContain("Unentschieden: 1");
+
+    // The learning run reconfigures the shared main-thread engine
+    // (its own depth/personality) — the user's settings must be intact
+    // afterwards, or solo moves silently play with learning config.
+    const ai = await import("../js/ai.ts");
+    expect(ai.getAIDepth()).toBe(2);
+    expect(ai.getPersonality()).toBe("defensive");
   });
 
   test("corrupt learn state is repaired on resume instead of wedging", async () => {

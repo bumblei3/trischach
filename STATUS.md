@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 51c6724 + Learned-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD 0ad054e + Learning-Fix)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **156 Commits** und ist als `v1.9.0` auf GitHub
+`main` enthält seit `v1.6.0` (2026-08-24) **158 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.407 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.428 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1085/1085 (64 Files)       |
+| Unit-Tests | `npm test`               | 1086/1086 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.2% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.3% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1136,3 +1136,50 @@ move-lose Einträge werden übersprungen, gültige angewendet), fehlende
 Stats → 0 mit Weight 10 statt NaN, korrupter Storage-Eintrag überlebt
 `loadLearnedDataFromStorage` ohne Teil-Merge. Gemessen: Unit 1085/1085
 (64 Files), E2E 41/41, main.js unverändert 25.407 B gzip.
+
+## Puzzle-Generierung stellte die Engine-Konfiguration um (2026-12-07, Bugfix)
+
+`findMatePuzzle` setzte pro Tiefeniteration die globale Engine auf
+Tiefe 2–6 und Persönlichkeit „tactical“ — und restaurierte nie. Nach
+jedem `generatePuzzlesFromBook`-Lauf (Daily-Fallback bei fehlendem
+`puzzles.json`, Puzzle-Generierung) spielte die Engine mit Tiefe 6 und
+taktischer Persönlichkeit weiter, egal was der Settings-Slider sagte
+(die UI zeigte weiterhin die alten Werte). `analyzePosition` macht
+denselben Save/Restore um seine Suche — das Muster existierte, wurde
+hier nur nicht angewandt.
+
+Fix: `prevDepth`/`prevPersonality` sichern und in `finally`
+restaurieren (deckt auch den Immediate-Mate-Return ab); die tote
+`originalDepth`-Variable entfernt.
+
+Abgesichert in `tests/puzzle-state.test.ts` mit einer matelosen
+Buchstellung (keine Feuer-Steine → jede Tiefeniteration sofort `null`):
+danach müssen Tiefe und Persönlichkeit die vom Aufrufer gesetzten
+Werte sein (vorher rot: Tiefe 6, `tactical`). Gemessen: Unit 1086/1086
+(64 Files), E2E 41/41, main.js unverändert 25.407 B gzip (Puzzle ist ein
+Lazy-Chunk).
+
+## Learning-Läufe stellten die Engine-Konfiguration des Users um (2026-12-07, Bugfix)
+
+Gleicher Fehler wie beim Puzzle-Fix von eben, zweite Stelle: Beide
+Learning-Handler (Run + Resume) konfigurierten die geteilte
+Main-Thread-Engine mit ihrer eigenen Tiefe (`abDepth`, Default 4) und
+den Learning-Persönlichkeiten pro Spiel — und stellten danach nichts
+wieder her. Nach einem Learning-Lauf spielte die Solo-Engine mit
+Tiefe 4 und der letzten Learning-Persönlichkeit weiter, während der
+Settings-Slider weiter die User-Werte zeigte. (`analyzePosition` macht
+denselben Save/Restore um seine Suche — das Muster existierte, wurde
+hier nur nicht angewandt.)
+
+Fix: Beide Handler sichern `getAIDepth()`/`getPersonality()` vor dem
+`try` und restaurieren sie im `finally` (auch im Fehlerpfad).
+
+Abgesichert in `tests/main.test.ts`: Der bestehende Learning-Lauf seedet
+jetzt abweichende User-Werte (Tiefe 2, „defensive“) und asserted danach
+beide Werte unverändert. Wichtig war die deterministische
+Flush-Synchronisation über das Depth-Label („KI: Mittel“ nur nach
+gelaufenem `applySettings`) — ein fixer Microtask-Flush ließ die
+Init-Kette und den Handler um die geteilte Konfiguration wettrennen
+und den Test vakuum grün laufen (per Debug-Logs nachgewiesen, bis die
+Flush-Bedingung stand). Gemessen: Unit 1086/1086 (64 Files), E2E 41/41,
+main.js 25.428 B gzip.
