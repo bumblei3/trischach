@@ -185,7 +185,7 @@ Dieses Projekt nutzt **GitHub Actions** (Node 24) mit parallelen Jobs:
 
 - **Bundle Size Check** (im `e2e-tests`-Job, läuft _vor_ den E2E-Tests):
   `main.js ≤ 33000 B` gzip, `ai.js ≤ 18000 B`, `ai-worker.js ≤ 2000 B`.
-  Aktueller Stand: main ≈ 24.8 KB, ai-core ≈ 8.5 KB, ai-worker ≈ 0.9 KB.
+  Aktueller Stand: main ≈ 25.3 KB, ai-core ≈ 7.9 KB, ai-worker ≈ 0.8 KB.
 - **Coverage enforcement** ≥80% auf PRs
 - **Lint + Typecheck** blocking (fail on errors)
 - **Deploy** hängt an `typecheck`, `lint`, `unit-tests`, `e2e-tests` und `codeql` —
@@ -259,7 +259,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       `role="dialog"` mit deutschem Label.
 - [x] **Code-Splitting** – `js/puzzle.ts`, `js/replay.ts` (sowie `analysis.ts`,
       `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
-      (`puzzle.js` 4.0 KB, `replay.js` 3.5 KB gzip). `js/game.ts`/`js/opening-book.ts`
+      (`puzzle.js` 4.4 KB, `replay.js` 3.6 KB gzip). `js/game.ts`/`js/opening-book.ts`
       sind weiterhin doppelt gebundelt (statisch + dynamisch).
 - [ ] **i18n** – Die UI ist konsistent deutsch; Englisch wäre der größte Reichweiten-Hebel.
 

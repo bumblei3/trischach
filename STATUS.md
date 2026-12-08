@@ -1520,6 +1520,33 @@ gefüllt — vor dem Fix war genau diese Assertion rot. SW-Cache v16.
 Gemessen: Unit 1099/1099 (65 Files), E2E 45/45, Coverage
 99,8 %/92,6 %, main.js 25.344 B gzip.
 
+## Coverage-Restbestand final klassifiziert (2026-12-08, Doku)
+
+Die frische Vollmessung zeigt repo-weit exakt 6 ungedeckte
+Statements: die LMR-Re-Search-Pfadstrafe in ai-core (Zeile 2150) plus
+die fünf defensiven Guards der vorherigen Runde (game/rps
+!defender, opening-book !moveStr, RPS-Label-Fallback,
+!added-Break). Zur LMR-Zeile ist die Spur jetzt erschöpft
+dokumentiert: Instrumentierte Brute-Force über alle Hexes
+(Gegnerdame nur vom Umkehr-Hex schlagbar, übrige Angriffsfelder
+blockiert) fand genau einen statisch validen Kandidaten (W=−3,1 mit
+12 Blockern); in der Root-Suche kollabiert dessen reduzierter Score
+auf −Infinity (TT-/Fenster-Interaktion der vorangehenden Züge),
+sodass der Re-Search dort nie feuert — und eine frühere präparierte
+Stellung traf die Zeile zwar, der Umkehrzug war nach Abzug aber
+nicht Root-best (Gleichstand vor Abzug), sodass die Zeile von außen
+unbeobachtbar bleibt. Die Schwester-Abzüge in der normalen Suche
+sind getestet; die Zeile bleibt bewusst als dokumentierte Lücke
+stehen, statt einen Schein-Test zu schreiben, der die Mutation
+nicht sieht. Generator-Skripte (gen-puzzles/validate-puzzles) gegen
+den aktuellen Stand verifiziert: Pool 151/151 valide, Generator
+produziert reproduzierbar (Zwei-Spiele-Rauchtest). README-
+Bundlewerte auf die gemessenen Chunk-Größen korrigiert (main
+25,3 KB, ai-core 7,9 KB, ai-worker 0,8 KB, puzzle 4,4 KB).
+
+Gemessen: Unit 1100/1100 (65 Files), E2E 45/45, Coverage
+99,8 %/92,6 %, main.js unverändert 25.344 B gzip.
+
 ## IterativeDeepening-Timeout-Break getestet (2026-12-08, Tests)
 
 Der Timeout-Else-Break in iterativeDeepening (die letzte ungedeckte
