@@ -31,6 +31,7 @@ import {
   getPersonality,
   ttClear,
   ttStats,
+  nodesSearched,
   ttStore,
   ttProbe,
   ttNewSearch,
@@ -1236,5 +1237,56 @@ describe("ai-core: adversarial timeout contracts", () => {
     expect(ttStats().stores).toBe(0);
     expect(mv?.piece.id).toBe(first.piece.id);
     expect(mv?.target.equals(first.target)).toBe(true);
+  });
+});
+
+// ─── Iterative-deepening loop-top deadline breaks ──────────────────
+// Deterministic via a counting Date.now mock: only two calls happen
+// before the loop-top check (searchStart, then the check itself), so
+// returning a future time on the second call breaks before depth 1
+// and the pre-search fallback action comes back untouched.
+
+describe("ai-core: iterative-deepening loop-top deadline breaks", () => {
+  test("iterativeDeepening breaks at the loop top when the budget is already consumed", () => {
+    const g = startGame();
+    const first = getAllActions(g, FACTION.FIRE)[0]!;
+    const t0 = Date.now();
+    let calls = 0;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => {
+      calls++;
+      return calls <= 1 ? t0 : t0 + 100000;
+    });
+    try {
+      const mv = iterativeDeepening(g, FACTION.FIRE);
+      expect(mv?.piece.id).toBe(first.piece.id);
+      expect(mv?.target.equals(first.target)).toBe(true);
+      // No minimax node ran at all (the hard-ceiling timeout path would
+      // still enter minimax once and return action: null instead).
+      expect(nodesSearched).toBe(0);
+    } finally {
+      nowSpy.mockRestore();
+    }
+    expect(calls).toBe(2);
+  });
+
+  test("iterativeDeepeningAdversarial breaks at the loop top when the budget is already consumed", () => {
+    const g = startGame();
+    const first = getAllActions(g, FACTION.FIRE)[0]!;
+    const t0 = Date.now();
+    let calls = 0;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => {
+      calls++;
+      return calls <= 1 ? t0 : t0 + 100000;
+    });
+    try {
+      const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
+      expect(ttStats().stores).toBe(0);
+      expect(nodesSearched).toBe(0);
+      expect(mv?.piece.id).toBe(first.piece.id);
+      expect(mv?.target.equals(first.target)).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
+    expect(calls).toBe(2);
   });
 });

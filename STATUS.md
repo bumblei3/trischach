@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1096/1096 (64 Files)       |
+| Unit-Tests | `npm test`               | 1098/1098 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 45/45                      |
-| Coverage   | `npm test -- --coverage` | 99.7% Stmts / 92.5% Branch |
+| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1478,3 +1478,24 @@ SW-Cache v15.
 
 Gemessen: Unit 1096/1096 (64 Files), E2E 45/45, Coverage
 99,7 %/92,5 %, main.js unverändert 25.343 B gzip.
+
+## Iterative-Deepening-Deadline-Breaks getestet (2026-12-08, Tests)
+
+Die beiden Loop-Top-Deadline-Breaks (iterativeDeepening und seine
+Adversarial-Variante) waren die letzten ungedeckten
+Statement-Zeilen in ai-core neben der LMR-Pfadstrafe und dem
+Dev-Book-Build. Jetzt deterministisch getestet statt auf
+Wanduhr-Timing zu hoffen: Gezähltes Date.now-Mock (Start normal,
+Loop-Top-Check Zukunft) — vor dem Check gibt es exakt zwei
+Date.now-Aufrufe, der Break feuert vor Tiefe 1, die
+Fallback-Action kommt unberührt zurück und nodesSearched bleibt 0.
+Mutation (Break entfernt): Der Hard-Ceiling-Timeout ersetzt ihn mit
+identischem Rückgabewert — erst nodesSearched (1 statt 0) macht den
+Unterschied sichtbar; beide Tests fallen mit der Mutation. Übrig als
+dokumentierte Restlücken: die LMR-Pfadstrafe (Stellung, in der der
+Umkehrzug nach Abzug vorne bleibt, ist geometrisch kaum zu bauen)
+und der Timeout-Else-Break in iterativeDeepening (wanduhr-abhängig,
+welcher Break feuert). Keine Produktionsänderung, kein SW-Bump nötig.
+
+Gemessen: Unit 1098/1098 (64 Files), E2E 45/45, Coverage
+99,8 %/92,5 %, main.js unverändert 25.343 B gzip.
