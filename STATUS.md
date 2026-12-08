@@ -18,7 +18,7 @@ Alle Gates grün (Node 24, CI-Version):
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
 | Unit-Tests | `npm test`               | 1094/1094 (64 Files)       |
-| E2E        | `npm run test:e2e`       | 44/44                      |
+| E2E        | `npm run test:e2e`       | 45/45                      |
 | Coverage   | `npm test -- --coverage` | 99.4% Stmts / 91.8% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
@@ -1434,4 +1434,18 @@ ohne Vollsuche). Beide per Mutation als diskriminierend verifiziert
 (ohne Futility endlicher Score, ohne Probcut ≠ Beta). SW-Cache v14.
 
 Gemessen: Unit 1094/1094 (64 Files), E2E 44/44, Coverage
+99,4 %/91,8 %, main.js unverändert 25.343 B gzip.
+
+## Daily-Puzzle-E2E: Lösen + Streak verdrahtet getestet (2026-12-08, Tests)
+
+Der Tagespuzzle-Fluss (Menü → Tagespuzzle → Lösung spielen → Streak)
+hatte keine E2E-Abdeckung — nur der Generate-Fluss war getestet, die
+Streak-Verdrahtung in `showPuzzleResult` gar nicht. Die neue Spec
+repliziert die deterministische Tagesauswahl aus `puzzle.ts` (FNV-1a
+über das ISO-Datum + Wochentag-Tier), spielt die komplette
+Lösungslinie per Tastatur und assertet danach die GELÖST-Markierung
+und „Tages-Serie: 1" im Menü. Mutation (Streak-Aufruf aus): Test fällt
+am GELÖST-Assert. Keine Produktionsänderung, kein SW-Bump nötig.
+
+Gemessen: Unit 1094/1094 (64 Files), E2E 45/45, Coverage unverändert
 99,4 %/91,8 %, main.js unverändert 25.343 B gzip.

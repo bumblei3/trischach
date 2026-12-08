@@ -165,4 +165,64 @@ test.describe("Mate puzzle board", () => {
       .click();
     await expect(page.locator(".puzzle-title")).toContainText("Gelöst");
   });
+
+  test("daily puzzle can be solved via keyboard and records the streak", async ({
+    page,
+  }) => {
+    // Replicate the deterministic daily selection (puzzle.ts) so the
+    // spec plays the exact puzzle the app serves today.
+    const today = new Date().toISOString().split("T")[0]!;
+    const dow = new Date(`${today}T12:00:00.000Z`).getUTCDay();
+    const preferred = dow === 0 || dow === 6 ? "easy" : "medium";
+    const tier = puzzles.filter((p) => p.difficulty === preferred);
+    const pool = tier.length > 0 ? tier : puzzles;
+    let h = 0x811c9dc5;
+    for (let i = 0; i < today.length; i++) {
+      h ^= today.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    const daily = pool[h % pool.length]!;
+    expect(daily.solution.length).toBeGreaterThan(0);
+
+    await page.goto("/");
+    await page.waitForSelector("#board-svg .piece", { timeout: 15000 });
+    await page.waitForTimeout(800);
+
+    await page.click("#puzzle-btn");
+    await expect(page.locator("#puzzle-overlay")).toBeVisible();
+    await page.click("#puzzle-daily-btn");
+    await expect(page.locator("#puzzle-board-svg .piece").first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Play the whole solution line via keyboard (Enter selects, Enter
+    // moves/captures), exactly as a keyboard-only player would.
+    for (const move of daily.solution) {
+      await page
+        .locator(
+          `#puzzle-board-svg .hex-cell[data-q="${move.from.q}"][data-r="${move.from.r}"]`,
+        )
+        .focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(200);
+      await page
+        .locator(
+          `#puzzle-board-svg .hex-cell[data-q="${move.to.q}"][data-r="${move.to.r}"]`,
+        )
+        .focus();
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(200);
+    }
+
+    await expect(page.locator(".puzzle-title")).toContainText("Gelöst");
+
+    // Back to the menu: the daily counts as solved and the streak moved.
+    await page.click("#puzzle-menu-btn");
+    await expect(page.locator("#puzzle-daily-difficulty")).toContainText(
+      "GELÖST",
+    );
+    await expect(page.locator("#puzzle-overlay")).toContainText(
+      /Tages-Serie:\s*1/,
+    );
+  });
 });
