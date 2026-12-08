@@ -505,9 +505,8 @@ export function pickBookMove(
     }
   }
 
-  // Fallback to first move
-  const entry = bookMoves[0];
-  if (!entry) return null;
+  // Fallback to first move (getBookMoves returns null or a non-empty array).
+  const entry = bookMoves[0]!;
   const piece = game.pieces.find((p) => p.id === entry.move.pieceId);
   if (piece && piece.alive) {
     return {

@@ -286,7 +286,6 @@ export class BoardRenderer {
       { clientX: number; clientY: number },
       { clientX: number; clientY: number },
     ];
-    if (touches.length !== 2) return;
 
     const currentAngle = this._getTouchAngle(touches[0], touches[1]);
     const angleDiff = currentAngle - this._touchState.initialAngle;
@@ -381,7 +380,9 @@ export class BoardRenderer {
     const rad = (this.currentRotation * Math.PI) / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
-    let best: Hex | null = null;
+    // HEX_DIRECTIONS is a non-empty constant and every score is finite,
+    // so the loop always initializes `best` — no null guard needed.
+    let best: Hex = HEX_DIRECTIONS[0]!;
     let bestScore = -Infinity;
     for (const dir of HEX_DIRECTIONS) {
       const p = hexToPixel(dir, 1);
@@ -394,7 +395,6 @@ export class BoardRenderer {
         best = dir;
       }
     }
-    if (!best) return;
     const target = from.add(best);
     if (this.hexElements.has(target.key)) this._focusCell(target.key);
   }

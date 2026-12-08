@@ -159,7 +159,7 @@ npm run lint
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **99.1%** Statements / **91.4%** Branches / **100%** Functions / **99.5%** Lines
+  - Overall: **99.2%** Statements / **91.5%** Branches / **100%** Functions / **99.5%** Lines
   - `ai-core.ts`: 98.7% Lines · `game.ts`: 99.7% Lines · `game-check.ts`: 100% · `board.ts`: 100% Lines (99.4% Statements, 100% Functions)
   - `js/main.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.

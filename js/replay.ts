@@ -212,10 +212,7 @@ export function serializeGame(
 /**
  * Normalize a coordinate (Hex | {q,r} | "q,r" string) to a "q,r" string.
  */
-function coordToString(
-  coord: { q: number; r: number } | Hex | string | null | undefined,
-): string {
-  if (coord === null || coord === undefined) return "";
+function coordToString(coord: { q: number; r: number } | Hex | string): string {
   if (typeof coord === "string") return coord;
   return `${coord.q},${coord.r}`;
 }
