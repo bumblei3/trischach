@@ -357,6 +357,83 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Keyboard: arrow keys select a field, Enter/Space moves, D dark mode, Esc closes, ? help",
   },
   autoGamesLabel: { de: "🤖 Automatisch:", en: "🤖 Auto-played:" },
+  rpsAdvantage: {
+    de: "Vorteil — du schlägst normal",
+    en: "Advantage — you hit normally",
+  },
+  rpsDisadvantage: {
+    de: "Nachteil — DU wirst geschlagen!",
+    en: "Disadvantage — YOU get beaten!",
+  },
+  rpsNeutral: {
+    de: "Neutral — klassischer Schlag",
+    en: "Neutral — classic hit",
+  },
+  coachGameOver: { de: "Partie beendet", en: "Game over" },
+  coachThinking: { de: "{faction} denkt…", en: "{faction} is thinking…" },
+  coachCheck: {
+    de: "⚠️ Schach — {faction} muss dem Schach entkommen",
+    en: "⚠️ Check — {faction} must escape check",
+  },
+  coachSelectFigure: {
+    de: "Wähle eine Figur von {faction}",
+    en: "Select a piece of {faction}",
+  },
+  coachOnlyBadAttacks: {
+    de: "Ziel wählen — ⚠️ {count} roter Schlag(e): du stirbst (RPS)",
+    en: "Choose a target — ⚠️ {count} red hit(s): you die (RPS)",
+  },
+  coachMixedAttacks: {
+    de: "Ziel: grün = Vorteil · rot = du stirbst · {moves} Züge",
+    en: "Target: green = advantage · red = you die · {moves} moves",
+  },
+  coachGoodAttacks: {
+    de: "Ziel wählen — {count} günstige Schläge (grün) · {moves} Züge",
+    en: "Choose a target — {count} favorable hits (green) · {moves} moves",
+  },
+  coachNoMoves: {
+    de: "Keine legalen Züge — wähle eine andere Figur",
+    en: "No legal moves — select another piece",
+  },
+  coachSelectTarget: {
+    de: "Ziel wählen — {moves} Züge · {attacks} Angriffe",
+    en: "Choose a target — {moves} moves · {attacks} attacks",
+  },
+  coachPromotion: {
+    de: "Umwandlung wählen (Q/R/B/N)",
+    en: "Choose promotion (Q/R/B/N)",
+  },
+  coachTurn: { de: "{faction} am Zug", en: "{faction} to move" },
+  combatWon: {
+    de: "{attacker} besiegt {defender}!",
+    en: "{attacker} defeats {defender}!",
+  },
+  combatDefended: {
+    de: "{defender} wehrt ab! {attacker} verliert!",
+    en: "{defender} fends it off! {attacker} loses!",
+  },
+  eliminated: {
+    de: "💀 {faction} ist eliminiert!",
+    en: "💀 {faction} is eliminated!",
+  },
+  checkmated: {
+    de: "♚ Schachmatt! {faction} ist eliminiert!",
+    en: "♚ Checkmate! {faction} is eliminated!",
+  },
+  stalemated: {
+    de: "🤖 Patt! {faction} ist eliminiert!",
+    en: "🤖 Stalemate! {faction} is eliminated!",
+  },
+  check: { de: "⚠️ Schach!", en: "⚠️ Check!" },
+  combatWinner: { de: "🏆 {faction} gewinnt!", en: "🏆 {faction} wins!" },
+  confirmDisadvantage: {
+    de: "Bei Nachteil stirbt DEINE Figur — der Verteidiger bleibt.\nTrotzdem angreifen?",
+    en: "At a disadvantage YOUR piece dies — the defender survives.\nAttack anyway?",
+  },
+  invalidField: {
+    de: "Ungültiges Feld — wähle ein markiertes Ziel",
+    en: "Invalid field — select a marked target",
+  },
 };
 
 /** Resolve a dynamic text in the current UI language (key fallback). */

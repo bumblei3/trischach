@@ -1387,6 +1387,9 @@ function applyRpsHexTitles(
     el.polygon.setAttribute("title", `Coord: ${c?.q ?? "?"},${c?.r ?? "?"}`);
   }
   if (!attacker || !rpsAttacks || !game.rpsEnabled) return;
+  // Coach chunk is lazy-loaded: a click before it arrives must not
+  // throw here (the Coord titles above are already reset).
+  if (!coachModule) return;
 
   const apply = (hexes: Hex[], _kind: string) => {
     for (const h of hexes) {
@@ -1591,9 +1594,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
       def && coachModule
         ? coachApi().rpsCaptureTitleFromPieces(game.selectedPiece, def)
         : "RPS-Nachteil";
-    const ok = window.confirm(
-      `${title}\n\nBei Nachteil stirbt DEINE Figur — der Verteidiger bleibt.\nTrotzdem angreifen?`,
-    );
+    const ok = window.confirm(`${title}\n\n${t("confirmDisadvantage")}`);
     if (!ok) {
       updateCoachStrip(true);
       return;
@@ -1607,8 +1608,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     const isOwn = game.getPieceAt(hexObj)?.faction === game.currentFaction;
     if (!isMove && !isAttack && !isOwn) {
       if (coachStripEl) {
-        coachStripEl.textContent =
-          "Ungültiges Feld — wähle ein markiertes Ziel";
+        coachStripEl.textContent = t("invalidField");
         coachStripEl.className =
           "coach-strip coach-strip--warn coach-strip--flash";
       }
@@ -2010,26 +2010,32 @@ function showCombat(result: GameResult): void {
       <div class="combat-fighters">
         <div class="fighter" style="color:${attColor.primary}">
           <span class="fighter-symbol">${piece.symbol}</span>
-          <span class="fighter-name">${attColor.name}</span>
+          <span class="fighter-name">${t(`faction-${piece.faction}`)}</span>
         </div>
         <div class="combat-vs">${rps === "advantage" ? ">" : "<"}</div>
         <div class="fighter" style="color:${defColor.primary}">
           <span class="fighter-symbol">${defender.symbol}</span>
-          <span class="fighter-name">${defColor.name}</span>
+          <span class="fighter-name">${t(`faction-${defender.faction}`)}</span>
         </div>
       </div>
       <div class="combat-result ${rps}">
         ${
           rps === "advantage"
-            ? `${attColor.name} besiegt ${defColor.name}!`
-            : `${defColor.name} wehrt ab! ${attColor.name} verliert!`
+            ? t("combatWon", {
+                attacker: t(`faction-${piece.faction}`),
+                defender: t(`faction-${defender.faction}`),
+              })
+            : t("combatDefended", {
+                attacker: t(`faction-${piece.faction}`),
+                defender: t(`faction-${defender.faction}`),
+              })
         }
       </div>
-      ${result.elimination ? `<div class="combat-elimination">💀 ${FACTION_COLORS[result.elimination].name} ist eliminiert!</div>` : ""}
-      ${result.checkmate ? `<div class="combat-checkmate">♚ Schachmatt! ${FACTION_COLORS[result.checkmate].name} ist eliminiert!</div>` : ""}
-      ${result.stalemate ? `<div class="combat-stalemate">🤖 Patt! ${FACTION_COLORS[result.stalemate].name} ist eliminiert!</div>` : ""}
-      ${result.inCheck && !result.checkmate ? `<div class="combat-check">⚠️ Schach!</div>` : ""}
-      ${result.gameOver ? `<div class="combat-winner">🏆 ${FACTION_COLORS[result.winner_faction!].name} gewinnt!</div>` : ""}
+      ${result.elimination ? `<div class="combat-elimination">${t("eliminated", { faction: t(`faction-${result.elimination}`) })}</div>` : ""}
+      ${result.checkmate ? `<div class="combat-checkmate">${t("checkmated", { faction: t(`faction-${result.checkmate}`) })}</div>` : ""}
+      ${result.stalemate ? `<div class="combat-stalemate">${t("stalemated", { faction: t(`faction-${result.stalemate}`) })}</div>` : ""}
+      ${result.inCheck && !result.checkmate ? `<div class="combat-check">${t("check")}</div>` : ""}
+      ${result.gameOver ? `<div class="combat-winner">${t("combatWinner", { faction: t(`faction-${result.winner_faction!}`) })}</div>` : ""}
       ${autoBattleActive && !result.gameOver ? `<button id="stop-auto-combat" class="combat-stop-btn">${t("autoBattleStop")}</button>` : ""}
     </div>
   `;

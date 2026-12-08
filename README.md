@@ -154,7 +154,7 @@ npm run typecheck
 npm run lint
 ```
 
-- **1106 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
+- **1109 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
 - **47 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
@@ -265,7 +265,8 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       statischen UI-Texte + aria/title der Hauptbuttons und die dynamischen
       Kerntexte (Auto-Battle, KI-Tiefe, Zuganzeige/Fraktionen, Gewinner,
       KI-denkt, Hilfe-/Puzzle-Toasts), persistent im Browser
-      (`trischach-language`). Übrige JS-Texte (Coach, Combat-Overlay, Menüs,
-      Tutorial, Analyse) sind noch deutsch — nächste Stufen.
+      (`trischach-language`). Stufe 3 ergänzt Coach-Nachrichten und
+      Combat-Overlay. Übrige JS-Texte (Menüs, übrige Toasts, Tutorial,
+      Analyse) sind noch deutsch — nächste Stufen.
 
 **Bewusst nicht geplant:** Online Multiplayer (WebRTC), Distributed Match Runner.

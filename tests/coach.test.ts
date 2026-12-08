@@ -7,6 +7,7 @@ import {
   rpsCaptureTitle,
   rpsCaptureTitleFromPieces,
 } from "../js/coach.ts";
+import { setUiLanguage } from "../js/i18n.ts";
 import type { Piece } from "../js/types.ts";
 
 describe("coach RPS helpers", () => {
@@ -14,6 +15,18 @@ describe("coach RPS helpers", () => {
     expect(describeRps("advantage")).toMatch(/Vorteil/i);
     expect(describeRps("disadvantage")).toMatch(/Nachteil|stirbst/i);
     expect(describeRps("neutral")).toMatch(/Neutral/i);
+  });
+
+  it("describeRps localizes to English", () => {
+    setUiLanguage("en");
+    try {
+      expect(describeRps("advantage")).toBe("Advantage — you hit normally");
+      expect(describeRps("disadvantage")).toBe(
+        "Disadvantage — YOU get beaten!",
+      );
+    } finally {
+      setUiLanguage("de");
+    }
   });
 
   it("rpsCaptureTitle includes factions and outcome", () => {
@@ -71,6 +84,23 @@ describe("getCoachMessage", () => {
     });
     expect(msg.tone).toBe("check");
     expect(msg.text).toMatch(/Schach/i);
+  });
+
+  it("localizes select-piece and check hints to English", () => {
+    setUiLanguage("en");
+    try {
+      const sel = getCoachMessage({ ...base, state: "select_piece" });
+      expect(sel.text).toBe("Select a piece of Fire 🔥");
+      const chk = getCoachMessage({
+        ...base,
+        state: "select_piece",
+        isKingInCheck: () => true,
+      });
+      expect(chk.text).toBe("⚠️ Check — Fire 🔥 must escape check");
+      expect(chk.tone).toBe("check");
+    } finally {
+      setUiLanguage("de");
+    }
   });
 
   it("warns when only disadvantage captures exist", () => {

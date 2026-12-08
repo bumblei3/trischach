@@ -2,7 +2,8 @@
  * Solo UX coach helpers for TriSchach: RPS capture previews + "what now?" messages.
  * Pure functions — no DOM dependency (easy to unit-test).
  */
-import { FACTION_COLORS, getRPSResult } from "./board.ts";
+import { getRPSResult } from "./board.ts";
+import { t } from "./i18n.ts";
 import type { Faction, RPSResult, Piece } from "./types.ts";
 import type { Hex } from "./hex.ts";
 
@@ -24,11 +25,11 @@ const FACTION_EMOJI: Record<Faction, string> = {
   nature: "🌿",
 };
 
-/** Short German label for an RPS outcome from the attacker's perspective. */
+/** Short label for an RPS outcome from the attacker's perspective. */
 export function describeRps(rps: RPSResult): string {
-  if (rps === "advantage") return "Vorteil — du schlägst normal";
-  if (rps === "disadvantage") return "Nachteil — DU wirst geschlagen!";
-  return "Neutral — klassischer Schlag";
+  if (rps === "advantage") return t("rpsAdvantage");
+  if (rps === "disadvantage") return t("rpsDisadvantage");
+  return t("rpsNeutral");
 }
 
 /** Title/tooltip for a capture cell. */
@@ -67,26 +68,26 @@ export function getCoachMessage(game: {
   isAIFaction?: (_f: Faction) => boolean;
 }): CoachMessage {
   const f = game.currentFaction;
-  const name = FACTION_COLORS[f]?.name ?? f;
+  const name = t(`faction-${f}`);
 
   if (game.state === "game_over") {
-    return { text: "Partie beendet", tone: "info" };
+    return { text: t("coachGameOver"), tone: "info" };
   }
 
   if (game.isAIFaction?.(f)) {
-    return { text: `${name} denkt…`, tone: "info" };
+    return { text: t("coachThinking", { faction: name }), tone: "info" };
   }
 
   if (game.isKingInCheck(f)) {
     return {
-      text: `⚠️ Schach — ${name} muss dem Schach entkommen`,
+      text: t("coachCheck", { faction: name }),
       tone: "check",
     };
   }
 
   if (game.state === "select_piece" || game.state === "SELECT_PIECE") {
     return {
-      text: `Wähle eine Figur von ${name}`,
+      text: t("coachSelectFigure", { faction: name }),
       tone: "info",
     };
   }
@@ -108,19 +109,22 @@ export function getCoachMessage(game: {
       }
       if (dis > 0 && adv === 0) {
         return {
-          text: `Ziel wählen — ⚠️ ${dis} roter Schlag(e): du stirbst (RPS)`,
+          text: t("coachOnlyBadAttacks", { count: String(dis) }),
           tone: "rps-bad",
         };
       }
       if (dis > 0) {
         return {
-          text: `Ziel: grün = Vorteil · rot = du stirbst · ${nMoves} Züge`,
+          text: t("coachMixedAttacks", { moves: String(nMoves) }),
           tone: "rps-bad",
         };
       }
       if (adv > 0) {
         return {
-          text: `Ziel wählen — ${adv} günstige Schläge (grün) · ${nMoves} Züge`,
+          text: t("coachGoodAttacks", {
+            count: String(adv),
+            moves: String(nMoves),
+          }),
           tone: "rps-good",
         };
       }
@@ -128,22 +132,25 @@ export function getCoachMessage(game: {
 
     if (nMoves + nAtk === 0) {
       return {
-        text: "Keine legalen Züge — wähle eine andere Figur",
+        text: t("coachNoMoves"),
         tone: "warn",
       };
     }
 
     return {
-      text: `Ziel wählen — ${nMoves} Züge · ${nAtk} Angriffe`,
+      text: t("coachSelectTarget", {
+        moves: String(nMoves),
+        attacks: String(nAtk),
+      }),
       tone: "info",
     };
   }
 
   if (game.state === "promotion" || game.state === "PROMOTION") {
-    return { text: "Umwandlung wählen (Q/R/B/N)", tone: "info" };
+    return { text: t("coachPromotion"), tone: "info" };
   }
 
-  return { text: `${name} am Zug`, tone: "info" };
+  return { text: t("coachTurn", { faction: name }), tone: "info" };
 }
 
 /** Whether hex is in the disadvantage attack list. */

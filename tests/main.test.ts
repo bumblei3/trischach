@@ -590,6 +590,57 @@ describe("Main UI & Events", () => {
     autoBattleBtn.click(); // stop auto battle
   });
 
+  test("combat overlay renders in English when English is persisted", async () => {
+    localStorage.setItem("trischach-language", "en");
+    const w = window as unknown as { confirm?: unknown };
+    const origConfirm = w.confirm;
+    const confirmArgs: string[] = [];
+    w.confirm = (msg: string) => {
+      confirmArgs.push(msg);
+      return true;
+    };
+    try {
+      await import("../js/main.ts");
+      const { game, renderer } = await import("../js/main.ts");
+      const { PIECE_TYPE, Piece } = await import("../js/pieces.ts");
+      const { FACTION } = await import("../js/board.ts");
+      const { Hex } = await import("../js/hex.ts");
+
+      const fireQueen = new Piece(
+        PIECE_TYPE.QUEEN,
+        FACTION.FIRE,
+        new Hex(0, 0),
+      );
+      const waterPawn = new Piece(
+        PIECE_TYPE.PAWN,
+        FACTION.WATER,
+        new Hex(0, 1),
+      );
+      const waterKing = new Piece(
+        PIECE_TYPE.KING,
+        FACTION.WATER,
+        new Hex(0, 2),
+      );
+      game.pieces = [fireQueen, waterPawn, waterKing];
+      game._rebuildOccupiedMap();
+      game.state = "select_piece";
+      game.currentFactionIdx = 0; // Fire
+
+      const click = (h: HexType) =>
+        renderer.onCellClick!(h, undefined as never);
+      click(fireQueen.pos);
+      click(waterPawn.pos);
+
+      // Fire vs Water is an RPS disadvantage: the defender wins.
+      expect(byId("combat-overlay").textContent).toContain("fends it off");
+      expect(confirmArgs[0]).toContain("Attack anyway?");
+    } finally {
+      if (origConfirm === undefined) delete w.confirm;
+      else w.confirm = origConfirm;
+      localStorage.removeItem("trischach-language");
+    }
+  });
+
   test("UI responds to game over state", async () => {
     await import("../js/main.ts");
     const statusEl = byId("status");

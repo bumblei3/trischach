@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
 veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **28,4 KB gzip** (gemessen 28.444 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.365 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1106/1106 (66 Files)       |
+| Unit-Tests | `npm test`               | 1109/1109 (66 Files)       |
 | E2E        | `npm run test:e2e`       | 47/47                      |
 | Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.7% Branch |
-| Build      | `npm run build`          | grün, main ≈ 28.4 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1610,3 +1610,25 @@ E2E-Asserts rot, statische bleiben grün. SW-Cache v18.
 
 Gemessen: Unit 1106/1106 (66 Files), E2E 47/47, Coverage
 99,8 %/92,7 %, main.js 28.444 B gzip.
+
+## i18n Stufe 3: Coach- und Combat-Texte zweisprachig (2026-12-08, Feature)
+
+Coach-Nachrichten (coach.ts) und das Combat-Overlay (main.ts) laufen
+jetzt über `t()` aus i18n.ts: Coach-Zeilen (Schach-Warnung, Zielwahl
+mit RPS-Zählung, keine Züge, Umwandlung, Zuganzeige), RPS-Tooltips
+(describeRps/rpsCaptureTitle), Combat-Ergebniszeilen (besiegt/wehrt
+ab, Eliminierung, Matt, Patt, Schach, Gewinner), Nachteils-Confirm
+und Ungültiges-Feld-Feedback. Beim Umschalten refreshen
+`refreshDynamicLanguageTexts` + `updateUI` die Anzeige (Coach-Strip
+inklusive). Weiter deutsch bleiben Menüs/Toasts im Übrigen,
+Tutorial- und Analyse-Texte (Stufe 4). Nebenbei ein latenter Crash
+behoben, den der neue Combat-Test aufdeckte: `applyRpsHexTitles`
+rief `coachApi()` ohne Lade-Guard — ein Klick vor dem Lazy-Load der
+Coach-Chunks warf; jetzt kehrt die Funktion nach dem Coord-Reset
+zurück, wenn das Modul noch nicht da ist. Mutation
+(setUiLanguage im Change-Handler entfernt): dynamische E2E-Asserts
+rot, statische bleiben grün. SW-Cache v19.
+
+Gemessen: Unit 1109/1109 (66 Files), E2E 47/47, Coverage
+99,8 %/92,7 %, main.js 25.365 B gzip (i18n-Wörterbücher als
+Shared-Chunk ausgelagert, +4.247 B separat).
