@@ -19,6 +19,7 @@ import {
 import {
   pickBookMove,
   buildOpeningBook,
+  OPENING_BOOK,
   inBook,
   learnFromGame,
   getLearnedData,
@@ -2791,8 +2792,12 @@ export function calculateBestMove(
     // The Game class is only available on the main thread. In the worker the
     // game arrives as a serialized plain object (no .init method), so skip
     // building the hardcoded opening lines there — the compiled book is still
-    // used via pickBookMove().
-    if (typeof (game.constructor as { init?: unknown }).init === "function") {
+    // used via pickBookMove(). On the main thread the dev lines only build
+    // when no compiled book is loaded, so they never dilute it.
+    if (
+      OPENING_BOOK.size === 0 &&
+      typeof (game as { init?: unknown }).init === "function"
+    ) {
       buildOpeningBook(game.constructor as new () => IGame);
     }
     _bookBuilt = true;

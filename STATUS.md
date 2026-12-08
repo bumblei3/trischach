@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
 veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.343 B).
+`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.344 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1098/1098 (64 Files)       |
+| Unit-Tests | `npm test`               | 1099/1099 (65 Files)       |
 | E2E        | `npm run test:e2e`       | 45/45                      |
-| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.5% Branch |
+| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.6% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1499,3 +1499,23 @@ welcher Break feuert). Keine Produktionsänderung, kein SW-Bump nötig.
 
 Gemessen: Unit 1098/1098 (64 Files), E2E 45/45, Coverage
 99,8 %/92,5 %, main.js unverändert 25.343 B gzip.
+
+## Lazy-Book-Build-Guard gefixt (2026-12-08, Bugfix)
+
+`calculateBestMove` prüfte `game.constructor.init` — eine statische
+Property, die es nie gibt (`init` ist eine Prototyp-Methode): Der
+Lazy-Build der Hardcoded-Dev-Linien war in jeder Umgebung tot, die
+Zeile entsprechend ungedeckt. (Eine frühere Probe meldete „0
+Einträge" — das war dieser Guard, nicht der Build selbst; direkt
+aufgerufen produziert `buildOpeningBook` 30 Positionen.) Fix:
+Instanz-Check (`game.init`) plus Leer-Prüfung — die Dev-Linien bauen
+nur noch, wenn kein kompiliertes Buch geladen ist, sodass das
+gemessene Produktionsverhalten (kompiliertes Buch via
+`pickBookMove`) unverändert bleibt; im Worker (serialisiertes Spiel
+ohne init) wird weiterhin übersprungen. Neue isolierte Testdatei
+(frische Modulregistry, `_bookBuilt=false`) assertet den
+Erstaufruf-Pfad: legale Action zurück, `OPENING_BOOK` von 0 auf >0
+gefüllt — vor dem Fix war genau diese Assertion rot. SW-Cache v16.
+
+Gemessen: Unit 1099/1099 (65 Files), E2E 45/45, Coverage
+99,8 %/92,6 %, main.js 25.344 B gzip.
