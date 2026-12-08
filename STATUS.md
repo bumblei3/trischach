@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.479 B).
+`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.456 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -1338,3 +1338,22 @@ rot. SW-Cache v9.
 
 Gemessen: Unit 1090/1090 (64 Files), E2E 44/44, Coverage unverändert
 99,0 %/91,4 %, main.js 25.479 B gzip.
+
+## Neutral-Bucket der RPS-Angriffe entfernt (2026-12-08, Cleanup)
+
+`categorizeAttacks` führte einen dritten Bucket `neutral` für Angriffe,
+deren Verteidiger dieselbe Fraktion hat wie der Angreifer. Der Bucket
+war per Konstruktion immer leer: `getValidMoves` pusht ein Feld
+ausschließlich über den isEnemy-Check (`faction !== piece.faction`) in
+`attacks`. Empirisch verifiziert über alle 151 ausgelieferten
+Puzzle-Stellungen plus Anfangsstellung: 2.414 Angriffe, 0
+gleichfraktionell. Entfernt aus `categorizeAttacks`, den
+`rpsAttacks`-Typen (`types.ts`), `RpsBuckets` (`coach.ts`), den
+Highlight-Aufrufen in `main.ts` (Titel-`apply` + 2× `highlightCells`)
+und den Tests (drei `neutral.length === 0`-Asserts ersetzt durch eine
+explizite Form-Assertion). Das `RPSResult`-„neutral" als
+Engine-Perspektive (Material-Multiplikator, quickSee) ist ein anderes
+Konzept und bleibt. SW-Cache v10.
+
+Gemessen: Unit 1090/1090 (64 Files), E2E 44/44, Coverage 99,0 %/91,4 %,
+main.js 25.456 B gzip.

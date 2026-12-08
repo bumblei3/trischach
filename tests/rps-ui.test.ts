@@ -133,7 +133,6 @@ describe("RPS Attack Categorization", () => {
     expect(result.attacks!.length).toBe(0);
     expect(result.rpsAttacks!.advantage.length).toBe(0);
     expect(result.rpsAttacks!.disadvantage.length).toBe(0);
-    expect(result.rpsAttacks!.neutral.length).toBe(0);
   });
 
   test("rpsAttacks correctly categorizes multiple enemies", () => {
@@ -170,7 +169,9 @@ describe("RPS Attack Categorization", () => {
     expect(result.rpsAttacks!.disadvantage[0]!.equals(new Hex(-1, 1))).toBe(
       true,
     );
-    expect(result.rpsAttacks!.neutral.length).toBe(0);
+    // Attacks are enemy-only by construction (getValidMoves isEnemy), so
+    // there is no neutral bucket to populate.
+    expect("neutral" in result.rpsAttacks!).toBe(false);
   });
 
   test("getRPSResult is consistent with categorizeAttacks", () => {

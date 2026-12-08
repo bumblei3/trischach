@@ -178,7 +178,6 @@ describe("RPS attack categorization invariant", () => {
     // Surrounded only by friendly pieces -> no attack targets at all.
     expect(result.attacks!.length).toBe(0);
     expect(result.rpsAttacks).not.toBeNull();
-    expect(result.rpsAttacks!.neutral.length).toBe(0);
     expect(result.rpsAttacks!.advantage.length).toBe(0);
     expect(result.rpsAttacks!.disadvantage.length).toBe(0);
   });
@@ -203,7 +202,6 @@ describe("RPS attack categorization invariant", () => {
     expect(
       result.rpsAttacks!.advantage.some((h) => h.equals(new Hex(1, 0))),
     ).toBe(true);
-    expect(result.rpsAttacks!.neutral.length).toBe(0);
   });
 });
 

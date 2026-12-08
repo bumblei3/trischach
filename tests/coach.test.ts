@@ -38,7 +38,6 @@ describe("coach RPS helpers", () => {
     const h = new Hex(1, 2);
     const buckets = {
       advantage: [],
-      neutral: [],
       disadvantage: [h],
     };
     expect(isDisadvantageHex(new Hex(1, 2), buckets)).toBe(true);

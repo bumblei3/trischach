@@ -15,7 +15,6 @@ export interface CoachMessage {
 
 export interface RpsBuckets {
   advantage: Hex[];
-  neutral: Hex[];
   disadvantage: Hex[];
 }
 

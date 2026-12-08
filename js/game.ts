@@ -755,25 +755,27 @@ export class Game {
 
 /**
  * Categorize attack targets by RPS result for UI color-coding.
- * Returns { advantage: Hex[], disadvantage: Hex[], neutral: Hex[] }
+ * Attacks only ever contain enemy-occupied hexes (getValidMoves puts a
+ * hex in `attacks` solely via its isEnemy check), so every defender is
+ * a different faction and the outcome is advantage or disadvantage —
+ * there is no neutral bucket (verified over all shipped positions:
+ * thousands of attacks, none same-faction).
  */
 function categorizeAttacks(
   piece: Piece,
   attacks: Hex[],
   game: Game,
-): { advantage: Hex[]; disadvantage: Hex[]; neutral: Hex[] } {
+): { advantage: Hex[]; disadvantage: Hex[] } {
   const result = {
     advantage: [] as Hex[],
     disadvantage: [] as Hex[],
-    neutral: [] as Hex[],
   };
   for (const target of attacks) {
     const defender = game.getPieceAt(target);
     if (!defender) continue;
     const rps = getRPSResult(piece.faction, defender.faction);
     if (rps === "advantage") result.advantage.push(target);
-    else if (rps === "disadvantage") result.disadvantage.push(target);
-    else result.neutral.push(target);
+    else result.disadvantage.push(target);
   }
   return result;
 }

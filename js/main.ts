@@ -1381,7 +1381,6 @@ function applyRpsHexTitles(
     }
   };
   apply(rpsAttacks.advantage, "advantage");
-  apply(rpsAttacks.neutral, "neutral");
   apply(rpsAttacks.disadvantage, "disadvantage");
 }
 
@@ -1614,10 +1613,6 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
         result.rpsAttacks.disadvantage ?? [],
         "highlight-attack-disadvantage",
       );
-      renderer.highlightCells(
-        result.rpsAttacks.neutral ?? [],
-        "highlight-attack",
-      );
       applyRpsHexTitles(result.piece ?? game.selectedPiece, lastRpsAttacks);
     } else {
       lastRpsAttacks = null;
@@ -1791,10 +1786,6 @@ async function handleContextMenuAction(
           renderer.highlightCells(
             selectResult.rpsAttacks.disadvantage ?? [],
             "highlight-attack-disadvantage",
-          );
-          renderer.highlightCells(
-            selectResult.rpsAttacks.neutral ?? [],
-            "highlight-attack",
           );
           applyRpsHexTitles(
             selectResult.piece ?? game.selectedPiece,

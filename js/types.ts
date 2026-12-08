@@ -136,7 +136,6 @@ export interface ValidMoves {
   attacks: Hex[];
   rpsAttacks?: {
     advantage: Hex[];
-    neutral: Hex[];
     disadvantage: Hex[];
   };
 }
@@ -224,7 +223,6 @@ export interface GameResult {
   attacks?: Hex[];
   rpsAttacks?: {
     advantage: Hex[];
-    neutral: Hex[];
     disadvantage: Hex[];
   } | null;
 }
