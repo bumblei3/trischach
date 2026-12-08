@@ -1200,3 +1200,41 @@ describe("ai-core: probcut branch", () => {
     expect(res.action?.target.equals(new Hex(1, 0))).toBe(true);
   });
 });
+
+// ─── Adversarial timeout contracts ─────────────────────────────────
+// Probed: a past deadline trips the node-256 check deep in the tree and
+// propagates back as fail-soft { timeout: true } with no completed
+// root move; an expired iterative budget breaks before depth 1 and
+// returns the pre-search fallback action untouched.
+
+describe("ai-core: adversarial timeout contracts", () => {
+  test("minimaxAdversarial with an expired deadline fails soft with timeout", () => {
+    const g = startGame();
+    beginSearch(5000);
+    const res = minimaxAdversarial(
+      g,
+      3,
+      -Infinity,
+      Infinity,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() - 1,
+    );
+    expect(res.timeout).toBe(true);
+    expect(res.score).toBe(-Infinity);
+    expect(res.action).toBeNull();
+  });
+
+  test("iterativeDeepeningAdversarial with an expired budget returns the fallback action untouched", () => {
+    const g = startGame();
+    const first = getAllActions(g, FACTION.FIRE)[0]!;
+    beginSearch(1);
+    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
+    // Expired budget: no completed iteration may override the fallback —
+    // no TT stores from a finished search and the first ordered action
+    // comes back untouched.
+    expect(ttStats().stores).toBe(0);
+    expect(mv?.piece.id).toBe(first.piece.id);
+    expect(mv?.target.equals(first.target)).toBe(true);
+  });
+});

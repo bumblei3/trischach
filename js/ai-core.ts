@@ -234,7 +234,6 @@ export function see(
 
     // Original attacker side counter-recaptures
     const counterValue = getSeeValue(currentVictim.type);
-    if (counterValue <= 0) break;
     score += counterValue * 10;
 
     // Swap roles for next iteration
@@ -1023,8 +1022,7 @@ export function evaluateEndgame(
 
   // 3. 2-vs-1 DYNAMICS
   if (aliveFactions.length === 2) {
-    const otherFaction = enemyFactions[0];
-    if (!otherFaction) return score;
+    const otherFaction = enemyFactions[0]!;
 
     const rps = getRPSResult(faction, otherFaction);
     if (rps === "advantage") score += 150;
@@ -1378,8 +1376,7 @@ export function getCheckEscapeType(
   // Find the checking piece(s) - enemy pieces attacking our king
   const king = game.pieces.find(
     (p) => p.faction === faction && p.type === "king" && p.alive,
-  );
-  if (!king) return 0;
+  )!;
 
   const checkers = game.pieces.filter((p) => {
     if (p.faction === faction || !p.alive) return false;
@@ -1469,8 +1466,6 @@ export function getAllActions(game: IGame, faction: Faction): AIAction[] {
     const aSee = a.type === "attack" ? quickSee(game, a) : 0;
     const bSee = b.type === "attack" ? quickSee(game, b) : 0;
     if (aSee !== bSee) return bSee - aSee;
-    // Fallback: prioritize attacks over moves
-    if (a.type !== b.type) return a.type === "attack" ? -1 : 1;
     return 0;
   });
 
@@ -2027,9 +2022,8 @@ export function minimax(
   const actionsArray = [...actions];
 
   for (let moveIndex = 0; moveIndex < actionsArray.length; moveIndex++) {
-    const action = actionsArray[moveIndex];
     // actionsArray has no holes (created from getAllActions result)
-    if (!action) continue;
+    const action = actionsArray[moveIndex]!;
     const isQuiet = action.type !== "attack";
 
     // ─── Futility Pruning (depth <= 3, quiet moves only) ─────────
@@ -2383,7 +2377,6 @@ function orderActionsAdversarial(
     const sa = a.type === "attack" ? quickSee(game, a) : 0;
     const sb = b.type === "attack" ? quickSee(game, b) : 0;
     if (sa !== sb) return sb - sa;
-    if (a.type !== b.type) return a.type === "attack" ? -1 : 1;
     return 0;
   });
 }
@@ -2654,12 +2647,9 @@ export function kingmakerTerm(game: IGame, ourFaction: Faction): number {
   if (!alive.includes(ourFaction)) return -GAME_WIN_SCORE;
   if (alive.length <= 1) return GAME_WIN_SCORE;
   if (alive.length !== 2 || !game.rpsEnabled) return 0;
-  const other = alive.find((f) => f !== ourFaction);
-  if (!other) return 0;
+  const other = alive.find((f) => f !== ourFaction)!;
   const rps = getRPSResult(ourFaction, other);
-  if (rps === "disadvantage") return -KINGMAKER_RPS_LOSS;
-  if (rps === "advantage") return KINGMAKER_RPS_WIN;
-  return 0;
+  return rps === "advantage" ? KINGMAKER_RPS_WIN : -KINGMAKER_RPS_LOSS;
 }
 
 /** Next living opponent to move, skipping eliminated factions. */

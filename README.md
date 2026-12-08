@@ -154,13 +154,13 @@ npm run typecheck
 npm run lint
 ```
 
-- **1094 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
+- **1096 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
 - **45 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **99.4%** Statements / **91.8%** Branches / **100%** Functions / **99.8%** Lines
-  - `ai-core.ts`: 98.7% Lines · `game.ts`: 99.7% Lines · `game-check.ts`: 100% · `board.ts`: 100% Lines (99.4% Statements, 100% Functions)
+  - Overall: **99.7%** Statements / **92.5%** Branches / **100%** Functions / **99.9%** Lines
+  - `ai-core.ts`: 99.7% Lines · `game.ts`: 100% Lines (99.7% Statements, 100% Functions) · `game-check.ts`: 100% · `board.ts`: 100% Lines/Statements/Functions
   - `js/main.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
   - `js/sounds.ts` ist mit Mock-AudioContext-Tests jetzt in der Coverage (100% Statements/Functions).

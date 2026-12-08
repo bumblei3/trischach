@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1094/1094 (64 Files)       |
+| Unit-Tests | `npm test`               | 1096/1096 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 45/45                      |
-| Coverage   | `npm test -- --coverage` | 99.4% Stmts / 91.8% Branch |
+| Coverage   | `npm test -- --coverage` | 99.7% Stmts / 92.5% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1449,3 +1449,32 @@ am GELÖST-Assert. Keine Produktionsänderung, kein SW-Bump nötig.
 
 Gemessen: Unit 1094/1094 (64 Files), E2E 45/45, Coverage unverändert
 99,4 %/91,8 %, main.js unverändert 25.343 B gzip.
+
+## ai-core-Restbranchen: invariante Guards raus, Timeouts getestet (2026-12-08, Cleanup+Tests)
+
+Sechs per Konstruktion unerreichbare Guards/Zweige in ai-core entfernt,
+verhaltensidentisch: der `!action`-Guard in minimax (das Array kommt
+von getAllActions, das nie undefined pusht), der SEE-Counter-Break
+(beide Checks lesen denselben `getSeeValue(attacker.type)` — alle
+gültigen Typen > 0), die beiden Ordering-Fallbacks (quickSee eines
+Angriffs ist nie 0: `(victimVal − attackerVal/10)·100` trifft mit den
+SEE-Tabellenwerten nie 0, Disadvantage −10000), der
+`!otherFaction`-Guard in evaluateBoard (bei 2 lebenden Fraktionen
+existiert immer ein Gegner) sowie `!king` in getCheckEscapeType
+(isKingdomCheck läuft voran und impliziert den lebenden König) und die
+toten Enden in kingmakerTerm (distinkte Fraktionen ⇒ immer
+advantage/disadvantage). Erreichbare Timeout-Pfade jetzt getestet:
+minimaxAdversarial mit abgelaufener Deadline fällt fail-soft auf
+{timeout, −Infinity, null} zurück; iterativeDeepeningAdversarial mit
+abgelaufenem Budget liefert die Fallback-Action unberührt (0
+TT-Stores) — beide per Mutation diskriminierend (ohne Propagation
+endlicher Score; mit 60-s-Budget Depth-1-Best statt Fallback).
+Bewusst verbleibend dokumentiert: LMR-Re-Search-Pfadstrafe (braucht
+präparierte Umkehrungs-Stellung), die wanduhr-abhängigen
+iterativeDeepening-Breaks (welcher feuert, ist Timing-Sache) und der
+stille Dev-Pfad buildOpeningBook (0 Einträge gegen die aktuelle
+Game-Implementierung; Produktion nutzt das kompilierte Buch).
+SW-Cache v15.
+
+Gemessen: Unit 1096/1096 (64 Files), E2E 45/45, Coverage
+99,7 %/92,5 %, main.js unverändert 25.343 B gzip.
