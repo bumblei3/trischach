@@ -17,6 +17,10 @@ test.describe("UI language (stage 1: static texts)", () => {
     await expect(page.locator("#restart-btn")).toContainText("New");
     await expect(page.locator("#settings-title")).toContainText("Settings");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // Dynamic texts refreshed on switch (stage 2).
+    await expect(page.locator("#auto-battle-btn")).toContainText("Auto-play");
+    await expect(page.locator("#depth-label")).toContainText("AI: Hard");
+    await expect(page.locator("#turn-indicator")).toContainText("Fire");
   });
 
   test("persisted English applies on startup", async ({ page }) => {

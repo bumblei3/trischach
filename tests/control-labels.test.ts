@@ -14,8 +14,9 @@ describe("Spiel-Leiste", () => {
     expect(html).not.toContain("Undo");
     expect(html).not.toContain("Auto Battle");
     expect(html).not.toContain("Alle Menschen");
-    expect(main).toContain("🤖 Automatisch");
-    expect(main).toContain("⏹ Automatisch stoppen");
+    const i18n = fs.readFileSync(path.join(root, "js/i18n.ts"), "utf8");
+    expect(i18n).toContain("🤖 Automatisch");
+    expect(i18n).toContain("⏹ Automatisch stoppen");
     expect(main).not.toContain("Auto Battle");
   });
 

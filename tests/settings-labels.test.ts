@@ -42,7 +42,7 @@ describe("Einstellungen", () => {
       main.indexOf("📊 Statistiken"),
       main.indexOf("stats-feedback-section"),
     );
-    expect(stats).toContain("🤖 Automatisch:");
+    expect(stats).toContain('t("autoGamesLabel")');
     expect(stats).toContain("Tages-Serie:");
     expect(stats).toContain("(Bestwert:");
     expect(stats).not.toContain("Auto-Battle");

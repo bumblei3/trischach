@@ -19,6 +19,8 @@ import {
   loadUiLanguage,
   parseUiLanguage,
   saveUiLanguage,
+  setUiLanguage,
+  t,
 } from "./i18n.ts";
 import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
 import type { Game, GameResult } from "./game.ts";
@@ -150,12 +152,27 @@ const DEFAULT_SETTINGS: GameSettings = {
   abPersonalities: ["balanced", "aggressive", "defensive", "tactical"],
 };
 
-const depthNames: Record<number, string> = {
-  1: "Leicht",
-  2: "Mittel",
-  3: "Schwer",
-  4: "Extrem",
-};
+function depthName(depth: number): string {
+  return t(`depth${depth}`);
+}
+
+function autoBattleButtonText(): string {
+  return autoBattleActive ? t("autoBattleStop") : t("autoBattleStart");
+}
+
+function refreshDynamicLanguageTexts(): void {
+  const btn = document.getElementById(
+    "auto-battle-btn",
+  ) as HTMLButtonElement | null;
+  if (btn) btn.textContent = autoBattleButtonText();
+  const depthLabel = document.getElementById(
+    "depth-label",
+  ) as HTMLElement | null;
+  if (depthLabel) {
+    depthLabel.textContent = `${t("aiDepthPrefix")}: ${depthName(getAIDepth())}`;
+  }
+  updateUI();
+}
 
 const PERSONALITY_KEYS: GameSettings["aiPersonality"][] = [
   "balanced",
@@ -274,7 +291,7 @@ async function showStatsDashboard(): Promise<void> {
 
         <div class="puzzle-info" id="stats-games">
           <div class="puzzle-info-item"><strong>Partien:</strong> ${gs.totalGames}</div>
-          <span>🤖 Automatisch: <strong>${gs.autoGames}</strong></span>
+          <span>${t("autoGamesLabel")} <strong>${gs.autoGames}</strong></span>
           <span>👤 Manuell: <strong>${gs.manualGames}</strong></span>
         </div>
         <div class="puzzle-streak">
@@ -1220,7 +1237,7 @@ function applySettings(settings: GameSettings): void {
   const depthLabel = document.getElementById("depth-label") as HTMLElement;
   if (depthSlider) depthSlider.value = String(settings.aiDepth);
   if (depthLabel)
-    depthLabel.textContent = "KI: " + depthNames[settings.aiDepth];
+    depthLabel.textContent = `${t("aiDepthPrefix")}: ${depthName(settings.aiDepth)}`;
 
   currentBoardRotation = settings.boardRotation % 360;
   renderer.setRotation(currentBoardRotation);
@@ -1231,10 +1248,10 @@ function applySettings(settings: GameSettings): void {
   ) as HTMLButtonElement;
   if (autoBattleBtn) {
     if (autoBattleActive) {
-      autoBattleBtn.textContent = "⏹ Automatisch stoppen";
+      autoBattleBtn.textContent = autoBattleButtonText();
       autoBattleBtn.classList.add("active");
     } else {
-      autoBattleBtn.textContent = "🤖 Automatisch";
+      autoBattleBtn.textContent = autoBattleButtonText();
       autoBattleBtn.classList.remove("active");
     }
   }
@@ -1316,11 +1333,11 @@ function init(): void {
 function updateCoachStrip(flash = false): void {
   if (aiMoveInFlight && humanFaction) {
     if (coachStripEl) {
-      coachStripEl.textContent = "KI denkt…";
+      coachStripEl.textContent = t("thinking");
       coachStripEl.className = "coach-strip coach-strip--info";
     }
     if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
-      statusEl.textContent = "KI denkt…";
+      statusEl.textContent = t("thinking");
       statusEl.style.color = "";
     }
     return;
@@ -1396,7 +1413,7 @@ function updateUI(): void {
   const turnEl = document.getElementById("turn-indicator") as HTMLElement;
   const statusEl = document.getElementById("status") as HTMLElement;
   if (turnEl) {
-    turnEl.textContent = fc.name;
+    turnEl.textContent = t(`faction-${f}`);
     turnEl.style.color = fc.primary;
   }
 
@@ -1949,7 +1966,7 @@ function triggerAutoMove(): void {
           "auto-battle-btn",
         ) as HTMLButtonElement;
         if (autoBattleBtn) {
-          autoBattleBtn.textContent = "🤖 Automatisch";
+          autoBattleBtn.textContent = autoBattleButtonText();
           autoBattleBtn.classList.remove("active");
         }
         updateUI();
@@ -2013,7 +2030,7 @@ function showCombat(result: GameResult): void {
       ${result.stalemate ? `<div class="combat-stalemate">🤖 Patt! ${FACTION_COLORS[result.stalemate].name} ist eliminiert!</div>` : ""}
       ${result.inCheck && !result.checkmate ? `<div class="combat-check">⚠️ Schach!</div>` : ""}
       ${result.gameOver ? `<div class="combat-winner">🏆 ${FACTION_COLORS[result.winner_faction!].name} gewinnt!</div>` : ""}
-      ${autoBattleActive && !result.gameOver ? `<button id="stop-auto-combat" class="combat-stop-btn">⏹ Automatisch stoppen</button>` : ""}
+      ${autoBattleActive && !result.gameOver ? `<button id="stop-auto-combat" class="combat-stop-btn">${t("autoBattleStop")}</button>` : ""}
     </div>
   `;
   if (combatOverlay) combatOverlay.classList.add("visible");
@@ -2026,7 +2043,7 @@ function showCombat(result: GameResult): void {
         "auto-battle-btn",
       ) as HTMLButtonElement;
       if (autoBattleBtn) {
-        autoBattleBtn.textContent = "🤖 Automatisch";
+        autoBattleBtn.textContent = autoBattleButtonText();
         autoBattleBtn.classList.remove("active");
       }
       clearTimeout(autoBattleTimer!);
@@ -2060,14 +2077,16 @@ function showCombat(result: GameResult): void {
       sounds.playWin();
       const statusEl = document.getElementById("status") as HTMLElement;
       if (statusEl) {
-        statusEl.textContent = `🏆 ${FACTION_COLORS[result.winner_faction!].name} hat gewonnen!`;
+        statusEl.textContent = t("winner", {
+          faction: t(`faction-${result.winner_faction!}`),
+        });
       }
       autoBattleActive = false;
       const autoBattleBtn = document.getElementById(
         "auto-battle-btn",
       ) as HTMLButtonElement;
       if (autoBattleBtn) {
-        autoBattleBtn.textContent = "🤖 Automatisch";
+        autoBattleBtn.textContent = autoBattleButtonText();
         autoBattleBtn.classList.remove("active");
       }
 
@@ -2306,7 +2325,7 @@ function restartGame(): void {
     "auto-battle-btn",
   ) as HTMLButtonElement;
   if (autoBattleBtn) {
-    autoBattleBtn.textContent = "🤖 Automatisch";
+    autoBattleBtn.textContent = autoBattleButtonText();
     autoBattleBtn.classList.remove("active");
   }
   clearTimeout(autoBattleTimer!);
@@ -2322,7 +2341,7 @@ function startAutoBattleFromShortcut(): void {
     "auto-battle-btn",
   ) as HTMLButtonElement;
   if (autoBattleBtn) {
-    autoBattleBtn.textContent = "⏹ Automatisch stoppen";
+    autoBattleBtn.textContent = autoBattleButtonText();
     autoBattleBtn.classList.add("active");
   }
   saveSettings({ ...loadSettings(), autoBattle: true });
@@ -2377,11 +2396,11 @@ function initEventListeners(): void {
     cancelSoloSearch();
     autoBattleActive = !autoBattleActive;
     if (autoBattleActive) {
-      autoBattleBtn.textContent = "⏹ Automatisch stoppen";
+      autoBattleBtn.textContent = autoBattleButtonText();
       autoBattleBtn.classList.add("active");
       triggerAutoMove();
     } else {
-      autoBattleBtn.textContent = "🤖 Automatisch";
+      autoBattleBtn.textContent = autoBattleButtonText();
       autoBattleBtn.classList.remove("active");
       clearTimeout(autoBattleTimer!);
     }
@@ -2442,7 +2461,7 @@ function initEventListeners(): void {
     const depth = parseInt((e.target as HTMLInputElement).value) as
       1 | 2 | 3 | 4;
     setAIDepth(depth);
-    depthLabel.textContent = "KI: " + depthNames[depth];
+    depthLabel.textContent = `${t("aiDepthPrefix")}: ${depthName(depth)}`;
     saveSettings({ ...loadSettings(), aiDepth: depth });
   });
 
@@ -2473,7 +2492,7 @@ function initEventListeners(): void {
         "auto-battle-btn",
       ) as HTMLButtonElement | null;
       if (autoBtn) {
-        autoBtn.textContent = "🤖 Automatisch";
+        autoBtn.textContent = autoBattleButtonText();
         autoBtn.classList.remove("active");
       }
     }
@@ -2566,7 +2585,7 @@ function initEventListeners(): void {
         "auto-battle-btn",
       ) as HTMLButtonElement;
       if (autoBattleBtn) {
-        autoBattleBtn.textContent = "🤖 Automatisch";
+        autoBattleBtn.textContent = autoBattleButtonText();
         autoBattleBtn.classList.remove("active");
       }
       clearTimeout(autoBattleTimer!);
@@ -2640,7 +2659,7 @@ function initEventListeners(): void {
         "auto-battle-btn",
       ) as HTMLButtonElement;
       if (autoBattleBtn) {
-        autoBattleBtn.textContent = "🤖 Automatisch";
+        autoBattleBtn.textContent = autoBattleButtonText();
         autoBattleBtn.classList.remove("active");
       }
       clearTimeout(autoBattleTimer!);
@@ -3397,7 +3416,7 @@ function initEventListeners(): void {
       ?.addEventListener("click", () => {
         const hint = puzzleApi().requestHint();
         if (hint) {
-          showHintToast(`Zug: ${hint.san}`);
+          showHintToast(t("hintMove", { san: hint.san }));
         }
       });
 
@@ -3849,9 +3868,7 @@ function initEventListeners(): void {
         }
         break;
       case "?":
-        showHintToast(
-          "Tastatur: Pfeiltasten wählen ein Feld, Enter/Space zieht, D Dunkelmodus, Esc schließt, ? Hilfe",
-        );
+        showHintToast(t("keyboardHelp"));
         break;
     }
   });
@@ -4602,13 +4619,17 @@ function initEventListeners(): void {
     "language-select",
   ) as HTMLSelectElement | null;
   const initialLanguage = loadUiLanguage();
+  setUiLanguage(initialLanguage);
   applyStaticLanguage(initialLanguage);
+  refreshDynamicLanguageTexts();
   if (languageSelect) {
     languageSelect.value = initialLanguage;
     languageSelect.addEventListener("change", () => {
       const lang = parseUiLanguage(languageSelect.value);
       saveUiLanguage(lang);
+      setUiLanguage(lang);
       applyStaticLanguage(lang);
+      refreshDynamicLanguageTexts();
     });
   }
 

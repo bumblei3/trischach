@@ -135,6 +135,10 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "opt-play-as-fire": { de: "Ich spiele Feuer", en: "I play Fire" },
   "opt-play-as-water": { de: "Ich spiele Wasser", en: "I play Water" },
   "opt-play-as-nature": { de: "Ich spiele Natur", en: "I play Nature" },
+  status: { de: "Wähle eine Figur", en: "Select a piece" },
+  "faction-panel-fire-name": { de: "🔥 Feuer", en: "🔥 Fire" },
+  "faction-panel-water-name": { de: "🌊 Wasser", en: "🌊 Water" },
+  "faction-panel-nature-name": { de: "🌿 Natur", en: "🌿 Nature" },
 };
 
 interface AttrTexts {
@@ -297,17 +301,73 @@ export function applyStaticLanguage(
 ): void {
   for (const [id, entry] of Object.entries(STATIC_UI_TEXTS)) {
     const el = doc.getElementById(id);
-    if (el) el.textContent = entry[lang];
+    // Skip no-op writes: assigning textContent (even to the same value)
+    // can reset <option> selection in some DOM implementations.
+    if (el && el.textContent !== entry[lang]) el.textContent = entry[lang];
   }
   for (const [id, entry] of Object.entries(STATIC_UI_ATTRS)) {
     const el = doc.getElementById(id);
     if (!el) continue;
     const attrs = entry[lang];
-    if (attrs.title !== undefined) el.title = attrs.title;
-    if (attrs.ariaLabel !== undefined) {
+    if (attrs.title !== undefined && el.title !== attrs.title) {
+      el.title = attrs.title;
+    }
+    if (
+      attrs.ariaLabel !== undefined &&
+      el.getAttribute("aria-label") !== attrs.ariaLabel
+    ) {
       el.setAttribute("aria-label", attrs.ariaLabel);
     }
   }
   doc.documentElement.setAttribute("lang", lang);
   doc.title = DOCUMENT_TITLES[lang];
+}
+
+// ─── Dynamic texts (stage 2) ───────────────────────────────────────
+// Runtime-generated strings resolved through t() at render time.
+// Coach messages, combat-overlay sentences, menus, tutorial and
+// analysis texts stay German for now (next stages).
+
+let currentLanguage: UiLanguage = loadUiLanguage();
+
+export function setUiLanguage(lang: UiLanguage): void {
+  currentLanguage = lang;
+}
+
+export function getUiLanguage(): UiLanguage {
+  return currentLanguage;
+}
+
+export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
+  autoBattleStart: { de: "🤖 Automatisch", en: "🤖 Auto-play" },
+  autoBattleStop: { de: "⏹ Automatisch stoppen", en: "⏹ Stop auto-play" },
+  aiDepthPrefix: { de: "KI", en: "AI" },
+  depth1: { de: "Leicht", en: "Easy" },
+  depth2: { de: "Mittel", en: "Medium" },
+  depth3: { de: "Schwer", en: "Hard" },
+  depth4: { de: "Extrem", en: "Extreme" },
+  "faction-fire": { de: "Feuer 🔥", en: "Fire 🔥" },
+  "faction-water": { de: "Wasser 🌊", en: "Water 🌊" },
+  "faction-nature": { de: "Natur 🌿", en: "Nature 🌿" },
+  thinking: { de: "KI denkt…", en: "AI is thinking…" },
+  winner: { de: "🏆 {faction} hat gewonnen!", en: "🏆 {faction} wins!" },
+  hintMove: { de: "Zug: {san}", en: "Move: {san}" },
+  keyboardHelp: {
+    de: "Tastatur: Pfeiltasten wählen ein Feld, Enter/Space zieht, D Dunkelmodus, Esc schließt, ? Hilfe",
+    en: "Keyboard: arrow keys select a field, Enter/Space moves, D dark mode, Esc closes, ? help",
+  },
+  autoGamesLabel: { de: "🤖 Automatisch:", en: "🤖 Auto-played:" },
+};
+
+/** Resolve a dynamic text in the current UI language (key fallback). */
+export function t(key: string, params?: Record<string, string>): string {
+  const entry = DYNAMIC_UI_TEXTS[key];
+  if (!entry) return key;
+  let text = entry[currentLanguage];
+  if (params) {
+    for (const [name, value] of Object.entries(params)) {
+      text = text.replaceAll(`{${name}}`, value);
+    }
+  }
+  return text;
 }

@@ -14,6 +14,9 @@ import {
   loadUiLanguage,
   saveUiLanguage,
   applyStaticLanguage,
+  setUiLanguage,
+  getUiLanguage,
+  t,
   STATIC_UI_TEXTS,
   STATIC_UI_ATTRS,
   LANGUAGE_STORAGE_KEY,
@@ -28,6 +31,8 @@ beforeEach(() => {
     <button id="restart-btn"></button>
     <button id="rotate-btn"></button>
     <h2 id="settings-title"></h2>
+    <span id="status"></span>
+    <h2 id="faction-panel-fire-name"></h2>
     <svg id="board-svg"></svg>
   `;
   localStorage.removeItem(LANGUAGE_STORAGE_KEY);
@@ -35,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  setUiLanguage("de");
   applyStaticLanguage("de");
   localStorage.removeItem(LANGUAGE_STORAGE_KEY);
 });
@@ -85,6 +91,12 @@ describe("i18n: applyStaticLanguage", () => {
     expect(document.getElementById("settings-title")!.textContent).toBe(
       "⚙️ Settings",
     );
+    expect(document.getElementById("status")!.textContent).toBe(
+      "Select a piece",
+    );
+    expect(
+      document.getElementById("faction-panel-fire-name")!.textContent,
+    ).toBe("🔥 Fire");
     const rotate = document.getElementById("rotate-btn")!;
     expect(rotate.title).toBe("Rotate board (120°)");
     expect(rotate.getAttribute("aria-label")).toBe("Rotate board (120°)");
@@ -115,5 +127,24 @@ describe("i18n: applyStaticLanguage", () => {
       expect(htmlContent, id).toContain(`id="${id}"`);
     }
     expect(htmlContent).toContain('id="language-select"');
+  });
+});
+
+describe("i18n: dynamic texts (stage 2)", () => {
+  test("t() resolves by current language, with params and key fallback", () => {
+    expect(t("autoBattleStart")).toBe("🤖 Automatisch");
+    expect(t("autoGamesLabel")).toBe("🤖 Automatisch:");
+    expect(t("depth3")).toBe("Schwer");
+    setUiLanguage("en");
+    expect(getUiLanguage()).toBe("en");
+    expect(t("autoBattleStart")).toBe("🤖 Auto-play");
+    expect(t("autoBattleStop")).toBe("⏹ Stop auto-play");
+    expect(t("depth3")).toBe("Hard");
+    expect(t("faction-fire")).toBe("Fire 🔥");
+    expect(t("winner", { faction: t("faction-fire") })).toBe(
+      "🏆 Fire 🔥 wins!",
+    );
+    expect(t("hintMove", { san: "Qa1#" })).toBe("Move: Qa1#");
+    expect(t("unknown-key")).toBe("unknown-key");
   });
 });

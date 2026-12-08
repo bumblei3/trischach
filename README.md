@@ -154,7 +154,7 @@ npm run typecheck
 npm run lint
 ```
 
-- **1105 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
+- **1106 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
 - **47 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
@@ -261,9 +261,11 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
       `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
       (`puzzle.js` 4.4 KB, `replay.js` 3.6 KB gzip). `js/game.ts`/`js/opening-book.ts`
       sind weiterhin doppelt gebundelt (statisch + dynamisch).
-- [ ] **i18n** – Stufe 1 umgesetzt: Sprachschalter (Deutsch/English) für die
-      statischen UI-Texte + aria/title der Hauptbuttons, persistent im Browser
-      (`trischach-language`). Dynamische JS-Texte (Toasts, Menüs, Tutorial,
-      Analyse, Status-/Zugtexte) sind noch deutsch — nächste Stufen.
+- [ ] **i18n** – Stufe 1+2 umgesetzt: Sprachschalter (Deutsch/English) für die
+      statischen UI-Texte + aria/title der Hauptbuttons und die dynamischen
+      Kerntexte (Auto-Battle, KI-Tiefe, Zuganzeige/Fraktionen, Gewinner,
+      KI-denkt, Hilfe-/Puzzle-Toasts), persistent im Browser
+      (`trischach-language`). Übrige JS-Texte (Coach, Combat-Overlay, Menüs,
+      Tutorial, Analyse) sind noch deutsch — nächste Stufen.
 
 **Bewusst nicht geplant:** Online Multiplayer (WebRTC), Distributed Match Runner.
