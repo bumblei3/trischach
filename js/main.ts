@@ -445,7 +445,7 @@ function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
 function currentFeedbackContext(): FeedbackContext {
   const names = { fire: "Feuer", water: "Wasser", nature: "Natur" } as const;
   return {
-    version: "1.9.0",
+    version: "1.9.1",
     player: getStoredPlayerName() ?? undefined,
     mode: humanFaction ? `Solo ${names[humanFaction]}` : "Runde zu dritt",
     auto: autoBattleActive,

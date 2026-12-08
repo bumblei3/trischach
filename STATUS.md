@@ -1,7 +1,7 @@
-# trischach — Status (Stand: 2026-12-08)
+# trischach — Status (Stand: 2026-12-08, HEAD cacbc46 + v1.9.1-Release)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
-veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
+`main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
+veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.456 B).
 

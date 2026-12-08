@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-08
+
+### Fixed
+
+- **Neustart beendet den Replay-Modus** (73053d1): Nach dem Laden einer
+  TSPN-Partie oder einem Sprung in der Zugliste blieb die Replay-Leiste
+  sichtbar (`hideReplayControls` war definiert, aber nie gerufen) — die
+  Solo-KI war für den Rest der Sitzung blockiert und ein laufender
+  Playback-Timer steppte in die frische Partie. `restartGame()` blendet
+  die Leiste jetzt aus und löscht den Controller; die Step-Handler
+  guard-en gegen fehlende Controller. Dazu `cancelSoloSearch()` in
+  beiden Replay-Ladepfaden und die tote File-Input-Dublette entfernt.
+- **Matt-Puzzles spielbar gemacht** (d8857c4): Drei Verdrahtungsfehler —
+  ein zweiter, simpler FEN-Parser in `main.ts` las die ausgelieferten
+  Rich-FENs (mit Stück-IDs) als NaN-Koordinaten und rekonstruierte ein
+  leeres Brett für jedes Puzzle; der Klick-Handler suchte
+  `.cell`/`data-hex-key` statt `.hex-cell`/data-q/data-r, sodass
+  Zellklicks nie registrierten; korrekte Züge wurden nie aufs Brett
+  angewendet. Jetzt delegiert der Parser an `reconstructGameFromHash`,
+  Züge landen über `handleCellClick` auf dem Brett (Capture-Klick auf
+  den Verteidiger zählt als Zielklick), und der Fortschritt wird nach
+  jedem Zug gespeichert und nach einem Reload per „Fortsetzen"
+  wiederhergestellt (Prefix-Replay auf dem Brett).
+
+### Removed
+
+- **Toter Produktionscode entfernt** (1ceefee, cacbc46): `replayStep`,
+  `highlightCheck`/`clearCheck`, `animateMove`,
+  `playTick`/`playAIThinking`, `getCurrentMove`,
+  `setWorkerPersonality`, `createHex` und der per Konstruktion immer
+  leere Neutral-Bucket der RPS-Angriffs-Kategorisierung hatten keine
+  Produktions-Call-Sites mehr — nur Tests hielten sie am Leben.
+
 ## [1.9.0] - 2026-12-07
 
 ### Added
