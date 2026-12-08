@@ -798,10 +798,6 @@ export class ReplayController {
     return this.states[this.currentIndex + 1] ?? this.states[0]!;
   }
 
-  getCurrentMove(): MoveHistoryEntry | null {
-    return this.moveHistory[this.currentIndex] || null;
-  }
-
   canGoForward(): boolean {
     return this.currentIndex < this.moveHistory.length - 1;
   }

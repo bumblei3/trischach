@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.466 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.436 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1095/1095 (64 Files)       |
+| Unit-Tests | `npm test`               | 1086/1086 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 42/42                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.3% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.5 KB gzip  |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.4% Branch |
+| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1279,3 +1279,23 @@ cache-first braucht den Bump, damit installierte PWAs den Fix sehen).
 
 Gemessen: Unit 1095/1095 (64 Files), E2E 42/42, Coverage unverändert
 99,0 %/91,3 %, main.js 25.466 B gzip.
+
+## Toter Produktionscode entfernt, den nur Tests pinnen (2026-12-08, Cleanup)
+
+Dead-Function-Scan über `js/`: `replayStep` (main.ts — die Handler
+duplizieren die Logik selbst), `BoardRenderer.highlightCheck`/
+`clearCheck` (Produktion nutzt `highlightCells` mit derselben Klasse),
+`BoardRenderer.animateMove` (nie gerufen — Züge rendern via
+`renderPiece`), `SoundManager.playTick`/`playAIThinking`,
+`ReplayController.getCurrentMove`, `setWorkerPersonality` (der
+Nachrichtenpfad läuft über `applyIncomingPersonality`) und
+`types.createHex` hatten keine Produktions-Call-Sites mehr — nur Tests
+hielten sie am Leben. Entfernt samt der 9 pinenden Tests; die
+Check-Highlight-Abdeckung läuft unverändert über
+`highlightCells`/`clearHighlights`. UI-Versprechen (Hilfe-Toast,
+Promotion-Tasten), Schatten-`let`-Scan, Storage-Keys und
+E2E-Discovery (42 Tests in 16 Files) gegeneinander geprüft: keine
+Lücke gefunden.
+
+Gemessen: Unit 1086/1086 (64 Files), E2E 42/42, Coverage 99,0 %/91,4 %,
+main.js 25.436 B gzip. SW-Cache v8.

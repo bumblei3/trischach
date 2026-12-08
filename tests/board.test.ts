@@ -287,32 +287,6 @@ describe("BoardRenderer (DOM)", () => {
     ).toBe(true);
   });
 
-  test("animateMove transforms piece element", async () => {
-    renderer.render();
-    const piece: Piece = {
-      id: "test_piece",
-      type: "pawn",
-      faction: FACTION.FIRE,
-      pos: new Hex(0, 0),
-      symbol: "P",
-      alive: true,
-      hasMoved: false,
-    };
-    renderer.renderPiece(piece);
-
-    const p1 = renderer.animateMove(piece, new Hex(0, 0), new Hex(1, 1));
-    expect(p1).toBeInstanceOf(Promise);
-    await p1;
-
-    // test unknown piece
-    const p2 = await renderer.animateMove(
-      { id: "unknown", pos: new Hex(0, 0) },
-      new Hex(0, 0),
-      new Hex(1, 1),
-    );
-    expect(p2).toBeUndefined();
-  });
-
   test("constructor seeds 66 cells and starts at rotation 0", () => {
     expect(renderer.cells.size).toBe(66);
     expect(renderer.currentRotation).toBe(0);
@@ -325,17 +299,6 @@ describe("BoardRenderer (DOM)", () => {
     // negative wraps via CSS but the stored value is kept as given
     renderer.setRotation(-120);
     expect(renderer.currentRotation).toBe(-120);
-  });
-
-  test("highlightCheck and clearCheck toggle the check class", () => {
-    renderer.render();
-    const cells = Array.from(renderer.cells.values());
-    const cell0 = cells[0]!;
-    renderer.highlightCheck(cell0.hex);
-    const el = renderer.hexElements.get(cell0.hex.key)!;
-    expect(el.polygon.classList.contains("highlight-check")).toBe(true);
-    renderer.clearCheck();
-    expect(el.polygon.classList.contains("highlight-check")).toBe(false);
   });
 
   test("renderPiece warns and skips when board-group is missing", () => {
@@ -563,11 +526,10 @@ describe("BoardRenderer — highlight / animate edge cases", () => {
     renderer.render();
   });
 
-  test("highlightCells / highlightCheck are safe with an unknown hex", () => {
+  test("highlightCells is safe with an unknown hex", () => {
     const ghost = new Hex(99, 99);
     // should not throw and should be a no-op
     expect(() => renderer.highlightCells([ghost])).not.toThrow();
-    expect(() => renderer.highlightCheck(ghost)).not.toThrow();
   });
 
   test("highlightCells default class is highlight-move", () => {
@@ -590,15 +552,6 @@ describe("BoardRenderer — highlight / animate edge cases", () => {
     // happy-dom may not route the listener the same way; fall back to direct call
     renderer.onCellClick(cell.hex, cell);
     expect(onCellClick).toHaveBeenCalled();
-  });
-
-  test("animateMove resolves undefined for an unknown piece id", async () => {
-    const result = await renderer.animateMove(
-      { id: "does-not-exist", pos: new Hex(0, 0) },
-      new Hex(0, 0),
-      new Hex(1, 1),
-    );
-    expect(result).toBeUndefined();
   });
 
   test("_onTouchMove bails out when a touch was lifted mid-gesture (≠2 touches)", () => {

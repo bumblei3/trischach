@@ -1,7 +1,7 @@
 /**
  * board-render.test.js — focused tests for BoardRenderer rendering/state
  * methods (renderPiece, setRotation, highlightCells, clearHighlights,
- * selectCell, highlightCheck, removePiece, animateMove). These exercise the
+ * selectCell, removePiece). These exercise the
  * DOM-building branches that the rotate-gesture tests do not cover, with
  * real DOM assertions rather than "does not throw" only.
  */
@@ -84,29 +84,12 @@ describe("BoardRenderer — rendering & state", () => {
     expect(el.polygon.classList.contains("selected")).toBe(false);
   });
 
-  test("highlightCheck adds highlight-check to the king's hex", () => {
-    const cell = Array.from(renderer.cells.values())[5]!;
-    renderer.highlightCheck(cell.hex);
-    const el = renderer.hexElements.get(cell.hex.key)!;
-    expect(el.polygon.classList.contains("highlight-check")).toBe(true);
-  });
-
   test("removePiece deletes the piece element from the DOM", () => {
     const p = makePiece("p2", FACTION.WATER, 1, 1, "♟");
     renderer.renderPiece(p);
     expect(renderer.pieceElements.has(p.id)).toBe(true);
     renderer.removePiece(p.id);
     expect(renderer.pieceElements.has(p.id)).toBe(false);
-  });
-
-  test("animateMove updates the piece group transform to the target pixel", async () => {
-    const p = makePiece("p3", FACTION.NATURE, 0, 0, "♘");
-    renderer.renderPiece(p);
-    const target = new Hex(1, 0);
-    await renderer.animateMove(p, p.pos, target);
-    const el = renderer.pieceElements.get(p.id)!.element;
-    const t = el.getAttribute("transform");
-    expect(t).toContain("translate(");
   });
 
   test("renderPiece re-renders an existing piece id without leaking elements", () => {

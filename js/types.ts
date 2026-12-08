@@ -24,10 +24,6 @@ export interface Hex {
 
 export const Hex = HexClass;
 
-export function createHex(q: number, r: number): Hex {
-  return new Hex(q, r);
-}
-
 // ─── Factions & RPS ────────────────────────────────────────────────
 
 export type Faction = "fire" | "water" | "nature";

@@ -114,14 +114,6 @@ export class SoundManager {
     });
   }
 
-  playTick(): void {
-    this._playTone(1200, "sine", 0.05, 0.03);
-  }
-
-  playAIThinking(): void {
-    this._playTone(200, "sine", 0.08, 0.02);
-  }
-
   playPromotion(): void {
     const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 – shorter triumphant arpeggio
     notes.forEach((f, i) => {

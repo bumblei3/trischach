@@ -832,14 +832,6 @@ describe("Replay: ReplayController", () => {
     controller.next();
     expect(controller.getCurrentMoveNumber()).toBe(2);
   });
-
-  test("getCurrentMove returns correct move", () => {
-    const controller = new ReplayController(mockGame, moveHistory);
-    expect(controller.getCurrentMove()).toBeNull();
-
-    controller.next();
-    expect(controller.getCurrentMove()).toBe(moveHistory[0]);
-  });
 });
 
 describe("Replay: cloneGameState", () => {

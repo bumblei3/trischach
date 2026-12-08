@@ -2756,19 +2756,6 @@ function initEventListeners(): void {
     clearReplayAnalysis();
   }
 
-  function replayStep(delta: number): void {
-    const controller = window.replayController;
-    if (!controller) return;
-
-    if (delta > 0) controller.next();
-    else controller.previous();
-
-    const state = controller.getCurrentState();
-    if (state) applyGameState(state);
-
-    updateReplayUI();
-  }
-
   function replayPlay(): void {
     stopReplayPlay();
     const controller = window.replayController;

@@ -210,10 +210,6 @@ let _workerPersonality = "balanced";
 export function getWorkerPersonality(): string {
   return _workerPersonality;
 }
-export function setWorkerPersonality(p: string): void {
-  _workerPersonality = p;
-}
-
 const KNOWN_PERSONALITIES: ReadonlySet<string> = new Set([
   "balanced",
   "aggressive",

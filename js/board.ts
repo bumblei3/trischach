@@ -530,17 +530,6 @@ export class BoardRenderer {
   }
 
   /**
-   * Highlights a king that is in check by adding the 'highlight-check' class to its hex cell.
-   * @param kingHex - The hex position of the king in check
-   */
-  public highlightCheck(kingHex: Hex): void {
-    const e = this.hexElements.get(kingHex.key);
-    if (e) {
-      e.polygon.classList.add("highlight-check");
-    }
-  }
-
-  /**
    * Highlights the from/to hexes of the last played move (persistent, subtle).
    * Pass null to clear the marker.
    */
@@ -586,12 +575,6 @@ export class BoardRenderer {
     for (const [, e] of this.hexElements) {
       e.polygon.classList.remove("highlight-preview-move");
       e.polygon.classList.remove("highlight-preview-attack");
-    }
-  }
-
-  public clearCheck(): void {
-    for (const [, e] of this.hexElements) {
-      e.polygon.classList.remove("highlight-check");
     }
   }
 
@@ -690,29 +673,6 @@ export class BoardRenderer {
         (txt as HTMLElement).style.transform =
           `rotate(${-this.currentRotation}deg)`;
       });
-  }
-
-  public async animateMove(
-    piece: { id: string; pos: Hex },
-    _from: Hex,
-    to: Hex,
-  ): Promise<void> {
-    const el = this.pieceElements.get(piece.id);
-    if (!el) return;
-    // Figurenbeschreibung der Zielzelle mitgeben, sonst zeigt das aria-label
-    // die Figur weiter auf der Herkunftszelle.
-    const label = this._cellPieceLabels.get(el.hexKey);
-    if (label) {
-      this._cellPieceLabels.delete(el.hexKey);
-      this._refreshCellLabel(el.hexKey);
-      this._cellPieceLabels.set(to.key, label);
-      this._refreshCellLabel(to.key);
-      el.hexKey = to.key;
-    }
-    const tp = hexToPixel(to, this.hexSize);
-    el.element.style.transition = "transform 0.3s ease";
-    el.element.setAttribute("transform", `translate(${tp.x},${tp.y})`);
-    return new Promise((r) => setTimeout(r, 320));
   }
 
   private _addDefs(defs: SVGDefsElement): void {

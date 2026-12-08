@@ -312,16 +312,6 @@ describe("Sound System", () => {
     expect(globalThis.AudioContext).toHaveBeenCalled();
   });
 
-  test("playTick creates sound nodes", () => {
-    sounds.playTick();
-    expect(globalThis.AudioContext).toHaveBeenCalled();
-  });
-
-  test("playAIThinking creates sound nodes", () => {
-    sounds.playAIThinking();
-    expect(globalThis.AudioContext).toHaveBeenCalled();
-  });
-
   test("playError creates sound nodes", () => {
     vi.useFakeTimers();
     sounds.playError();

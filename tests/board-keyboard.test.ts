@@ -141,20 +141,4 @@ describe("Board cell aria-labels (screenreader piece info)", () => {
     renderer.removePiece("kb-piece");
     expect(cellEl(0, 6).getAttribute("aria-label")).toBe("Hex 0,6 (Feuer)");
   });
-
-  test("animateMove carries the piece label to the target cell", async () => {
-    const piece = makePiece(new Hex(0, 6));
-    renderer.renderPiece(piece);
-    const done = renderer.animateMove(
-      { id: piece.id, pos: piece.pos },
-      piece.pos,
-      new Hex(0, 5),
-    );
-    // Das Label wechselt synchron mit dem Zug, nicht erst nach der Animation.
-    expect(cellEl(0, 5).getAttribute("aria-label")).toBe(
-      "Hex 0,5, Feuer König",
-    );
-    expect(cellEl(0, 6).getAttribute("aria-label")).toBe("Hex 0,6 (Feuer)");
-    await done;
-  });
 });
