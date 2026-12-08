@@ -86,4 +86,42 @@ test.describe("Move-log jump to replay", () => {
     const moveInfo = page.locator("#replay-move-info");
     await expect(moveInfo).toContainText("Zug 0 /");
   });
+
+  test("Neustart nach Replay-Sprung blendet die Replay-Controls wieder aus", async ({
+    page,
+  }) => {
+    // Play at least one move so the log has a jump target.
+    const feuerPieces = page.locator("#board-svg .piece-fire");
+    const count = await feuerPieces.count();
+    expect(count).toBeGreaterThan(0);
+
+    let moved = false;
+    for (let i = 0; i < count && !moved; i++) {
+      const piece = feuerPieces.nth(i);
+      await piece.click({ force: true });
+      await page.waitForTimeout(300);
+      const highlights = page.locator("#board-svg .highlight-move");
+      if ((await highlights.count()) > 0) {
+        await highlights.first().click({ force: true });
+        moved = true;
+        break;
+      }
+      await piece.click({ force: true });
+      await page.waitForTimeout(100);
+    }
+    expect(moved).toBe(true);
+    await page.waitForTimeout(500);
+
+    // Jump into replay — controls become visible.
+    await page.locator("#move-log .move-entry").first().click();
+    await page.waitForTimeout(500);
+    await expect(page.locator("#replay-controls")).toBeVisible();
+
+    // Neustart starts a fresh game: the replay bar of the old loaded
+    // game must disappear (it also blocked the solo AI via
+    // soloUiBlocked while visible).
+    await page.click("#restart-btn");
+    await expect(page.locator("#replay-controls")).toBeHidden();
+    await expect(page.locator("#turn-indicator")).toContainText("Feuer");
+  });
 });

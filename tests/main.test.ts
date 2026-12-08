@@ -458,6 +458,39 @@ describe("Main UI & Events", () => {
     }
   });
 
+  test("exactly one file input exists after init", async () => {
+    await import("../js/main.ts");
+    // A dead module-level duplicate used to shadow the functional
+    // input created in initEventListeners (the load handler listens
+    // on the latter; the former was never wired to anything).
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(1);
+  });
+
+  test("Neustart beendet den Replay-Modus (Controls weg, Controller gelöscht)", async () => {
+    await import("../js/main.ts");
+    // Vorgeladene Replay-Partie simulieren: Leiste sichtbar + Controller
+    // gesetzt (Zustand nach showReplayControls + TSPN-Load).
+    const controls = byId("replay-controls");
+    controls.style.display = "flex";
+    const next = vi.fn();
+    const win = window as unknown as { replayController?: unknown };
+    win.replayController = { next };
+
+    byId("restart-btn").click();
+
+    // Der frische Spielstand darf nicht im Replay-Modus stecken: eine
+    // sichtbare Leiste blockierte über soloUiBlocked() die Solo-KI
+    // dauerhaft, ein alter Controller würde weiter in die frische
+    // Partie steppen.
+    expect(controls.style.display).toBe("none");
+    expect(win.replayController).toBeUndefined();
+
+    // Ein (programmatischer) Klick auf die versteckten Replay-Buttons
+    // darf weder werfen noch den alten Controller anstoßen.
+    byId("replay-next").click();
+    expect(next).not.toHaveBeenCalled();
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

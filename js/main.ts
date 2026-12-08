@@ -568,12 +568,6 @@ const darkModeBtn = document.getElementById(
   "darkmode-btn",
 ) as HTMLButtonElement;
 
-const fileInput = document.createElement("input");
-fileInput.type = "file";
-fileInput.accept = ".tspn,text/plain";
-fileInput.style.display = "none";
-document.body.appendChild(fileInput);
-
 const personalitySelect = document.getElementById(
   "personality-select",
 ) as HTMLSelectElement;
@@ -2293,6 +2287,17 @@ function restartGame(): void {
   ) as HTMLElement | null;
   if (analysisPanel) analysisPanel.hidden = true;
   if (analysisText) analysisText.textContent = "–";
+  // Replay-Modus beenden: Die Replay-Leiste gehört zur geladenen Partie,
+  // nicht zur frischen. Bliebe sie sichtbar (display:flex), blockierte
+  // soloUiBlocked() die Solo-KI für den Rest der Sitzung, und der alte
+  // ReplayController würde weiter in die frische Partie steppen. Den
+  // Controller löschen lässt auch den Playback-Timer stoppen (sein
+  // Guard wirft bei fehlendem Controller aus).
+  const replayControls = document.getElementById(
+    "replay-controls",
+  ) as HTMLElement | null;
+  if (replayControls) replayControls.style.display = "none";
+  window.replayController = undefined;
   for (const p of game.getAlivePieces()) renderer.renderPiece(p);
   for (const fac of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
     const el = document.getElementById(`panel-${fac}`);
@@ -2558,6 +2563,7 @@ function initEventListeners(): void {
       const { game: replayGame, controller: replayController } =
         reconstructGameFromTSPN(parsed, GameCtor, renderer.cells);
 
+      cancelSoloSearch();
       autoBattleActive = false;
       const autoBattleBtn = document.getElementById(
         "auto-battle-btn",
@@ -2631,6 +2637,7 @@ function initEventListeners(): void {
       const { game: replayGame, controller: replayController } =
         reconstructGameFromTSPN(parsed, GameCtor, renderer.cells);
 
+      cancelSoloSearch();
       autoBattleActive = false;
       const autoBattleBtn = document.getElementById(
         "auto-battle-btn",
@@ -2664,12 +2671,6 @@ function initEventListeners(): void {
   function showReplayControls(): void {
     const replayControls = document.getElementById("replay-controls");
     if (replayControls) replayControls.style.display = "flex";
-  }
-
-  function hideReplayControls(): void {
-    const replayControls = document.getElementById("replay-controls");
-    if (replayControls) replayControls.style.display = "none";
-    clearReplayAnalysis();
   }
 
   function clearReplayAnalysis(): void {
@@ -2888,14 +2889,16 @@ function initEventListeners(): void {
   ) as HTMLInputElement;
 
   replayFirst?.addEventListener("click", () => {
-    const controller = window.replayController as ReplayController;
+    const controller = window.replayController;
+    if (!controller) return;
     controller.goToStart();
     applyGameState(controller.getCurrentState());
     updateReplayUI();
   });
 
   replayPrev?.addEventListener("click", () => {
-    const controller = window.replayController as ReplayController;
+    const controller = window.replayController;
+    if (!controller) return;
     controller.previous();
     applyGameState(controller.getCurrentState());
     updateReplayUI();
@@ -2910,14 +2913,16 @@ function initEventListeners(): void {
   });
 
   replayNext?.addEventListener("click", () => {
-    const controller = window.replayController as ReplayController;
+    const controller = window.replayController;
+    if (!controller) return;
     controller.next();
     applyGameState(controller.getCurrentState());
     updateReplayUI();
   });
 
   replayLast?.addEventListener("click", () => {
-    const controller = window.replayController as ReplayController;
+    const controller = window.replayController;
+    if (!controller) return;
     controller.goToEnd();
     applyGameState(controller.getCurrentState());
     updateReplayUI();

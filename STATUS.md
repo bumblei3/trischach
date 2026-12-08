@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD e5b471c + Coverage-Runde)
+# trischach — Status (Stand: 2026-12-08)
 
 `main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.454 B).
+`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.466 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1093/1093 (64 Files)       |
-| E2E        | `npm run test:e2e`       | 41/41                      |
+| Unit-Tests | `npm test`               | 1095/1095 (64 Files)       |
+| E2E        | `npm run test:e2e`       | 42/42                      |
 | Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.3% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.5 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1251,3 +1251,31 @@ alles ab. Der Bestands-Test ist auf den Spec-Vertrag umgeschrieben:
 Dismiss → Button weg, zweiter Klick ist No-op (Prompt-Zähler bleibt 1).
 
 Gemessen: Unit 1089/1089 (64 Files), E2E 41/41, main.js 25.454 B gzip.
+
+## Replay-Exit beim Neustart + tote Replay-Verdrahtungen (2026-12-08, Bugfix)
+
+Nach dem Laden einer TSPN-Partie (oder Sprung in der Zugliste) blieb die
+Replay-Leiste für immer sichtbar: `hideReplayControls()` war definiert,
+aber nie gerufen, und `restartGame()` blendete sie nicht aus. Folgen:
+Die sichtbare Leiste (`display:flex`) ließ `soloUiBlocked()` die Solo-KI
+für den Rest der Sitzung blockieren, und ein laufender
+Replay-Playback-Timer steppte den alten Controller weiter in die frische
+Partie.
+
+Jetzt beendet `restartGame()` den Replay-Modus (Leiste aus,
+`window.replayController` gelöscht — der Timer stoppt über seinen
+`!c`-Guard), die vier Step-Handler (Erste/Zurück/Weiter/Letzte) guard-en
+gegen fehlenden Controller wie die Export-Handler, und die tote
+`hideReplayControls()`-Funktion ist entfernt. Daneben:
+`cancelSoloSearch()` in beiden Replay-Ladepfaden (wie bei Restart/Undo)
+und die tote Modul-Dublette des File-Inputs entfernt — nur das
+verdrahtete Input in `initEventListeners` bleibt.
+
+Abgesichert per Mutationsprobe (beide neuen Unit-Tests ohne Fix rot):
+exakt ein File-Input nach Init; Neustart versteckt die Leiste, löscht
+den Controller, Klick auf Replay-Weiter danach ist No-op. E2E: Sprung →
+Neustart → Controls versteckt. SW-Cache v7 (Deploy bei Push auf main;
+cache-first braucht den Bump, damit installierte PWAs den Fix sehen).
+
+Gemessen: Unit 1095/1095 (64 Files), E2E 42/42, Coverage unverändert
+99,0 %/91,3 %, main.js 25.466 B gzip.
