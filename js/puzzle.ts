@@ -55,6 +55,8 @@ export interface PuzzleState {
   isComplete: boolean;
   isFailed: boolean;
   hintUsed: boolean;
+  /** Only present in the persisted progress blob (see saveProgress). */
+  currentPuzzleId?: string;
   expectedMove?: PuzzleMove;
 }
 
@@ -546,14 +548,17 @@ export function makePuzzleMove(
       );
       updateSessionStats(true, elapsedSeconds);
       if (hintsUsed) bumpHintsUsed();
+      saveProgress();
       return { correct: true, gameOver: true };
     }
 
+    saveProgress();
     return { correct: true, gameOver: false };
   } else {
     puzzleState.isFailed = true;
     updatePuzzleStats(false);
     updateSessionStats(false, 0);
+    saveProgress();
     return { correct: false, expectedMove, gameOver: false };
   }
 }
@@ -571,6 +576,7 @@ function bumpHintsUsed(): void {
 export function requestHint(): PuzzleMove | null {
   if (!puzzleState.currentPuzzle || puzzleState.isComplete) return null;
   puzzleState.hintUsed = true;
+  saveProgress();
   return (
     puzzleState.currentPuzzle.solution[puzzleState.currentMoveIndex] || null
   );
@@ -584,6 +590,7 @@ export function resetPuzzle(): void {
     puzzleState.isComplete = false;
     puzzleState.isFailed = false;
     puzzleState.hintUsed = false;
+    saveProgress();
   }
 }
 
@@ -597,6 +604,9 @@ export function abandonPuzzle(): void {
     isFailed: false,
     hintUsed: false,
   };
+  // Persist the cleared state, otherwise a reload would resurrect the
+  // abandoned puzzle from the previous saveProgress blob.
+  saveProgress();
 }
 
 // ─── Persistence ──────────────────────────────────────────────────────────
@@ -633,6 +643,10 @@ export function saveProgress(): void {
   try {
     const progress = {
       currentPuzzleId: puzzleState.currentPuzzle?.id,
+      // The full puzzle rides along so a reload can restore even when
+      // the puzzle is not in the localStorage pool (shipped/daily
+      // puzzles live in puzzles.json / the daily cache, not loadPuzzles).
+      puzzle: puzzleState.currentPuzzle ?? undefined,
       currentMoveIndex: puzzleState.currentMoveIndex,
       userMoves: puzzleState.userMoves,
       startTime: puzzleState.startTime,
@@ -655,8 +669,17 @@ export function loadProgress(): PuzzleState | null {
     const r = raw as Record<string, unknown>;
     const index = Number(r.currentMoveIndex);
     const start = Number(r.startTime);
+    const storedPuzzle =
+      r.puzzle &&
+      typeof r.puzzle === "object" &&
+      !Array.isArray(r.puzzle) &&
+      typeof (r.puzzle as Puzzle).id === "string" &&
+      typeof (r.puzzle as Puzzle).fen === "string" &&
+      Array.isArray((r.puzzle as Puzzle).solution)
+        ? (r.puzzle as Puzzle)
+        : null;
     return {
-      currentPuzzle: null,
+      currentPuzzle: storedPuzzle,
       currentMoveIndex:
         Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0,
       userMoves: Array.isArray(r.userMoves) ? r.userMoves : [],
@@ -672,6 +695,40 @@ export function loadProgress(): PuzzleState | null {
     console.warn("Failed to load puzzle progress:", e);
   }
   return null;
+}
+
+/**
+ * Restores an in-progress puzzle from storage after a page reload.
+ * Returns the puzzle (and sets puzzleState) or null when there is
+ * nothing resumable: nothing stored, already complete/failed, the
+ * puzzle is gone, or the saved index is outside the solution.
+ * userMoves are re-derived from the solution prefix — makePuzzleMove
+ * only ever pushes solution entries, so the prefix IS the move list.
+ */
+export function restorePuzzleProgress(): Puzzle | null {
+  const saved = loadProgress();
+  if (!saved || saved.isComplete || saved.isFailed) return null;
+  const puzzle =
+    saved.currentPuzzle ??
+    (saved.currentPuzzleId
+      ? (loadPuzzles().find((p) => p.id === saved.currentPuzzleId) ?? null)
+      : null);
+  if (!puzzle || !Array.isArray(puzzle.solution)) return null;
+  const index = saved.currentMoveIndex;
+  if (index < 0 || index >= puzzle.solution.length) return null;
+  puzzleState = {
+    currentPuzzle: puzzle,
+    currentMoveIndex: index,
+    userMoves: puzzle.solution.slice(0, index),
+    startTime: saved.startTime > 0 ? saved.startTime : Date.now(),
+    isComplete: false,
+    isFailed: false,
+    hintUsed: saved.hintUsed,
+    ...(saved.currentPuzzleId
+      ? { currentPuzzleId: saved.currentPuzzleId }
+      : {}),
+  };
+  return puzzle;
 }
 
 function updatePuzzleStats(solved: boolean): void {

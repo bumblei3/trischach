@@ -3098,7 +3098,12 @@ function initEventListeners(): void {
         }
       });
 
-    // Check for saved progress
+    // Check for saved progress. After a reload the in-memory state is
+    // empty — restore it from storage first so "Fortsetzen" survives a
+    // page reload, not just closing the overlay.
+    if (!puzzleApi().getPuzzleState().currentPuzzle) {
+      puzzleApi().restorePuzzleProgress();
+    }
     const state = puzzleApi().getPuzzleState();
     if (state.currentPuzzle) {
       (
@@ -3277,9 +3282,37 @@ function initEventListeners(): void {
     Object.assign(testGame, gameFromFen);
     testGame.clearUndoStack(); // No undo in puzzle mode
 
-    // Fresh open resets progress; "Fortsetzen" keeps in-memory puzzle state.
+    // Fresh open resets progress; "Fortsetzen" keeps puzzle state and
+    // replays the already-played solution moves onto the board so the
+    // position matches the saved move index.
     if (!options.resume) {
       puzzleApi().loadPuzzle(puzzle);
+    } else {
+      const resumeState = puzzleApi().getPuzzleState();
+      if (resumeState.currentPuzzle && resumeState.currentMoveIndex > 0) {
+        const upto = Math.min(
+          resumeState.currentMoveIndex,
+          puzzle.solution.length,
+        );
+        let resumedOk = true;
+        for (let i = 0; i < upto; i++) {
+          if (!applyPuzzleSolutionMove(testGame, puzzle.solution[i]!)) {
+            resumedOk = false;
+            break;
+          }
+        }
+        if (!resumedOk) {
+          // Saved index does not match this position (stale progress):
+          // restart from the initial position instead of a half-applied
+          // board whose state disagrees with puzzleState.
+          const fresh = await deserializePuzzleFEN(puzzle.fen);
+          if (fresh) {
+            Object.assign(testGame, fresh);
+            testGame.clearUndoStack();
+          }
+          puzzleApi().loadPuzzle(puzzle);
+        }
+      }
     }
     puzzleGame = testGame;
     const state = puzzleApi().getPuzzleState();
@@ -3419,61 +3452,33 @@ function initEventListeners(): void {
     ).style.width = `${progress}%`;
   }
 
+  /** Applies one solution move to the puzzle game via the real move path. */
+  function applyPuzzleSolutionMove(pg: Game, move: PuzzleMove): boolean {
+    const piece = pg.getAlivePieces().find((p) => p.id === move.pieceId);
+    if (!piece) return false;
+    pg.handleCellClick(piece.pos);
+    const result = pg.handleCellClick(new Hex(move.to.q, move.to.r));
+    if (!result || !result.piece) return false;
+    // PuzzleMove carries no promotion choice (pre-existing data model);
+    // queen matches the fallback used by auto-battle/solo moves.
+    if (pg.pendingPromotion) {
+      pg.completePromotion("queen");
+    }
+    return true;
+  }
+
   function handlePuzzleBoardClick(event: MouseEvent, pg: Game): void {
     if (!pg || puzzleApi().getPuzzleState().isComplete) return;
 
-    // Find clicked hex from SVG coordinates
-    const svg = event.target as SVGElement;
-    const boardGroup = svg.closest("#board-group") as SVGGElement;
+    const target = event.target as SVGGElement;
+    const boardGroup = target.closest("#board-group") as SVGGElement;
     if (!boardGroup) return;
 
-    // Get click coordinates relative to SVG
-    const svgEl = document.getElementById(
-      "puzzle-board-svg",
-    ) as unknown as SVGSVGElement;
-    const rect = svgEl.getBoundingClientRect();
-    const clientX = event.clientX - rect.left;
-    const clientY = event.clientY - rect.top;
-
-    // Find hex under click (simplified - use renderer's hit testing)
-    // For now, we'll use a simpler approach: check which piece was clicked
-    const target = event.target as SVGGElement;
-    const pieceEl = target.closest(".piece") as SVGGElement;
-    const cellEl = target.closest(".cell") as SVGGElement;
-
-    if (pieceEl) {
-      const pieceId = pieceEl.getAttribute("data-piece-id");
-      if (!pieceId) return;
-
-      const piece = pg.getAlivePieces().find((p) => p.id === pieceId);
-      if (!piece) return;
-
+    const attemptMove = (targetHex: Hex): void => {
       const state = puzzleApi().getPuzzleState();
-      if (state.currentMoveIndex >= state.currentPuzzle!.solution.length)
-        return;
-
-      const expectedMove =
-        state.currentPuzzle!.solution[state.currentMoveIndex]!;
-
-      if (pieceId === expectedMove.pieceId) {
-        // Correct piece selected, now wait for target click
-        pg.handleCellClick(piece.pos); // Select the piece
-        showSelectionHighlights(piece);
-      }
-    } else if (cellEl) {
-      const hexKey = cellEl.getAttribute("data-hex-key");
-      if (!hexKey) return;
-
-      const parts = hexKey.split(",");
-      const q = Number(parts[0]);
-      const r = Number(parts[1]);
-      const targetHex = new Hex(q, r);
-
-      // Try to make the move
-      const expectedMove =
-        puzzleApi().getPuzzleState().currentPuzzle!.solution[
-          puzzleApi().getPuzzleState().currentMoveIndex
-        ]!;
+      if (!state.currentPuzzle) return;
+      const expectedMove = state.currentPuzzle.solution[state.currentMoveIndex];
+      if (!expectedMove) return;
       const result = puzzleApi().makePuzzleMove(
         pg,
         expectedMove.pieceId,
@@ -3481,10 +3486,12 @@ function initEventListeners(): void {
       );
 
       if (result.correct) {
-        // Move was correct
+        // Move was correct — also apply it to the board: makePuzzleMove
+        // only advances puzzleState, the pieces never moved without this.
         sounds.playMove();
+        applyPuzzleSolutionMove(pg, expectedMove);
         const move = pg.moveHistory[pg.moveHistory.length - 1]!;
-        addToLog(move);
+        if (move) addToLog(move);
         puzzleGame
           ?.getAlivePieces()
           .forEach((p) => puzzleRenderer?.renderPiece(p));
@@ -3505,8 +3512,48 @@ function initEventListeners(): void {
         sounds.playError();
         showPuzzleResult(false, puzzleApi().getPuzzleState().currentPuzzle!);
       }
+    };
+
+    const pieceEl = target.closest(".piece") as SVGGElement;
+    if (pieceEl) {
+      const pieceId = pieceEl.getAttribute("data-piece-id");
+      if (!pieceId) return;
+
+      const piece = pg.getAlivePieces().find((p) => p.id === pieceId);
+      if (!piece) return;
+
+      const state = puzzleApi().getPuzzleState();
+      if (state.currentMoveIndex >= state.currentPuzzle!.solution.length)
+        return;
+
+      const expectedMove =
+        state.currentPuzzle!.solution[state.currentMoveIndex]!;
+
+      if (pieceId === expectedMove.pieceId) {
+        // Correct piece selected, now wait for target click
+        pg.handleCellClick(piece.pos); // Select the piece
+        showSelectionHighlights(piece);
+      } else if (
+        piece.pos.q === expectedMove.to.q &&
+        piece.pos.r === expectedMove.to.r
+      ) {
+        // Clicked the defender standing on the target hex — that is the
+        // capture click, not a piece selection.
+        attemptMove(piece.pos);
+      }
+      pg._rebuildOccupiedMap();
+      return;
     }
 
+    // Board cells are .hex-cell groups carrying data-q/data-r (the old
+    // ".cell"/data-hex-key lookup never matched, so cell clicks — and
+    // thus every puzzle move — silently did nothing).
+    const cellEl = target.closest(".hex-cell") as SVGGElement;
+    if (!cellEl) return;
+    const q = Number(cellEl.dataset.q);
+    const r = Number(cellEl.dataset.r);
+    if (!Number.isFinite(q) || !Number.isFinite(r)) return;
+    attemptMove(new Hex(q, r));
     pg._rebuildOccupiedMap();
   }
 
@@ -3601,44 +3648,12 @@ function initEventListeners(): void {
 
   async function deserializePuzzleFEN(fen: string): Promise<Game | null> {
     try {
-      const [piecesStr, factionIdxStr] = fen.split("#");
-      const factionIdx = parseInt(factionIdxStr ?? "0", 10);
-
-      const game = await createGame();
-      const cells = generateBoard();
-      game.init(cells);
-
-      for (const p of game.pieces) p.alive = false;
-
-      if (piecesStr) {
-        const pieceEntries = piecesStr.split("|");
-        for (const entry of pieceEntries) {
-          if (!entry) continue;
-          const factionChar = entry[0];
-          const typeChar = entry[1];
-          const coords = entry.slice(2).split(",");
-          const q = Number(coords[0]);
-          const r = Number(coords[1]);
-
-          const faction =
-            factionChar === "F"
-              ? "fire"
-              : factionChar === "W"
-                ? "water"
-                : "nature";
-          const piece = game.pieces.find(
-            (p) => p.faction === faction && p.pos.q === q && p.pos.r === r,
-          );
-          if (piece) piece.alive = true;
-        }
-      }
-
-      game.currentFactionIdx = factionIdx % 3;
-      const factions = ["fire", "water", "nature"] as const;
-      game.currentFaction = factions[game.currentFactionIdx] as Faction;
-      game._rebuildOccupiedMap();
-
-      return game;
+      // Shipped/daily FENs use the rich hash format with explicit piece
+      // ids ("Frfire_rook_0:-7,7|...#1"). puzzle.ts parses both that and
+      // the simple format; a local parser here reconstructed an EMPTY
+      // board for every shipped puzzle (coords parsed as NaN).
+      const { reconstructGameFromHash } = await loadPuzzleModule();
+      return reconstructGameFromHash(fen);
     } catch {
       return null;
     }

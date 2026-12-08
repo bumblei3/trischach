@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.436 B).
+`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.479 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1086/1086 (64 Files)       |
-| E2E        | `npm run test:e2e`       | 42/42                      |
+| Unit-Tests | `npm test`               | 1090/1090 (64 Files)       |
+| E2E        | `npm run test:e2e`       | 44/44                      |
 | Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.4% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.5 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1299,3 +1299,42 @@ Lücke gefunden.
 
 Gemessen: Unit 1086/1086 (64 Files), E2E 42/42, Coverage 99,0 %/91,4 %,
 main.js 25.436 B gzip. SW-Cache v8.
+
+## Matt-Puzzles waren unspielbar — FEN-Parser, Zuganwendung, Restore (2026-12-08, Bugfix)
+
+Drei Verdrahtungsfehler machten den Matt-Modus in Produktion praktisch
+unspielbar, während isolierte Unit-Tests grün pinnen, was nie verdrahtet
+war:
+
+1. `main.ts` hatte einen zweiten, simplen FEN-Parser. Die ausgelieferten
+   Puzzles nutzen das reiche Hash-Format mit Stück-IDs
+   (`Frfire_rook_0:-7,7|...#1`) — der Parser las die Koordinaten als NaN
+   und rekonstruierte ein leeres Brett für jedes ausgelieferte und
+   Tages-Puzzle. `deserializePuzzleFEN` delegiert jetzt an
+   `reconstructGameFromHash` aus `puzzle.ts` (beide Formate, exakte
+   Stück-Identitäten).
+2. `handlePuzzleBoardClick` suchte `.cell`/`data-hex-key`; die Zellen
+   sind `.hex-cell` mit data-q/data-r — Zellklicks registrierten nie.
+   Außerdem wendete ein korrekter Zug nur `puzzleState` an, nie das
+   Brett. Der Handler sucht jetzt `.hex-cell`/data-q/r, der Klick auf
+   den Verteidiger einer Capture zählt als Zielklick, und korrekte Züge
+   landen per `applyPuzzleSolutionMove` über `handleCellClick` auf dem
+   Brett (Promotion-Fallback Dame wie in Auto-Battle).
+3. Fortschritt wurde nur beim Öffnen gespeichert und nie
+   wiederhergestellt — „Fortsetzen" war nach Reload tot, und selbst im
+   Speicher zeigte Resume die Anfangsposition. Jetzt speichert jeder
+   Zug/Hint/Reset/Abbruch (`abandonPuzzle` löscht wirksam), das volle
+   Puzzle reist im Progress-Blob mit (Pool-Lookup per ID als Fallback),
+   `restorePuzzleProgress()` läuft beim Öffnen des Menüs, und Resume
+   spielt die Lösungszüge bis zum gespeicherten Index nach (Fallback
+   Frischstart bei inkonsistentem Index).
+
+Abgesichert: neue E2E-Spec `puzzle-play` (generiertes Puzzle rendert
+Figuren; Reload → Fortsetzen sichtbar, Position nach Zug 1, Zug 2
+landet per Transform-Vergleich auf dem Brett) + 4 Restore-Unit-Tests;
+der alte Test, der das Nicht-Persistieren pinnete, schreibt jetzt das
+persistierte Verhalten fest. Mutationsprobe: ohne Prod-Fix beide E2E
+rot. SW-Cache v9.
+
+Gemessen: Unit 1090/1090 (64 Files), E2E 44/44, Coverage unverändert
+99,0 %/91,4 %, main.js 25.479 B gzip.

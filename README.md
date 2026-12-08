@@ -154,8 +154,8 @@ npm run typecheck
 npm run lint
 ```
 
-- **1086 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
-- **42 E2E Tests** ✅ (Playwright Chromium)
+- **1090 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 64 Test-Files)
+- **44 E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds

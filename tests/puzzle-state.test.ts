@@ -23,6 +23,7 @@ import {
   loadPuzzles,
   saveProgress,
   loadProgress,
+  restorePuzzleProgress,
   getDailyPuzzle,
   generatePuzzlesFromBook,
   getPuzzleStreak,
@@ -114,22 +115,26 @@ describe("PuzzleState persistence (saveProgress / loadProgress)", () => {
     makePuzzleMove(dummyGame, "p1", new Hex(2, 2)); // correct move 1
     makePuzzleMove(dummyGame, "p1", new Hex(9, 9)); // wrong move -> failed
 
-    // makePuzzleMove updates the in-memory state but only persists via
-    // saveProgress (called by loadPuzzle), so the live state carries the
-    // progress while loadProgress reflects the last explicit save.
+    // makePuzzleMove/requestHint update the in-memory state AND persist
+    // via saveProgress, so live state and storage agree after each move.
     const live = getPuzzleState();
     expect(live.currentMoveIndex).toBe(1);
     expect(live.hintUsed).toBe(true);
     expect(live.isFailed).toBe(true);
   });
 
-  test("loadProgress reflects the snapshot taken at loadPuzzle time", () => {
+  test("makePuzzleMove and requestHint persist progress immediately", () => {
     loadPuzzle(makePuzzle());
-    // Only loadPuzzle calls saveProgress, so the persisted snapshot is the
-    // initial state (index 0), independent of later in-memory moves.
+    requestHint();
+    makePuzzleMove(dummyGame, "p1", new Hex(2, 2));
+
+    // The persisted snapshot follows every move — a reload must restore
+    // index 1 with the hint used, not the initial loadPuzzle snapshot.
     const progress = loadStoredProgress();
-    expect(progress.currentMoveIndex).toBe(0);
-    expect(progress.hintUsed).toBe(false);
+    expect(progress.currentMoveIndex).toBe(1);
+    expect(progress.hintUsed).toBe(true);
+    expect(progress.userMoves).toHaveLength(1);
+    expect(progress.currentPuzzleId).toBe("puzzle_test");
   });
 
   test("saveProgress explicitly then loadProgress round-trips user moves", () => {
@@ -145,6 +150,79 @@ describe("PuzzleState persistence (saveProgress / loadProgress)", () => {
 
   test("loadProgress returns null when nothing stored", () => {
     expect(loadProgress()).toBeNull();
+  });
+});
+
+describe("restorePuzzleProgress (reload resume)", () => {
+  beforeEach(() => {
+    abandonPuzzle();
+    localStorage.clear();
+  });
+
+  function seedProgress(overrides: Record<string, unknown> = {}): Puzzle {
+    const puzzle = makePuzzle();
+    localStorage.setItem(
+      PUZZLE_PROGRESS_KEY,
+      JSON.stringify({
+        currentPuzzleId: puzzle.id,
+        puzzle,
+        currentMoveIndex: 1,
+        userMoves: [puzzle.solution[0]],
+        startTime: 4242,
+        isComplete: false,
+        isFailed: false,
+        hintUsed: true,
+        ...overrides,
+      }),
+    );
+    return puzzle;
+  }
+
+  test("restores an in-progress puzzle from storage after a reload", () => {
+    const puzzle = seedProgress();
+    expect(restorePuzzleProgress()?.id).toBe(puzzle.id);
+    const state = getPuzzleState();
+    expect(state.currentPuzzle?.id).toBe(puzzle.id);
+    expect(state.currentMoveIndex).toBe(1);
+    expect(state.userMoves).toHaveLength(1);
+    expect(state.hintUsed).toBe(true);
+    expect(state.startTime).toBe(4242);
+  });
+
+  test("returns null for nothing stored, complete, failed, or out-of-range index", () => {
+    expect(restorePuzzleProgress()).toBeNull();
+    seedProgress({ isComplete: true });
+    expect(restorePuzzleProgress()).toBeNull();
+    seedProgress({ isFailed: true });
+    expect(restorePuzzleProgress()).toBeNull();
+    seedProgress({ currentMoveIndex: 99 });
+    expect(restorePuzzleProgress()).toBeNull();
+  });
+
+  test("falls back to the loadPuzzles pool lookup by id without an embedded puzzle", () => {
+    const puzzle = makePuzzle({ id: "pool_puzzle" });
+    savePuzzles([puzzle]);
+    localStorage.setItem(
+      PUZZLE_PROGRESS_KEY,
+      JSON.stringify({
+        currentPuzzleId: puzzle.id,
+        currentMoveIndex: 0,
+        userMoves: [],
+        startTime: 7,
+        isComplete: false,
+        isFailed: false,
+        hintUsed: false,
+      }),
+    );
+    expect(restorePuzzleProgress()?.id).toBe("pool_puzzle");
+    expect(getPuzzleState().currentMoveIndex).toBe(0);
+  });
+
+  test("abandonPuzzle clears persisted progress so nothing restores afterwards", () => {
+    seedProgress();
+    abandonPuzzle();
+    expect(restorePuzzleProgress()).toBeNull();
+    expect(getPuzzleState().currentPuzzle).toBeNull();
   });
 });
 
