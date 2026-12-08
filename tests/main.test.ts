@@ -64,6 +64,18 @@ function byId(id: string): HTMLElement {
   return document.getElementById(id) as HTMLElement;
 }
 
+// Async-init deterministisch abwarten: Die Init-Kette (Settings +
+// Opening-Book-Fetch) braucht reale Event-Loop-Turns; unter CI-Last
+// (parallele Runs desselben SHA) reichten 200 Fake-Timer-Schritte
+// einmal nicht — der Rotate-Test wurde rot, obwohl der Code korrekt
+// war. Die Schleife läuft immer nur bis zur Bedingung; das hohe Cap
+// ist nur die Notbremse gegen Hänger, kein fester Flush.
+async function waitForInitCondition(cond: () => boolean): Promise<void> {
+  for (let i = 0; i < 5000 && !cond(); i++) {
+    await vi.advanceTimersByTimeAsync(10);
+  }
+}
+
 describe("Main UI & Events", () => {
   beforeEach(() => {
     document.body.innerHTML = bodyHTML;
@@ -160,9 +172,7 @@ describe("Main UI & Events", () => {
     // settings. The HTML default label is already "KI: Schwer", so a fixed
     // microtask flush races the chain and can pass vacuously.
     const label = byId("depth-label");
-    for (let i = 0; i < 200 && label.textContent !== "KI: Mittel"; i++) {
-      await vi.advanceTimersByTimeAsync(10);
-    }
+    await waitForInitCondition(() => label.textContent === "KI: Mittel");
     expect(label.textContent).toBe("KI: Mittel");
     // Valid seeded values survive sanitization untouched.
     const personality = byId("personality-select") as HTMLSelectElement;
@@ -183,9 +193,7 @@ describe("Main UI & Events", () => {
     // Flush the async init chain (opening-book fetch -> applySettings)
     // until the persisted rotation is actually visible.
     const svg0 = byId("board-svg");
-    for (let i = 0; i < 200 && svg0.style.transform !== "rotate(240deg)"; i++) {
-      await vi.advanceTimersByTimeAsync(10);
-    }
+    await waitForInitCondition(() => svg0.style.transform === "rotate(240deg)");
 
     const svg = byId("board-svg");
     expect(svg.style.transform).toBe("rotate(240deg)");
@@ -249,9 +257,7 @@ describe("Main UI & Events", () => {
     // seeded "KI: Mittel") — otherwise the init chain and the learning
     // handler race over the shared engine config and the init side wins.
     const label = byId("depth-label");
-    for (let i = 0; i < 200 && label.textContent !== "KI: Mittel"; i++) {
-      await vi.advanceTimersByTimeAsync(10);
-    }
+    await waitForInitCondition(() => label.textContent === "KI: Mittel");
     expect(label.textContent).toBe("KI: Mittel");
     byId("run-auto-battle-learning").click();
     await vi.advanceTimersByTimeAsync(60000);
@@ -305,9 +311,7 @@ describe("Main UI & Events", () => {
     await import("../js/main.ts");
     const btn = byId("auto-battle-btn");
     // Wait until applySettings ran (button shows the active state).
-    for (let i = 0; i < 200 && !btn.classList.contains("active"); i++) {
-      await vi.advanceTimersByTimeAsync(10);
-    }
+    await waitForInitCondition(() => btn.classList.contains("active"));
     expect(btn.classList.contains("active")).toBe(true);
 
     // The persisted active state must actually PLAY, not just claim to:
@@ -432,13 +436,9 @@ describe("Main UI & Events", () => {
     try {
       await import("../js/main.ts");
       const obPositions = byId("ob-positions");
-      for (
-        let i = 0;
-        i < 200 && !/^\d+$/.test(obPositions.textContent?.trim() ?? "");
-        i++
-      ) {
-        await vi.advanceTimersByTimeAsync(10);
-      }
+      await waitForInitCondition(() =>
+        /^\d+$/.test(obPositions.textContent?.trim() ?? ""),
+      );
       // Compiled stats rendered despite blocked storage...
       expect(obPositions.textContent).toMatch(/^\d+$/);
       // ...and the learned count falls back to 0 instead of "Fehler".

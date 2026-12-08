@@ -220,6 +220,64 @@ describe("pwa bootstrap", () => {
     expect(promptFn).toHaveBeenCalledTimes(1);
   });
 
+  test("a rejecting prompt() is caught, warned, and consumed", async () => {
+    mockNavigator(false);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failure = new Error("InvalidStateError");
+    const promptFn = vi.fn().mockRejectedValue(failure);
+    const evt = Object.assign(new Event("beforeinstallprompt"), {
+      preventDefault: () => {},
+      prompt: promptFn,
+      userChoice: Promise.resolve({ outcome: "dismissed" }),
+    });
+    await import("../js/pwa.ts");
+    for (const fn of winListeners.get("beforeinstallprompt") ?? []) {
+      (fn as any).call(window, evt);
+    }
+    const btn = document.getElementById("install-btn") as HTMLButtonElement;
+    btn.click();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+
+    expect(warn).toHaveBeenCalledWith("[PWA] Install prompt failed:", failure);
+    expect(btn.style.display).toBe("none");
+    // Consumed even on failure: a second click must not re-call prompt().
+    btn.click();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(promptFn).toHaveBeenCalledTimes(1);
+  });
+
+  test("a rejecting userChoice is caught and warned", async () => {
+    mockNavigator(false);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failure = new Error("choice failed");
+    let rejectChoice!: (err: Error) => void;
+    const userChoice = new Promise<{ outcome: "accepted" | "dismissed" }>(
+      (_resolve, reject) => {
+        rejectChoice = reject;
+      },
+    );
+    const promptFn = vi.fn().mockResolvedValue(undefined);
+    const evt = Object.assign(new Event("beforeinstallprompt"), {
+      preventDefault: () => {},
+      prompt: promptFn,
+      userChoice,
+    });
+    await import("../js/pwa.ts");
+    for (const fn of winListeners.get("beforeinstallprompt") ?? []) {
+      (fn as any).call(window, evt);
+    }
+    const btn = document.getElementById("install-btn") as HTMLButtonElement;
+    btn.click();
+    // Let prompt() resolve so the handler is awaiting userChoice, then reject.
+    await Promise.resolve();
+    await Promise.resolve();
+    rejectChoice(failure);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+
+    expect(warn).toHaveBeenCalledWith("[PWA] Install prompt failed:", failure);
+    expect(btn.style.display).toBe("none");
+  });
+
   test("appinstalled clears the deferred prompt (no stale re-prompt)", async () => {
     mockNavigator(false);
     const log = vi.spyOn(console, "log").mockImplementation(() => {});

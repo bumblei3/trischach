@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1090/1090 (64 Files)       |
+| Unit-Tests | `npm test`               | 1092/1092 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 44/44                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.4% Branch |
+| Coverage   | `npm test -- --coverage` | 99.1% Stmts / 91.4% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.5 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1357,3 +1357,21 @@ Konzept und bleibt. SW-Cache v10.
 
 Gemessen: Unit 1090/1090 (64 Files), E2E 44/44, Coverage 99,0 %/91,4 %,
 main.js 25.456 B gzip.
+
+## Init-Poll-Flake gehärtet + PWA-Fehlerpfade getestet (2026-12-08, Tests)
+
+Der Rotate-Persistenz-Test wurde in CI einmal rot (parallele Runs
+desselben SHA beim v1.9.1-Release): Die Async-Init-Kette braucht reale
+Event-Loop-Turns, und die 200er-Poll-Schleife lief unter Last schneller
+durch, als die Kette settelte — `expected '' to be 'rotate(240deg)'`,
+exakt die Signatur, die eine Cap-0-Mutation reproduziert. Die fünf
+10-ms-Init-Loops in `main.test.ts` laufen jetzt über den zentralen
+Helper `waitForInitCondition` (Cap 5000, bricht bei erfüllter Bedingung
+ab); die drei 450-ms-Engine-Polls bleiben unverändert bei 200. Dazu
+zwei PWA-Tests für die bisher ungedeckte catch-Zeile: `prompt()` und
+`userChoice` ablehnend → Warnung, Button weg, Prompt verbraucht
+(Mutation ohne catch: beide rot). `pwa.ts` jetzt 100 % Statements.
+Keine Produktionsänderung, kein SW-Bump nötig.
+
+Gemessen: Unit 1092/1092 (64 Files), E2E 44/44, Coverage 99,1 %/91,4 %,
+main.js unverändert 25.456 B gzip.
