@@ -3,7 +3,7 @@
 `main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
 veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,5 KB gzip** (gemessen 25.457 B).
+`tspn-viewer.html` gelöscht. main.js **25,3 KB gzip** (gemessen 25.343 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -20,7 +20,7 @@ Alle Gates grün (Node 24, CI-Version):
 | Unit-Tests | `npm test`               | 1092/1092 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 44/44                      |
 | Coverage   | `npm test -- --coverage` | 99.2% Stmts / 91.5% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.5 KB gzip  |
+| Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1396,3 +1396,23 @@ Terminationsschutz des Generators. SW-Cache v12.
 Gemessen: Unit 1092/1092 (64 Files), E2E 44/44, Coverage 99,2 %/91,5 %
 (ai-core-Suchzweige streuen läuferabhängig um ±1–2 Branches),
 main.js 25.457 B gzip.
+
+## Matt-Puzzle-Brett: Tastatur und echte Mausklicks verdrahtet (2026-12-08, Bugfix)
+
+Das Matt-Puzzle-Brett war das einzige Brett ohne
+`onCellClick`-Verdrahtung: Tastatur (Enter/Leertaste auf fokussierter
+Zelle) tat nichts, und echte Mausklicks liefen über einen
+DOM-closest-Handler, der Figuren per `data-piece-id` suchte — Figuren
+rendern aber mit `pointer-events:none`, sodass echte Klicks auf der
+Zelle darunter landen und der erste Klick aufs Zugstück als Falscher
+Zug zählte (der synthetische dispatchEvent-E2E-Test maskierte beides).
+Jetzt ist `activatePuzzleHex` der einzige Aktivierungspfad (pointerdown
+und Enter via `onCellClick`, wie auf Haupt- und RPS-Brett): erwartete
+Figur wählen, Verteidiger auf dem Zielhex als Capture-Klick, leeres Hex
+als Zugversuch. Der Click-Listener ist entfernt. Die E2E spielt jetzt
+Zug 2 per Tastatur und Zug 3 (Matt) mit echten Mausklicks bis zum
+Gelöst-Screen; Mutation ohne den Umbau: Tastatur-Strecke rot.
+SW-Cache v13.
+
+Gemessen: Unit 1092/1092 (64 Files), E2E 44/44, Coverage unverändert
+99,2 %/91,5 %, main.js 25.343 B gzip.

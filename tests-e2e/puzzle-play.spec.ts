@@ -13,6 +13,7 @@ import path from "path";
 
 interface ShippedMove {
   pieceId: string;
+  from: { q: number; r: number };
   to: { q: number; r: number };
   isCapture: boolean;
 }
@@ -114,7 +115,8 @@ test.describe("Mate puzzle board", () => {
       page.locator("#puzzle-solution-list .puzzle-move.correct"),
     ).toHaveCount(1);
 
-    // Play solution[1] through the real two-click flow; the piece must
+    // Play solution[1] via keyboard: focus the piece's cell, Enter to
+    // select, focus the target cell, Enter to move. The piece must
     // actually move on the board (transform changes), not just advance
     // the solution list.
     const move2 = puzzle!.solution[1]!;
@@ -124,17 +126,19 @@ test.describe("Mate puzzle board", () => {
     await expect(pieceLocator).toHaveCount(1);
     const before = await pieceLocator.getAttribute("transform");
 
-    // Dispatch on the elements directly: Playwright's bbox-center click
-    // on the piece <g> can land on the cell polygon beside the glyph,
-    // which would count as a wrong move. The handler logic (closest()
-    // resolution) is what is under test here, not SVG hit-testing.
-    await pieceLocator.dispatchEvent("click");
+    await page
+      .locator(
+        `#puzzle-board-svg .hex-cell[data-q="${move2.from.q}"][data-r="${move2.from.r}"]`,
+      )
+      .focus();
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
     await page
       .locator(
-        `#puzzle-board-svg .hex-cell[data-q="${move2.to.q}"][data-r="${move2.to.r}"] polygon`,
+        `#puzzle-board-svg .hex-cell[data-q="${move2.to.q}"][data-r="${move2.to.r}"]`,
       )
-      .dispatchEvent("click");
+      .focus();
+    await page.keyboard.press("Enter");
 
     await expect(
       page.locator("#puzzle-solution-list .puzzle-move.correct"),
@@ -143,5 +147,22 @@ test.describe("Mate puzzle board", () => {
       .locator(`#puzzle-board-svg .piece[data-piece-id="${move2.pieceId}"]`)
       .getAttribute("transform");
     expect(after).not.toBe(before);
+
+    // Final move with real mouse clicks on the cells (pieces render
+    // with pointer-events:none, so the click lands on the cell beneath
+    // the glyph and arrives as pointerdown -> onCellClick).
+    const move3 = puzzle!.solution[2]!;
+    await page
+      .locator(
+        `#puzzle-board-svg .hex-cell[data-q="${move3.from.q}"][data-r="${move3.from.r}"]`,
+      )
+      .click();
+    await page.waitForTimeout(300);
+    await page
+      .locator(
+        `#puzzle-board-svg .hex-cell[data-q="${move3.to.q}"][data-r="${move3.to.r}"]`,
+      )
+      .click();
+    await expect(page.locator(".puzzle-title")).toContainText("Gelöst");
   });
 });

@@ -3350,6 +3350,9 @@ function initEventListeners(): void {
     boardWrapper.appendChild(puzzleSvg);
 
     puzzleRenderer = new BoardRenderer(puzzleSvg);
+    puzzleRenderer.onCellClick = (hex) => {
+      activatePuzzleHex(testGame, hex);
+    };
     puzzleRenderer.render();
     puzzleBoardGroup = puzzleRenderer.pieceElements.size
       ? puzzleSvg.querySelector("#board-group")
@@ -3404,11 +3407,6 @@ function initEventListeners(): void {
         puzzleApi().resetPuzzle();
         await showPuzzleBoard(puzzle);
       });
-
-    // Handle clicks on the puzzle board
-    puzzleSvg.addEventListener("click", (e) =>
-      handlePuzzleBoardClick(e, puzzleGame!),
-    );
   }
 
   function renderSolutionList(puzzle: Puzzle): void {
@@ -3458,93 +3456,68 @@ function initEventListeners(): void {
     return true;
   }
 
-  function handlePuzzleBoardClick(event: MouseEvent, pg: Game): void {
-    if (!pg || puzzleApi().getPuzzleState().isComplete) return;
+  function attemptPuzzleMove(pg: Game, targetHex: Hex): void {
+    const state = puzzleApi().getPuzzleState();
+    if (!state.currentPuzzle) return;
+    const expectedMove = state.currentPuzzle.solution[state.currentMoveIndex];
+    if (!expectedMove) return;
+    const result = puzzleApi().makePuzzleMove(
+      pg,
+      expectedMove.pieceId,
+      targetHex,
+    );
 
-    const target = event.target as SVGGElement;
-    const boardGroup = target.closest("#board-group") as SVGGElement;
-    if (!boardGroup) return;
+    if (result.correct) {
+      // Move was correct — also apply it to the board: makePuzzleMove
+      // only advances puzzleState, the pieces never moved without this.
+      sounds.playMove();
+      applyPuzzleSolutionMove(pg, expectedMove);
+      const move = pg.moveHistory[pg.moveHistory.length - 1]!;
+      if (move) addToLog(move);
+      puzzleGame
+        ?.getAlivePieces()
+        .forEach((p) => puzzleRenderer?.renderPiece(p));
+      renderSolutionList(puzzleApi().getPuzzleState().currentPuzzle!);
 
-    const attemptMove = (targetHex: Hex): void => {
-      const state = puzzleApi().getPuzzleState();
-      if (!state.currentPuzzle) return;
-      const expectedMove = state.currentPuzzle.solution[state.currentMoveIndex];
-      if (!expectedMove) return;
-      const result = puzzleApi().makePuzzleMove(
-        pg,
-        expectedMove.pieceId,
-        targetHex,
-      );
-
-      if (result.correct) {
-        // Move was correct — also apply it to the board: makePuzzleMove
-        // only advances puzzleState, the pieces never moved without this.
-        sounds.playMove();
-        applyPuzzleSolutionMove(pg, expectedMove);
-        const move = pg.moveHistory[pg.moveHistory.length - 1]!;
-        if (move) addToLog(move);
-        puzzleGame
-          ?.getAlivePieces()
-          .forEach((p) => puzzleRenderer?.renderPiece(p));
-        renderSolutionList(puzzleApi().getPuzzleState().currentPuzzle!);
-
-        if (result.gameOver) {
-          setTimeout(
-            () =>
-              showPuzzleResult(
-                true,
-                puzzleApi().getPuzzleState().currentPuzzle!,
-              ),
-            500,
-          );
-        }
-      } else {
-        // Wrong move
-        sounds.playError();
-        showPuzzleResult(false, puzzleApi().getPuzzleState().currentPuzzle!);
+      if (result.gameOver) {
+        setTimeout(
+          () =>
+            showPuzzleResult(true, puzzleApi().getPuzzleState().currentPuzzle!),
+          500,
+        );
       }
-    };
-
-    const pieceEl = target.closest(".piece") as SVGGElement;
-    if (pieceEl) {
-      const pieceId = pieceEl.getAttribute("data-piece-id");
-      if (!pieceId) return;
-
-      const piece = pg.getAlivePieces().find((p) => p.id === pieceId);
-      if (!piece) return;
-
-      const state = puzzleApi().getPuzzleState();
-      if (state.currentMoveIndex >= state.currentPuzzle!.solution.length)
-        return;
-
-      const expectedMove =
-        state.currentPuzzle!.solution[state.currentMoveIndex]!;
-
-      if (pieceId === expectedMove.pieceId) {
-        // Correct piece selected, now wait for target click
-        pg.handleCellClick(piece.pos); // Select the piece
-        showSelectionHighlights(piece);
-      } else if (
-        piece.pos.q === expectedMove.to.q &&
-        piece.pos.r === expectedMove.to.r
-      ) {
-        // Clicked the defender standing on the target hex — that is the
-        // capture click, not a piece selection.
-        attemptMove(piece.pos);
-      }
-      pg._rebuildOccupiedMap();
-      return;
+    } else {
+      // Wrong move
+      sounds.playError();
+      showPuzzleResult(false, puzzleApi().getPuzzleState().currentPuzzle!);
     }
+  }
 
-    // Board cells are .hex-cell groups carrying data-q/data-r (the old
-    // ".cell"/data-hex-key lookup never matched, so cell clicks — and
-    // thus every puzzle move — silently did nothing).
-    const cellEl = target.closest(".hex-cell") as SVGGElement;
-    if (!cellEl) return;
-    const q = Number(cellEl.dataset.q);
-    const r = Number(cellEl.dataset.r);
-    if (!Number.isFinite(q) || !Number.isFinite(r)) return;
-    attemptMove(new Hex(q, r));
+  /**
+   * Single activation path for the puzzle board: mouse pointerdown and
+   * keyboard Enter/Space both arrive via BoardRenderer.onCellClick.
+   * Pieces render with pointer-events:none, so real clicks land on the
+   * cell beneath the glyph and the hex alone decides: the expected
+   * piece selects, a piece standing on the target hex is the capture
+   * click, an empty hex is a move attempt.
+   */
+  function activatePuzzleHex(pg: Game, hex: Hex): void {
+    if (!pg || puzzleApi().getPuzzleState().isComplete) return;
+    const state = puzzleApi().getPuzzleState();
+    if (!state.currentPuzzle) return;
+    if (state.currentMoveIndex >= state.currentPuzzle.solution.length) return;
+    const expectedMove = state.currentPuzzle.solution[state.currentMoveIndex]!;
+    const piece = pg.getPieceAt(hex);
+    if (piece && piece.id === expectedMove.pieceId) {
+      // Correct piece selected, now wait for the target activation
+      pg.handleCellClick(piece.pos); // Select the piece
+      showSelectionHighlights(piece);
+    } else if (
+      !piece ||
+      (piece.pos.q === expectedMove.to.q && piece.pos.r === expectedMove.to.r)
+    ) {
+      attemptPuzzleMove(pg, hex);
+    }
     pg._rebuildOccupiedMap();
   }
 
