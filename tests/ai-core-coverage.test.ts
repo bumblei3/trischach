@@ -1029,6 +1029,55 @@ describe("ai-core: single-action shortcuts", () => {
   });
 });
 
+// ─── Ordering tiebreaks (king captures king: SEE 0 at equal escape) ──
+
+describe("ai-core: ordering tiebreaks", () => {
+  // Adjacent kings: the fire king is in check (so escape ordering applies),
+  // its capture of the water king and its quiet king moves all classify as
+  // escape type 2 with SEE 0 (king value 0 on both sides) — only the
+  // attack-vs-move type tiebreak can separate capture from quiet moves.
+  function kingsGame(): Game {
+    return customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 1, 0),
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, 1),
+    ]);
+  }
+
+  test("getAllActions sorts the king capture before quiet king moves", () => {
+    const g = kingsGame();
+    const actions = getAllActions(g, FACTION.FIRE);
+    const captureIdx = actions.findIndex(
+      (a) => a.type === "attack" && a.target.equals(new Hex(1, 0)),
+    );
+    const quietKingIdx = actions.findIndex(
+      (a) =>
+        a.piece.type === PIECE_TYPE.KING &&
+        a.type === "move" &&
+        a.target.equals(new Hex(0, -1)),
+    );
+    expect(captureIdx).toBeGreaterThanOrEqual(0);
+    expect(quietKingIdx).toBeGreaterThan(captureIdx);
+  });
+
+  test("minimax ordering applies the check-escape comparator in check", () => {
+    const g = kingsGame();
+    beginSearch(60000);
+    const r = minimax(g, 1, -Infinity, Infinity, FACTION.FIRE, FACTION.FIRE);
+    expect(r.action).not.toBeNull();
+  });
+
+  test("iterativeDeepeningAdversarial orders the king capture first", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 1, 0),
+    ]);
+    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
+    expect(mv).not.toBeNull();
+    expect(mv!.target.equals(new Hex(1, 0))).toBe(true);
+  });
+});
+
 // ─── getAllActions stale defender ──────────────────────────────────
 
 describe("ai-core: getAllActions stale defender", () => {
@@ -1057,6 +1106,20 @@ describe("ai-core: getCheckEscapeType diagonal block", () => {
     const pawn = g.pieces.find((p) => p.type === PIECE_TYPE.PAWN)!;
     const action = getAllActions(g, FACTION.FIRE).find(
       (a) => a.piece.id === pawn.id && a.target.equals(new Hex(1, -1)),
+    );
+    expect(action).toBeDefined();
+    expect(getCheckEscapeType(g, FACTION.FIRE, action!)).toBe(1);
+  });
+
+  test("blocking on the q-axis row classifies as block (1)", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, 1),
+      piece(PIECE_TYPE.ROOK, FACTION.WATER, 3, 0),
+    ]);
+    const pawn = g.pieces.find((p) => p.type === PIECE_TYPE.PAWN)!;
+    const action = getAllActions(g, FACTION.FIRE).find(
+      (a) => a.piece.id === pawn.id && a.target.equals(new Hex(1, 0)),
     );
     expect(action).toBeDefined();
     expect(getCheckEscapeType(g, FACTION.FIRE, action!)).toBe(1);

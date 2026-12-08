@@ -1,4 +1,4 @@
-# trischach — Status (Stand: 2026-12-07, HEAD e5b471c + PWA-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD e5b471c + Coverage-Runde)
 
 `main` enthält seit `v1.6.0` (2026-08-24) **160 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1089/1089 (64 Files)       |
+| Unit-Tests | `npm test`               | 1093/1093 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.1% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.3% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1030,13 +1030,16 @@ Single-Action-Shortcuts in beiden Iterative-Deepening-Varianten
 der Stale-Defender-Skip in `getAllActions` (Verteidiger aus `pieces[]`
 entfernt, Karte noch stale), der Diagonal-Block in
 `getCheckEscapeType` (Turm statt Läufer: Läufer-Diagonalen sind im
-Hex-System andere Vektoren als die axiale (1,-1)-Richtung),
+Hex-System andere Vektoren als die axiale (1,-1)-Richtung), die
+Check-Escape-Zeile der Minimax-Ordnung und der q-Achsen-Block,
 `captureReplyPenalty` ohne Occupied-Map sowie die leere Worker-Gruppe
 in `calculateBestMoveParallel` (3 Aktionen, 4 Worker).
 
 Bewusst offen bleiben: ProbCut/Razoring-Interna und die
-Deadline-Breaks (wall-clock-abhängig), die Comparator-Tiebreaks in der
-Minimax-Ordnung (nur über volatile Suchpfade erreichbar), der
+Deadline-Breaks (wall-clock-abhängig), die Typ-Tiebreaks der
+getAllActions-/Adversarial-Ordnung (SEE 0 gibt es nur bei
+König×König, und der geschlagene König ist immer Schach-Geber — die
+Escape-Stufe entscheidet vorher; konstruktionsbedingt unerreichbar), der
 SEE-Counter-Break (konstruktionsbedingt unerreichbar: Counter- und
 Recapture-Value sind immer der Typ des Angreifers), der
 Kingmaker-Neutralfall und das `otherFaction`-Guard in der
@@ -1046,8 +1049,8 @@ lebenden), der `categorizeAttacks`-Defender-Guard in `game.ts` (nur
 mit stale Map), der One-shot-Book-Build in `calculateBestMove`
 (Modulzustand `_bookBuilt`).
 
-Gemessen: Unit 1075/1075 (64 Files), E2E 41/41, Gesamt-Coverage
-99,0 %/91,2 %/100 %, ai-core 98,7 % Lines, main.js 25.363 B gzip
+Gemessen: Unit 1093/1093 (64 Files), E2E 41/41, Gesamt-Coverage
+99,0 %/91,3 %/100 %, ai-core 98,7 % Lines, main.js 25.454 B gzip
 (unverändert, reine Teständerungen).
 
 ## Worker-Pool wird erst bei erstem Gebrauch gespawnt (2026-12-07)
