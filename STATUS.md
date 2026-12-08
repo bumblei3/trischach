@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1092/1092 (64 Files)       |
+| Unit-Tests | `npm test`               | 1094/1094 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 44/44                      |
-| Coverage   | `npm test -- --coverage` | 99.2% Stmts / 91.5% Branch |
+| Coverage   | `npm test -- --coverage` | 99.4% Stmts / 91.8% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.3 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1416,3 +1416,22 @@ SW-Cache v13.
 
 Gemessen: Unit 1092/1092 (64 Files), E2E 44/44, Coverage unverändert
 99,2 %/91,5 %, main.js 25.343 B gzip.
+
+## Toter Razor-Zweig entfernt, Futility/Probcut getestet (2026-12-08, Cleanup+Tests)
+
+Die Razoring-Reduktion in `minimax` war per Konstruktion
+unerreichbar: Ihre Margen (300/500 auf Tiefe 1/2) liegen über
+Futilitys (150/300) bei jeder anwendbaren Tiefe, und Futility steht in
+derselben Loop-Iteration davor und prunt dieselben ruhigen Züge
+komplett weg — die Razor-Bedingung konnte nie feuern (Mutation
+`razorReduction = 0` läuft identisch durch). Entfernt samt
+`RAZOR_MARGINS`; die Suchformeln verlieren den Term, das Verhalten ist
+unverändert. Stattdessen sind jetzt die beiden lebenden Schienen
+getestet: Futility (Alpha über static+Marge prunt alle ruhigen Züge:
+fail-soft −Infinity, nur der Root-TT-Store) und Probcut (statische
+Eval 150 über Beta bestätigt die erste Capture-Probe bei exakt Beta
+ohne Vollsuche). Beide per Mutation als diskriminierend verifiziert
+(ohne Futility endlicher Score, ohne Probcut ≠ Beta). SW-Cache v14.
+
+Gemessen: Unit 1094/1094 (64 Files), E2E 44/44, Coverage
+99,4 %/91,8 %, main.js unverändert 25.343 B gzip.

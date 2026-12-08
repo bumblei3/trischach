@@ -1820,10 +1820,6 @@ export const historyTable: Record<string, number> = {};
 export const FUTILITY_MARGINS = [
   0, 150, 300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900, 2100, 2300,
 ];
-// Razoring margins (centipawns) - depth 1, 2 (extend for depths up to 12)
-export const RAZOR_MARGINS = [
-  0, 300, 500, 700, 900, 1100, 1300, 1500, 1700, 1900, 2100, 2300, 2500,
-];
 
 // ─── Late Move Reductions (LMR) ───────────────────────────────
 // Reduce depth for moves later in the move list (less likely to be best)
@@ -2045,15 +2041,10 @@ export function minimax(
       }
     }
 
-    // ─── Razoring (depth <= 2, quiet moves far below beta) ───────
-    let razorReduction = 0;
-    if (isQuiet && depth <= 2) {
-      const staticScore = evaluateBoard(game, maximizingFaction);
-      const razorMargin = RAZOR_MARGINS[depth] ?? 0;
-      if (staticScore + razorMargin <= alpha) {
-        razorReduction = 1; // Reduce depth by 1 instead of pruning entirely
-      }
-    }
+    // NOTE: Razoring used to sit here but was unreachable by construction:
+    // its margins (300/500 at depths 1/2) exceed futility's (150/300) at
+    // every applicable depth, so the futility prune above always fired
+    // first. Removed as dead code — behavior unchanged.
 
     // ─── Late Move Reductions (LMR) ────────────────────────────────
     // Reduce depth for later moves (less likely to be best)
@@ -2094,7 +2085,7 @@ export function minimax(
     }
 
     // If probcut didn't trigger or wasn't applicable, do normal search
-    let searchDepth = depth - 1 - razorReduction - lmrReduction;
+    let searchDepth = depth - 1 - lmrReduction;
     let result: SearchResult;
 
     // Anti-pendulum: quiet reversals of a prior move (game history or path).
@@ -2150,7 +2141,7 @@ export function minimax(
       const nextFaction = game.currentFaction;
       const fullDepthResult = minimax(
         game,
-        depth - 1 - razorReduction,
+        depth - 1,
         alpha,
         beta,
         maximizingFaction,

@@ -48,6 +48,8 @@ import {
   minimaxAdversarial,
   iterativeDeepening,
   iterativeDeepeningAdversarial,
+  FUTILITY_MARGINS,
+  PROBCUT_MARGIN,
   setAIDepth,
   quickSee,
   see,
@@ -1123,5 +1125,78 @@ describe("ai-core: getCheckEscapeType diagonal block", () => {
     );
     expect(action).toBeDefined();
     expect(getCheckEscapeType(g, FACTION.FIRE, action!)).toBe(1);
+  });
+});
+
+// ─── Pruning branches (futility / probcut) ─────────────────────────
+// Probed contracts (throwaway tsx probes against the real search):
+// futility at depth 2 with alpha above static+margin prunes every
+// quiet move before any child search — the root returns fail-soft
+// -Infinity with only its own TT store. Probcut at depth 5 with beta
+// 150 below the static eval confirms on the first capture probe and
+// returns exactly beta. (Razoring sat between them but was dead by
+// construction — its margins exceed futility's at every applicable
+// depth, so futility always fired first; removed from ai-core.)
+
+describe("ai-core: futility pruning branch", () => {
+  test("alpha above static+futilityMargin prunes all quiet moves", () => {
+    const g = customGame([
+      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
+      piece(PIECE_TYPE.QUEEN, FACTION.FIRE, -1, 1),
+      piece(PIECE_TYPE.PAWN, FACTION.FIRE, 1, -1),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 3, -3),
+      piece(PIECE_TYPE.PAWN, FACTION.WATER, 2, 0),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, 3, 3),
+    ]);
+    // Quiet-only position for the side to move (futility applies to
+    // quiet moves only; a capture would be searched in full instead).
+    expect(
+      getAllActions(g, FACTION.FIRE).some((a) => a.type === "attack"),
+    ).toBe(false);
+    const staticScore = evaluateBoard(g, FACTION.FIRE);
+    const alpha = staticScore + FUTILITY_MARGINS[2] + 1;
+    beginSearch(5000);
+    const res = minimax(
+      g,
+      2,
+      alpha,
+      alpha + 1000000,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    // Every quiet move is futility-pruned before any child search: no
+    // child reaches the TT store and the root stays at fail-soft -Infinity.
+    expect(res.score).toBe(-Infinity);
+    expect(ttStats().stores).toBe(1);
+  });
+});
+
+describe("ai-core: probcut branch", () => {
+  test("static eval far above beta confirms the first capture at exactly beta", () => {
+    const queen = piece(PIECE_TYPE.QUEEN, FACTION.FIRE, 0, 0);
+    const g = customGame([
+      queen,
+      piece(PIECE_TYPE.PAWN, FACTION.WATER, 1, 0),
+      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -3),
+      piece(PIECE_TYPE.KING, FACTION.NATURE, -3, 1),
+    ]);
+    const staticScore = evaluateBoard(g, FACTION.FIRE);
+    const beta = staticScore - PROBCUT_MARGIN;
+    beginSearch(5000);
+    const res = minimax(
+      g,
+      5,
+      beta - 100000,
+      beta,
+      FACTION.FIRE,
+      FACTION.FIRE,
+      Date.now() + 5000,
+    );
+    // Probcut probe (depth 5-3) returns >= beta without a full search:
+    // the capture is the probcut move and the score is exactly beta.
+    expect(res.score).toBe(beta);
+    expect(res.action?.piece.id).toBe(queen.id);
+    expect(res.action?.target.equals(new Hex(1, 0))).toBe(true);
   });
 });
