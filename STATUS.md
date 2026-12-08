@@ -1,9 +1,9 @@
-# trischach — Status (Stand: 2026-12-07, HEAD 0ad054e + Learning-Fix)
+# trischach — Status (Stand: 2026-12-07, HEAD ed76898 + Darkmode-Fix)
 
 `main` enthält seit `v1.6.0` (2026-08-24) **158 Commits** und ist als `v1.9.0` auf GitHub
 veröffentlicht (2026-12-07). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
-`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.428 B).
+`tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.464 B).
 
 - Statistik-Dashboard + Feedback-Kanal. Engine-Arbeit ist **abgeschlossen geparkt** —
   alle verbleibenden Hebel gemessen negativ/flach (Details unten). **Grund dafür ist
@@ -17,9 +17,9 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1086/1086 (64 Files)       |
+| Unit-Tests | `npm test`               | 1087/1087 (64 Files)       |
 | E2E        | `npm run test:e2e`       | 41/41                      |
-| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.3% Branch |
+| Coverage   | `npm test -- --coverage` | 99.0% Stmts / 91.1% Branch |
 | Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
@@ -1183,3 +1183,23 @@ Init-Kette und den Handler um die geteilte Konfiguration wettrennen
 und den Test vakuum grün laufen (per Debug-Logs nachgewiesen, bis die
 Flush-Bedingung stand). Gemessen: Unit 1086/1086 (64 Files), E2E 41/41,
 main.js 25.428 B gzip.
+
+## Darkmode war der einzige ungeschützte Storage-Zugriff (2026-12-07, Bugfix)
+
+`loadDarkModePreference` und `toggleDarkMode` lasen/schrieben
+`localStorage` ohne try/catch — der einzige ungeschützte Konsument in
+`main.ts` (Settings, Stats, Learn-State, Skin, Tutorial und
+Spielerprofil sind alle guarded). Bei blockiertem Storage (Sandbox-
+Iframe ohne `allow-same-origin`, Privatmodus) wirft schon der Zugriff
+einen SecurityError: Beim Laden mitten in `initEventListeners` würde er
+Skin- und Tutorial-Verdrahtung danach mit-abbrechen; beim Toggle-Klick
+blieb die Button-Klasse hinter dem bereits geflippten Attribut zurück.
+
+Fix: Ladezugriff guarded (Fallback Default-Theme), Schreiben über
+`persistDarkMode()` mit Warnung; DOM-Flip und Button-Sync passieren
+unabhängig vom Persistieren, wie überall sonst im Modul.
+
+Abgesichert in `tests/main.test.ts` mit werfendem Storage-Fake
+(`vi.stubGlobal`): Import überlebt mit Default-Theme, Toggle flippt
+trotzdem auf „light“ (vorher: SecurityError aus der Init). Gemessen:
+Unit 1087/1087 (64 Files), E2E 41/41, main.js 25.464 B gzip.

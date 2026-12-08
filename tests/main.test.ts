@@ -382,6 +382,36 @@ describe("Main UI & Events", () => {
     expect(localStorage.getItem("trischach-tutorial-done")).toBe("1");
   });
 
+  test("blocked localStorage does not break init or the dark-mode toggle", async () => {
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("SecurityError");
+      },
+      removeItem: () => {},
+      clear: () => {},
+      key: () => null,
+      length: 0,
+    };
+    vi.stubGlobal("localStorage", throwingStorage);
+    try {
+      // Import + initEventListeners must survive storage access throwing:
+      // every other storage consumer in main.ts is guarded, dark mode
+      // was the outlier (its load runs mid-wiring and would abort the
+      // skin/tutorial setup that follows it).
+      await import("../js/main.ts");
+      expect(document.documentElement.getAttribute("data-theme")).toBeNull();
+
+      // Toggling still flips the theme even though persisting fails.
+      byId("darkmode-btn").click();
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test("Restart button resets the game", async () => {
     await import("../js/main.ts");
     const restartBtn = byId("restart-btn");

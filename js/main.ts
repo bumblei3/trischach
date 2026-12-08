@@ -4542,9 +4542,16 @@ function initEventListeners(): void {
     loadOpeningBookStats();
   });
 
-  // Dark Mode Toggle
+  // Dark Mode Toggle — storage access is guarded like everywhere else in
+  // main.ts: blocked storage (sandboxed iframe, private mode) must not
+  // abort the rest of initEventListeners (skin/tutorial wiring follows).
   function loadDarkModePreference(): void {
-    const saved = localStorage.getItem("trischach-dark-mode");
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("trischach-dark-mode");
+    } catch {
+      saved = null;
+    }
     if (saved === "light") {
       document.documentElement.setAttribute("data-theme", "light");
       darkModeBtn?.classList.add("active");
@@ -4554,17 +4561,25 @@ function initEventListeners(): void {
     }
   }
 
+  function persistDarkMode(value: string): void {
+    try {
+      localStorage.setItem("trischach-dark-mode", value);
+    } catch (e) {
+      console.warn("Failed to save dark mode:", e);
+    }
+  }
+
   function toggleDarkMode(): void {
     const isLight =
       document.documentElement.getAttribute("data-theme") === "light";
     if (isLight) {
       document.documentElement.removeAttribute("data-theme");
-      localStorage.setItem("trischach-dark-mode", "dark");
       darkModeBtn?.classList.remove("active");
+      persistDarkMode("dark");
     } else {
       document.documentElement.setAttribute("data-theme", "light");
-      localStorage.setItem("trischach-dark-mode", "light");
       darkModeBtn?.classList.add("active");
+      persistDarkMode("light");
     }
   }
 
