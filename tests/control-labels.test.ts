@@ -1,6 +1,13 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, test } from "vitest";
+import { DYNAMIC_UI_TEXTS } from "../js/i18n.ts";
+
+// Seit i18n-Stufe 4 stehen die Laufzeit-Texte in js/i18n.ts. Die deutschen
+// Formulierungen werden dort geprüft, main.ts muss sie über t() holen.
+const DE = Object.values(DYNAMIC_UI_TEXTS)
+  .map((entry) => entry.de)
+  .join("\n");
 
 describe("Spiel-Leiste", () => {
   test("uses German labels and does not reset them to English", () => {
@@ -34,11 +41,13 @@ describe("Spiel-Leiste", () => {
     expect(main).toContain('getElementById("report-btn")');
     expect(main).toContain('logFeedbackClick("game-bar")');
     expect(main).toContain('showFeedbackForm("close")');
-    expect(main).toContain("Der Text bleibt in diesem Browser.");
-    expect(main).toContain("Dafür brauchst du ein GitHub-Konto.");
-    expect(main).not.toContain("Kein Account nötig");
-    expect(main).toContain("← Zurück zur Statistik");
-    expect(main).not.toContain("Zurück zum Dashboard");
+    expect(DE).toContain("Der Text bleibt in diesem Browser.");
+    expect(DE).toContain("Dafür brauchst du ein GitHub-Konto.");
+    expect(DE).not.toContain("Kein Account nötig");
+    expect(DE).toContain("← Zurück zur Statistik");
+    expect(DE).not.toContain("Zurück zum Dashboard");
+    expect(main).toContain('t("feedbackIntro")');
+    expect(main).toContain('t("feedbackBackToStats")');
   });
 
   test("Positionsanalyse ist ohne geladene TSPN-Partie erreichbar", () => {

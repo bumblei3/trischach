@@ -10,6 +10,7 @@
  * Kein "wir haben es erhalten"-Fake — wir haben es nicht erhalten.
  */
 import { GAME_STATS_KEY } from "./game-stats";
+import { t } from "./i18n.ts";
 
 export const FEEDBACK_KEY = "trischach-feedback";
 
@@ -103,44 +104,41 @@ export function generateFeedbackDraft(
   text: string,
   context?: FeedbackContext,
 ): string {
-  const ratingWords: Record<number, string> = {
-    1: "sehr schlecht",
-    2: "schlecht",
-    3: "okay",
-    4: "gut",
-    5: "sehr gut",
-  };
-  const ratingWord = ratingWords[rating] ?? "unbekannt";
+  const ratingWord =
+    rating >= 1 && rating <= 5 && Number.isInteger(rating)
+      ? t(`draftRating${rating}`)
+      : t("draftRatingUnknown");
   const lines = [
     "## Feedback",
     "",
-    `**Bewertung:** ${rating} von 5 (${ratingWord})`,
+    t("draftRatingLine", { rating: String(rating), word: ratingWord }),
     "",
     "> " + text.replace(/\n/g, "\n> "),
     "",
   ];
   if (context) {
-    const contextLines = ["## Partie", "", `- Version: ${context.version}`];
-    if (context.player) contextLines.push(`- Spieler: ${context.player}`);
+    const contextLines = [
+      t("draftGameHeading"),
+      "",
+      `- Version: ${context.version}`,
+    ];
+    if (context.player)
+      contextLines.push(t("draftPlayer", { player: context.player }));
     contextLines.push(
-      `- Modus: ${context.mode}`,
-      `- Automatisch: ${context.auto ? "ja" : "nein"}`,
-      `- Züge: ${context.moves}`,
+      t("draftMode", { mode: context.mode }),
+      t("draftAuto", { value: context.auto ? t("draftYes") : t("draftNo") }),
+      t("draftMoves", { moves: String(context.moves) }),
       "",
     );
     lines.push(...contextLines);
   }
-  lines.push(
-    "---",
-    "",
-    "*Dieses Feedback wurde von trischach vorbereitet. Bitte auf GitHub posten.*",
-  );
+  lines.push("---", "", t("draftFooter"));
   return lines.join("\n");
 }
 
 export function feedbackIssueTitle(rating: number, text: string): string {
   const clip = text.replace(/\s+/g, " ").trim().slice(0, 60);
-  const base = `Feedback: ${rating} von 5`;
+  const base = t("draftTitle", { rating: String(rating) });
   return clip ? `${base} — ${clip}` : base;
 }
 
@@ -154,7 +152,7 @@ export function githubFeedbackUrl(title: string, body: string): string {
   while (url.length > MAX_ISSUE_URL_LENGTH && report.length > 200) {
     report =
       report.slice(0, Math.floor(report.length * 0.75)).trimEnd() +
-      "\n\n[gekürzt]";
+      `\n\n${t("draftTruncated")}`;
     url = issueUrl(title, report);
   }
   return url;

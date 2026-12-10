@@ -1,11 +1,11 @@
 /**
- * UI language (i18n), stage 1: static chrome texts only.
+ * UI language (i18n).
  *
- * Covers the visible texts, titles and aria-labels of the static
- * index.html elements (main controls, settings modal). Dynamically
- * generated strings in main.ts (toasts, menus, tutorial, analysis)
- * stay German for now — they are applied by id-keyed dictionaries
- * here only where the element exists in the static markup.
+ * Static index.html texts are keyed by element id (STATIC_UI_TEXTS,
+ * STATIC_UI_ATTRS). Everything generated at runtime resolves through
+ * t() at render time (DYNAMIC_UI_TEXTS). Since stage 4 every visible
+ * text has an English version; `scripts/i18n-sweep.mjs` checks the
+ * running app for German leftovers.
  */
 
 export type UiLanguage = "de" | "en";
@@ -139,6 +139,17 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "faction-panel-fire-name": { de: "🔥 Feuer", en: "🔥 Fire" },
   "faction-panel-water-name": { de: "🌊 Wasser", en: "🌊 Water" },
   "faction-panel-nature-name": { de: "🌿 Natur", en: "🌿 Nature" },
+  "header-subtitle": {
+    de: "3 Fraktionen · Schere-Stein-Papier · Hexagon-Schach",
+    en: "3 factions · rock-paper-scissors · hexagon chess",
+  },
+  "turn-label": { de: "Am Zug: ", en: "To move: " },
+  "game-btn-group-label": { de: "Spiel", en: "Game" },
+  "file-btn-group-label": { de: "Datei", en: "File" },
+  "modes-btn-group-label": { de: "Modi", en: "Modes" },
+  "rps-hint-nature": { de: "schlägt 🌊", en: "beats 🌊" },
+  "rps-hint-fire": { de: "schlägt 🌿", en: "beats 🌿" },
+  "rps-hint-water": { de: "schlägt 🔥", en: "beats 🔥" },
 };
 
 interface AttrTexts {
@@ -287,6 +298,22 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
     de: { ariaLabel: "Spielbrett" },
     en: { ariaLabel: "Game board" },
   },
+  "game-btn-group": {
+    de: { ariaLabel: "Spiel" },
+    en: { ariaLabel: "Game" },
+  },
+  "file-btn-group": {
+    de: { ariaLabel: "Datei" },
+    en: { ariaLabel: "File" },
+  },
+  "modes-btn-group": {
+    de: { ariaLabel: "Modi" },
+    en: { ariaLabel: "Modes" },
+  },
+  "promotion-overlay": {
+    de: { ariaLabel: "Figur für Beförderung wählen" },
+    en: { ariaLabel: "Choose a piece for promotion" },
+  },
 };
 
 const DOCUMENT_TITLES: Record<UiLanguage, string> = {
@@ -434,6 +461,399 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Ungültiges Feld — wähle ein markiertes Ziel",
     en: "Invalid field — select a marked target",
   },
+  // ── Stage 4: menus, toasts, tutorial, analysis, puzzles, learning ──
+  close: { de: "Schließen", en: "Close" },
+  back: { de: "Zurück", en: "Back" },
+  cancel: { de: "Abbrechen", en: "Cancel" },
+  menu: { de: "📋 Menü", en: "📋 Menu" },
+  error: { de: "Fehler", en: "Error" },
+  errorTitle: { de: "⚠️ Fehler", en: "⚠️ Error" },
+  errorWithMessage: { de: "❌ Fehler: {message}", en: "❌ Error: {message}" },
+  copied: { de: "✅ Kopiert!", en: "✅ Copied!" },
+  copyFailed: { de: "❌ Fehler", en: "❌ Failed" },
+  loadFailed: {
+    de: "Fehler beim Laden: {message}",
+    en: "Loading failed: {message}",
+  },
+  exportFailedAlert: {
+    de: "Export fehlgeschlagen: {message}",
+    en: "Export failed: {message}",
+  },
+
+  // Pieces, factions, difficulty
+  pieceKing: { de: "König", en: "King" },
+  pieceQueen: { de: "Dame", en: "Queen" },
+  pieceRook: { de: "Turm", en: "Rook" },
+  pieceBishop: { de: "Läufer", en: "Bishop" },
+  pieceKnight: { de: "Springer", en: "Knight" },
+  piecePawn: { de: "Bauer", en: "Pawn" },
+  factionFire: { de: "Feuer", en: "Fire" },
+  factionWater: { de: "Wasser", en: "Water" },
+  factionNature: { de: "Natur", en: "Nature" },
+  difficultyEasy: { de: "Leicht", en: "Easy" },
+  difficultyMedium: { de: "Mittel", en: "Medium" },
+  difficultyHard: { de: "Schwer", en: "Hard" },
+  cellLabelPiece: {
+    de: "Hex {coord}, {faction} {piece}",
+    en: "Hex {coord}, {faction} {piece}",
+  },
+  cellLabelZone: {
+    de: "Hex {coord} ({faction})",
+    en: "Hex {coord} ({faction})",
+  },
+
+  // Statistics dashboard
+  statsTitle: { de: "📊 Statistiken", en: "📊 Statistics" },
+  statsGames: { de: "Partien:", en: "Games:" },
+  statsManual: { de: "👤 Manuell:", en: "👤 Manual:" },
+  statsFire: { de: "🔥 Feuer:", en: "🔥 Fire:" },
+  statsWater: { de: "💧 Wasser:", en: "💧 Water:" },
+  statsNature: { de: "🌿 Natur:", en: "🌿 Nature:" },
+  statsDraws: { de: "🤝 Remis:", en: "🤝 Draws:" },
+  statsManualWins: { de: "Manuelle Siege:", en: "Manual wins:" },
+  statsPuzzles: { de: "Puzzles:", en: "Puzzles:" },
+  statsSolved: { de: "✅ Gelöst:", en: "✅ Solved:" },
+  statsHints: { de: "💡 Hinweise:", en: "💡 Hints:" },
+  statsDailyStreak: { de: "🔥 Tages-Serie:", en: "🔥 Daily streak:" },
+  statsBest: { de: "Bestwert:", en: "Best:" },
+  statsReset: { de: "🗑 Zurücksetzen", en: "🗑 Reset" },
+  statsFeedbackReset: { de: "↺ Feedback zurücksetzen", en: "↺ Reset feedback" },
+  statsFeedback: { de: "💬 Feedback", en: "💬 Feedback" },
+  statsFeedbackLine: {
+    de: "{clicks} Klicks, {submits} Abgaben",
+    en: "{clicks} clicks, {submits} submissions",
+  },
+
+  // Feedback form
+  feedbackIntro: {
+    de: "Der Text bleibt in diesem Browser. Auf GitHub öffnen legt das Issue an, du sendest es dort selbst ab. Dafür brauchst du ein GitHub-Konto.",
+    en: "The text stays in this browser. Open on GitHub creates the issue; you submit it there yourself. You need a GitHub account for that.",
+  },
+  feedbackRatingLabel: { de: "Bewertung (1–5):", en: "Rating (1–5):" },
+  feedbackStar1: { de: "1 Stern", en: "1 star" },
+  feedbackStars: { de: "{n} Sterne", en: "{n} stars" },
+  feedbackNoRating: { de: "Noch keine Bewertung", en: "No rating yet" },
+  feedbackRatingOf: { de: "{n} von 5", en: "{n} of 5" },
+  feedbackTextLabel: { de: "Dein Feedback:", en: "Your feedback:" },
+  feedbackPlaceholder: {
+    de: "Was gefällt dir? Was könnte besser sein?",
+    en: "What do you like? What could be better?",
+  },
+  feedbackPreview: { de: "📋 Vorschau anzeigen", en: "📋 Show preview" },
+  feedbackBackToStats: {
+    de: "← Zurück zur Statistik",
+    en: "← Back to statistics",
+  },
+  feedbackThanks: { de: "💬 Danke!", en: "💬 Thank you!" },
+  feedbackThanksText: {
+    de: "Dein Entwurf ist fertig. Auf GitHub öffnen legt das Issue an, du sendest es dort selbst ab. Kopieren bleibt. Wir haben nichts automatisch gesendet.",
+    en: "Your draft is ready. Open on GitHub creates the issue; you submit it there yourself. Copying works too. Nothing was sent automatically.",
+  },
+  feedbackOpenGithub: { de: "Auf GitHub öffnen", en: "Open on GitHub" },
+  feedbackCopy: { de: "📋 Kopieren", en: "📋 Copy" },
+  feedbackEdit: { de: "✏️ Bearbeiten", en: "✏️ Edit" },
+  feedbackDone: { de: "Fertig", en: "Done" },
+  feedbackCopiedShort: { de: "✓ Kopiert!", en: "✓ Copied!" },
+  feedbackPopupCopied: {
+    de: "Popup blockiert, Entwurf kopiert",
+    en: "Popup blocked, draft copied",
+  },
+  feedbackPopupBlocked: { de: "Popup blockiert", en: "Popup blocked" },
+  feedbackModeSolo: { de: "Solo {faction}", en: "Solo {faction}" },
+  feedbackModeThree: { de: "Runde zu dritt", en: "Three-player game" },
+
+  // Feedback draft (GitHub issue text)
+  draftRating1: { de: "sehr schlecht", en: "very bad" },
+  draftRating2: { de: "schlecht", en: "bad" },
+  draftRating3: { de: "okay", en: "okay" },
+  draftRating4: { de: "gut", en: "good" },
+  draftRating5: { de: "sehr gut", en: "very good" },
+  draftRatingUnknown: { de: "unbekannt", en: "unknown" },
+  draftRatingLine: {
+    de: "**Bewertung:** {rating} von 5 ({word})",
+    en: "**Rating:** {rating} of 5 ({word})",
+  },
+  draftGameHeading: { de: "## Partie", en: "## Game" },
+  draftPlayer: { de: "- Spieler: {player}", en: "- Player: {player}" },
+  draftMode: { de: "- Modus: {mode}", en: "- Mode: {mode}" },
+  draftAuto: { de: "- Automatisch: {value}", en: "- Auto-play: {value}" },
+  draftYes: { de: "ja", en: "yes" },
+  draftNo: { de: "nein", en: "no" },
+  draftMoves: { de: "- Züge: {moves}", en: "- Moves: {moves}" },
+  draftFooter: {
+    de: "*Dieses Feedback wurde von trischach vorbereitet. Bitte auf GitHub posten.*",
+    en: "*This feedback was prepared by trischach. Please post it on GitHub.*",
+  },
+  draftTitle: { de: "Feedback: {rating} von 5", en: "Feedback: {rating} of 5" },
+  draftTruncated: { de: "[gekürzt]", en: "[truncated]" },
+
+  // Move log, context menu, promotion, replay
+  moveJumpTitle: { de: "Klicken zum Anspringen", en: "Click to jump" },
+  moveJumpLabel: { de: "Zu Zug {n} springen", en: "Jump to move {n}" },
+  moveJumpLabelSan: {
+    de: "Zu Zug {n} springen: {san}",
+    en: "Jump to move {n}: {san}",
+  },
+  ctxShowMoves: { de: "Mögliche Züge anzeigen", en: "Show possible moves" },
+  ctxUndo: { de: "Zug zurücknehmen", en: "Take back move" },
+  ctxSave: { de: "Spiel speichern", en: "Save game" },
+  ctxCopy: { de: "TSPN kopieren", en: "Copy TSPN" },
+  promotionTitle: {
+    de: "Bauer promoviert! Wähle eine Figur:",
+    en: "Pawn promoted! Choose a piece:",
+  },
+  promotionKey: { de: "{piece} (Taste: {key})", en: "{piece} (key: {key})" },
+  promotionAutoQueen: {
+    de: "Immer automatisch zur Dame promovieren",
+    en: "Always promote to queen automatically",
+  },
+  replayMove: { de: "Zug {n} / {total}", en: "Move {n} / {total}" },
+  analyzing: { de: "Analysiere…", en: "Analyzing…" },
+  analysisFailed: { de: "Analyse fehlgeschlagen", en: "Analysis failed" },
+
+  // Analysis panel
+  analysisStatus: { de: "Status:", en: "Status:" },
+  analysisGameOver: { de: "Partie beendet", en: "Game over" },
+  analysisRecommends: { de: "Engine empfiehlt", en: "Engine suggests" },
+  analysisNoMove: {
+    de: " · kein Zug · {faction}",
+    en: " · no move · {faction}",
+  },
+  analysisMatePlus: { de: "Matt+", en: "Mate+" },
+  analysisMateMinus: { de: "Matt−", en: "Mate−" },
+  rpsExplainAdvantage: {
+    de: "Schlägt eine {faction}-Figur, die du im Stein-Schere-Papier-Zyklus schlägst (Vorteil).",
+    en: "Hits a {faction} piece that you beat in the rock-paper-scissors cycle (advantage).",
+  },
+  rpsExplainDisadvantage: {
+    de: "Greift eine {faction}-Figur an, gegen die du im RPS-Zyklus im Nachteil bist (Risiko: du verlierst im Tausch).",
+    en: "Attacks a {faction} piece that beats you in the RPS cycle (risk: you lose the exchange).",
+  },
+  rpsExplainNeutral: {
+    de: "Greift eine {faction}-Figur an (neutral im RPS-Zyklus).",
+    en: "Attacks a {faction} piece (neutral in the RPS cycle).",
+  },
+  rpsYouBeat: { de: "schlägst {factions}", en: "beats {factions}" },
+  rpsYouLose: { de: "unterliegst {factions}", en: "loses to {factions}" },
+  rpsBalanced: { de: "RPS-Lage ausgeglichen.", en: "RPS situation balanced." },
+  rpsStanding: {
+    de: "Deine {faction}-Seite {parts} im RPS-Zyklus.",
+    en: "Your {faction} side {parts} in the RPS cycle.",
+  },
+
+  // Puzzles
+  puzzleClose: { de: "Schließen", en: "Close" },
+  puzzleDaily: { de: "Tagespuzzle", en: "Daily puzzle" },
+  puzzleSolvedTag: { de: "GELÖST", en: "SOLVED" },
+  puzzleStreak: { de: "🔥 Tages-Serie:", en: "🔥 Daily streak:" },
+  puzzleTotal: { de: "Gesamt:", en: "Total:" },
+  puzzleDailyBtn: { de: "📅 Tagespuzzle", en: "📅 Daily puzzle" },
+  puzzleDailyAgainBtn: {
+    de: "📅 Tagespuzzle (nochmal)",
+    en: "📅 Daily puzzle (again)",
+  },
+  puzzleGenerate: { de: "🔄 Neu generieren", en: "🔄 Generate new" },
+  puzzleRpsBtn: { de: "🎯 RPS-Taktik", en: "🎯 RPS tactics" },
+  puzzleContinue: { de: "▶️ Fortsetzen", en: "▶️ Continue" },
+  puzzleBestTime: { de: "🏅 Bestzeit:", en: "🏅 Best time:" },
+  puzzleLoadingDaily: {
+    de: "Lade Tagespuzzle...",
+    en: "Loading daily puzzle...",
+  },
+  puzzleLoading: { de: "Lade Puzzles...", en: "Loading puzzles..." },
+  puzzleDailyFailed: {
+    de: "Konnte Tagespuzzle nicht laden.",
+    en: "Could not load the daily puzzle.",
+  },
+  puzzleNoneFound: { de: "Keine Puzzles gefunden.", en: "No puzzles found." },
+  puzzleChoose: { de: "Wähle ein Puzzle", en: "Choose a puzzle" },
+  puzzleMateIn: { de: "Matt in {n}", en: "Mate in {n}" },
+  puzzleNoRps: {
+    de: "Keine RPS-Taktik-Puzzles verfügbar.",
+    en: "No RPS tactics puzzles available.",
+  },
+  puzzleInvalidPosition: {
+    de: "Ungültige Puzzle-Position.",
+    en: "Invalid puzzle position.",
+  },
+  puzzleRpsTitle: { de: "🎯 RPS-Taktik", en: "🎯 RPS tactics" },
+  puzzleToMove: { de: "Am Zug:", en: "To move:" },
+  puzzleRpsPrompt: {
+    de: "Wähle eine Figur und schlage die richtige gegnerische Figur (RPS-Vorteil!).",
+    en: "Select a piece and capture the right enemy piece (RPS advantage!).",
+  },
+  puzzleRpsNew: { de: "🔄 Neues Puzzle", en: "🔄 New puzzle" },
+  puzzleRpsCorrect: { de: "Richtig!", en: "Correct!" },
+  puzzleRpsWrong: { de: "Falsch.", en: "Wrong." },
+  puzzleSolution: { de: "Lösungsweg", en: "Solution" },
+  puzzleHint: { de: "💡 Hinweis", en: "💡 Hint" },
+  puzzleGiveUp: { de: "🏳 Aufgeben", en: "🏳 Give up" },
+  puzzleRestart: { de: "🔄 Neustart", en: "🔄 Restart" },
+  puzzleSolvedTitle: { de: "🎉 Gelöst!", en: "🎉 Solved!" },
+  puzzleFailedTitle: { de: "😔 Gescheitert", en: "😔 Failed" },
+  puzzleMated: { de: "Matt gesetzt!", en: "Checkmate delivered!" },
+  puzzleWrongMove: { de: "Falscher Zug", en: "Wrong move" },
+  puzzleTime: { de: "Zeit:", en: "Time:" },
+  puzzleMoves: { de: "Züge:", en: "Moves:" },
+  puzzleHintUsed: { de: "Hinweis genutzt", en: "Hint used" },
+  puzzleCorrectWas: { de: "Richtig:", en: "Correct:" },
+  puzzleAgain: { de: "🔄 Nochmal", en: "🔄 Again" },
+  rpsInvalidPosition: { de: "Ungültige Position.", en: "Invalid position." },
+  rpsInvalidMove: { de: "Ungültiger Zug.", en: "Invalid move." },
+  rpsOutcomeAdvantage: {
+    de: "RPS-Vorteil: du schlägst die gegnerische Figur im Zyklus.",
+    en: "RPS advantage: you beat the enemy piece in the cycle.",
+  },
+  rpsOutcomeDisadvantage: {
+    de: "RPS-Nachteil: du verlierst diesen Tausch — beiß nicht in die Falle.",
+    en: "RPS disadvantage: you lose this exchange — don't take the bait.",
+  },
+  rpsOutcomeNeutral: {
+    de: "Neutraler Schlag — nicht der taktische Schlüsselzug.",
+    en: "Neutral hit — not the key tactical move.",
+  },
+  rpsPuzzleRationale: {
+    de: "Schlägt eine {faction} Figur, die du im Stein-Schere-Papier-Zyklus schlägst (Vorteil).",
+    en: "Hits a {faction} piece that you beat in the rock-paper-scissors cycle (advantage).",
+  },
+
+  // Learning (settings) and opening book
+  learnPickPersonality: {
+    de: "⚠️ Bitte mindestens eine Persönlichkeit wählen!",
+    en: "⚠️ Please select at least one personality!",
+  },
+  learnInitializing: { de: "Initialisiere...", en: "Initializing..." },
+  learnProgress: {
+    de: "Spiel {n} / {total} ({pct}%)",
+    en: "Game {n} / {total} ({pct}%)",
+  },
+  learnDone: {
+    de: "✅ Fertig! {games} Spiele gespielt.",
+    en: "✅ Done! {games} games played.",
+  },
+  learnResumedDone: {
+    de: "✅ Fortgesetzt & abgeschlossen! {games} Spiele insgesamt.",
+    en: "✅ Resumed & finished! {games} games in total.",
+  },
+  learnStatsLine: {
+    de: "🔥 Feuer: {fire} | 🌊 Wasser: {water} | 🌿 Natur: {nature} | 🤝 Unentschieden: {draws}",
+    en: "🔥 Fire: {fire} | 🌊 Water: {water} | 🌿 Nature: {nature} | 🤝 Draws: {draws}",
+  },
+  learnPositions: {
+    de: "📚 Gelernte Positionen: {n}",
+    en: "📚 Learned positions: {n}",
+  },
+  learnSaved: {
+    de: "💾 In diesem Browser gespeichert. Beim nächsten Spielstart aktiv.",
+    en: "💾 Saved in this browser. Active from the next game start.",
+  },
+  learnToastDone: {
+    de: "✅ Lernen abgeschlossen ({games} Spiele)",
+    en: "✅ Learning finished ({games} games)",
+  },
+  learnToastResumed: {
+    de: "✅ Lernen fortgesetzt und abgeschlossen ({games} Spiele)",
+    en: "✅ Learning resumed and finished ({games} games)",
+  },
+  learnFailed: { de: "❌ Lernen fehlgeschlagen", en: "❌ Learning failed" },
+  learnResumeFailed: {
+    de: "❌ Fortsetzen fehlgeschlagen",
+    en: "❌ Resume failed",
+  },
+  learnNothingToResume: {
+    de: "⚠️ Nichts zum Fortsetzen gefunden",
+    en: "⚠️ Nothing to resume",
+  },
+  learnNoPersonalities: {
+    de: "⚠️ Keine Persönlichkeiten konfiguriert!",
+    en: "⚠️ No personalities configured!",
+  },
+  bookLoading: {
+    de: "🔄 Lade das Eröffnungsbuch…",
+    en: "🔄 Loading the opening book…",
+  },
+  bookRefreshed: {
+    de: "✅ Statistiken aktualisiert",
+    en: "✅ Statistics updated",
+  },
+  bookNoLearned: {
+    de: "⚠️ Keine gelernten Daten vorhanden",
+    en: "⚠️ No learned data available",
+  },
+  bookExported: {
+    de: "📥 Gelernte Daten exportiert",
+    en: "📥 Learned data exported",
+  },
+  bookExportFailed: { de: "❌ Export fehlgeschlagen", en: "❌ Export failed" },
+  bookResetConfirm: {
+    de: "⚠️ Alle gelernten Daten zum Eröffnungsbuch wirklich löschen?\nDies kann nicht rückgängig gemacht werden.",
+    en: "⚠️ Really delete all learned opening book data?\nThis cannot be undone.",
+  },
+  bookResetBlocked: {
+    de: "⚠️ Löschen fehlgeschlagen (Speicher blockiert)",
+    en: "⚠️ Delete failed (storage blocked)",
+  },
+  bookResetDone: { de: "🗑️ Lernen zurückgesetzt", en: "🗑️ Learning reset" },
+
+  // Tutorial
+  tutorialSkip: { de: "Überspringen", en: "Skip" },
+  tutorialNext: { de: "Weiter", en: "Next" },
+  tutorialStart: { de: "Los geht's", en: "Let's go" },
+  tutorialBoardTitle: { de: "Das Brett", en: "The board" },
+  tutorialBoardBody: {
+    de: "TriSchach wird auf einem hexagonalen Dreiecksfeld gespielt — drei Fraktionen teilen sich ein gemeinsames Zentrum.",
+    en: "TriSchach is played on a hexagonal triangle board — three factions share a common centre.",
+  },
+  tutorialBoard1: {
+    de: "🔥 Feuer, 🌊 Wasser und 🌿 Natur starten in eigenen Ecken",
+    en: "🔥 Fire, 🌊 Water and 🌿 Nature start in their own corners",
+  },
+  tutorialBoard2: {
+    de: "Figuren ziehen wie im klassischen Schach, angepasst auf Hex-Koordinaten",
+    en: "Pieces move as in classic chess, adapted to hex coordinates",
+  },
+  tutorialBoard3: {
+    de: "Drehe die Ansicht mit 2-Finger-Swipe (120°-Schritte), um deine Fraktion nach unten zu bringen",
+    en: "Rotate the view with a two-finger swipe (120° steps) to bring your faction to the bottom",
+  },
+  tutorialRpsTitle: { de: "Schere-Stein-Papier", en: "Rock-paper-scissors" },
+  tutorialRpsBody: {
+    de: "Jede Fraktion schlägt eine andere. Das entscheidet Kämpfe zusätzlich zur Figurenstärke.",
+    en: "Each faction beats another. This decides fights on top of piece strength.",
+  },
+  tutorialRps1: {
+    de: "🔥 Feuer schlägt 🌿 Natur",
+    en: "🔥 Fire beats 🌿 Nature",
+  },
+  tutorialRps2: {
+    de: "🌿 Natur schlägt 🌊 Wasser",
+    en: "🌿 Nature beats 🌊 Water",
+  },
+  tutorialRps3: {
+    de: "🌊 Wasser schlägt 🔥 Feuer",
+    en: "🌊 Water beats 🔥 Fire",
+  },
+  tutorialRps4: {
+    de: "Vorteil: normaler Schlag. Nachteil: Konter — der Angreifer fällt!",
+    en: "Advantage: normal capture. Disadvantage: counter — the attacker falls!",
+  },
+  tutorialVictoryTitle: { de: "Siegbedingung", en: "How to win" },
+  tutorialVictoryBody: {
+    de: "Es geht nicht um Schachmatt im Zweier-Sinn: wer als Letzter noch einen König hat, gewinnt.",
+    en: "It is not about checkmate in the two-player sense: whoever still has a king last wins.",
+  },
+  tutorialVictory1: {
+    de: "Fällt ein König (Matt oder Patt), scheidet die ganze Fraktion aus",
+    en: "If a king falls (mate or stalemate), the whole faction is out",
+  },
+  tutorialVictory2: {
+    de: "Die verbleibenden Figuren dieser Fraktion verschwinden vom Brett",
+    en: "The remaining pieces of that faction leave the board",
+  },
+  tutorialVictory3: {
+    de: "Zuletzt stehender König = Sieg. Viel Erfolg!",
+    en: "Last king standing = victory. Good luck!",
+  },
 };
 
 /** Resolve a dynamic text in the current UI language (key fallback). */
@@ -447,4 +867,45 @@ export function t(key: string, params?: Record<string, string>): string {
     }
   }
   return text;
+}
+
+const PIECE_KEYS: Record<string, string> = {
+  king: "pieceKing",
+  queen: "pieceQueen",
+  rook: "pieceRook",
+  bishop: "pieceBishop",
+  knight: "pieceKnight",
+  pawn: "piecePawn",
+};
+
+const FACTION_KEYS: Record<string, string> = {
+  fire: "factionFire",
+  water: "factionWater",
+  nature: "factionNature",
+};
+
+/** Piece name in the current UI language ("pawn" → "Bauer"/"Pawn"). */
+export function pieceName(type: string): string {
+  const key = PIECE_KEYS[type];
+  return key ? t(key) : type;
+}
+
+/** Faction name without emoji in the current UI language. */
+export function factionName(faction: string): string {
+  const key = FACTION_KEYS[faction];
+  return key ? t(key) : faction;
+}
+
+/** Difficulty tier label ("easy" | "medium" | "hard"). */
+export function difficultyName(tier: string): string {
+  return tier === "easy"
+    ? t("difficultyEasy")
+    : tier === "medium"
+      ? t("difficultyMedium")
+      : t("difficultyHard");
+}
+
+/** BCP 47 locale for dates and numbers in the current UI language. */
+export function uiLocale(): string {
+  return currentLanguage === "en" ? "en-GB" : "de-DE";
 }

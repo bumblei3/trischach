@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Komplett auf Englisch spielbar** (i18n Stufen 1–4): Der Sprachschalter
+  in den Einstellungen stellt jetzt alle sichtbaren Texte um — Bedienleiste,
+  Zuganzeige, Coach und Kampfmeldungen (Stufen 1–3), dazu seit Stufe 4
+  Statistik, Feedback-Formular und -Entwurf, Puzzle-Menüs und -Ergebnisse,
+  RPS-Taktik, Tutorial, Analyse-Panel, Lern- und Eröffnungsbuch-Meldungen,
+  Kontextmenü, Umwandlung und die Screenreader-Beschriftungen der Felder.
+  `scripts/i18n-sweep.mjs` öffnet alle Ansichten auf Englisch und meldet
+  deutsche Reste (vorher 191, jetzt 0).
+
+### Fixed
+
+- **Feedback-Entwurf nennt die echte Version**: Die Vorlage trug fest
+  `1.9.1` ein; sie liest die Version jetzt aus `package.json`.
+- **Kontextmenü einer Figur** zeigte interne Namen (`pawn (fire)`); jetzt
+  „Bauer (Feuer)“ bzw. „Pawn (Fire)“.
+
 ## [1.9.1] - 2026-12-08
 
 ### Fixed

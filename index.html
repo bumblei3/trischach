@@ -46,7 +46,7 @@
     <div id="app">
       <header id="header">
         <h1>⚔️ TriSchach</h1>
-        <p class="subtitle">
+        <p class="subtitle" id="header-subtitle">
           3 Fraktionen · Schere-Stein-Papier · Hexagon-Schach
         </p>
       </header>
@@ -56,7 +56,7 @@
           <div id="panel-nature" class="faction-panel nature">
             <div class="faction-header">
               <h2 id="faction-panel-nature-name">🌿 Natur</h2>
-              <div class="rps-hint">schlägt 🌊</div>
+              <div class="rps-hint" id="rps-hint-nature">schlägt 🌊</div>
             </div>
             <div id="captures-nature" class="captured-pieces"></div>
           </div>
@@ -75,7 +75,7 @@
 
         <section id="board-container">
           <div id="turn-bar">
-            <span>Am Zug: </span>
+            <span id="turn-label">Am Zug: </span>
             <span id="turn-indicator" aria-live="polite">Feuer 🔥</span>
             <span> · </span>
             <span id="status" aria-live="polite">Wähle eine Figur</span>
@@ -108,8 +108,15 @@
             aria-label="Spielbrett"
           ></svg>
           <div class="controls">
-            <div class="btn-group" role="group" aria-label="Spiel">
-              <span class="btn-group-label">Spiel</span>
+            <div
+              class="btn-group"
+              id="game-btn-group"
+              role="group"
+              aria-label="Spiel"
+            >
+              <span class="btn-group-label" id="game-btn-group-label"
+                >Spiel</span
+              >
               <button
                 id="rotate-btn"
                 title="Brett drehen (120°)"
@@ -164,8 +171,15 @@
                 </option>
               </select>
             </div>
-            <div class="btn-group" role="group" aria-label="Datei">
-              <span class="btn-group-label">Datei</span>
+            <div
+              class="btn-group"
+              id="file-btn-group"
+              role="group"
+              aria-label="Datei"
+            >
+              <span class="btn-group-label" id="file-btn-group-label"
+                >Datei</span
+              >
               <button
                 id="save-btn"
                 title="Spiel als .tspn speichern"
@@ -188,8 +202,15 @@
                 📋 Kopieren
               </button>
             </div>
-            <div class="btn-group" role="group" aria-label="Modi">
-              <span class="btn-group-label">Modi</span>
+            <div
+              class="btn-group"
+              id="modes-btn-group"
+              role="group"
+              aria-label="Modi"
+            >
+              <span class="btn-group-label" id="modes-btn-group-label"
+                >Modi</span
+              >
               <button
                 id="puzzle-btn"
                 title="Puzzle (Matt in N)"
@@ -323,14 +344,14 @@
           <div id="panel-water" class="faction-panel water">
             <div class="faction-header">
               <h2 id="faction-panel-water-name">🌊 Wasser</h2>
-              <div class="rps-hint">schlägt 🔥</div>
+              <div class="rps-hint" id="rps-hint-water">schlägt 🔥</div>
             </div>
             <div id="captures-water" class="captured-pieces"></div>
           </div>
           <div id="panel-fire" class="faction-panel fire">
             <div class="faction-header">
               <h2 id="faction-panel-fire-name">🔥 Feuer</h2>
-              <div class="rps-hint">schlägt 🌿</div>
+              <div class="rps-hint" id="rps-hint-fire">schlägt 🌿</div>
             </div>
             <div id="captures-fire" class="captured-pieces"></div>
           </div>

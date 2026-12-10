@@ -10,6 +10,7 @@ import {
   setAIDepth,
 } from "./ai.ts";
 import { getRPSResult } from "./board.ts";
+import { t, factionName } from "./i18n.ts";
 import { simulateMove, undoMove, rebuildOccupiedMap } from "./ai-core.ts";
 import type { AIAction, Faction, IGame, Piece } from "./types.ts";
 
@@ -31,21 +32,14 @@ export interface PositionAnalysis {
   rpsExplanation: string | null;
 }
 
-/** Faction display names for RPS explanations. */
-const FACTION_NAME: Record<Faction, string> = {
-  fire: "Feuer",
-  water: "Wasser",
-  nature: "Natur",
-};
-
 /**
  * Format a raw eval score for the UI.
  * King value is 10000 — treat |score| ≥ 5000 as decisive.
  */
 export function formatEvalScore(score: number): string {
   if (!Number.isFinite(score)) return "–";
-  if (score >= 5000) return "Matt+";
-  if (score <= -5000) return "Matt−";
+  if (score >= 5000) return t("analysisMatePlus");
+  if (score <= -5000) return t("analysisMateMinus");
   const sign = score > 0 ? "+" : "";
   // Scale roughly to "pawns": queen≈9, so divide by ~100 of piece units
   // (base pawn strength is small). Keep one decimal of the raw units / 10.
@@ -79,7 +73,7 @@ export function analyzePosition(
     return {
       faction,
       staticScore: 0,
-      scoreLabel: "Partie beendet",
+      scoreLabel: t("analysisGameOver"),
       bestMove: null,
       san: null,
       depth: 0,
@@ -125,9 +119,9 @@ export function analyzePosition(
  */
 export function renderAnalysisToHTML(result: PositionAnalysis): string {
   if (result.gameOver) {
-    return `<span class="analysis-label">Status:</span> Partie beendet`;
+    return `<span class="analysis-label">${t("analysisStatus")}</span> ${t("analysisGameOver")}`;
   }
-  const factionName = FACTION_NAME[result.faction] ?? result.faction;
+  const factionLabel = factionName(result.faction);
   if (result.san) {
     const pvLine = result.pv.length
       ? `<div class="analysis-pv">${result.pv
@@ -138,9 +132,9 @@ export function renderAnalysisToHTML(result: PositionAnalysis): string {
       ? `<div class="analysis-rps">${escapeHtml(result.rpsExplanation)}</div>`
       : "";
     return (
-      `<span class="analysis-label">Engine empfiehlt</span>` +
+      `<span class="analysis-label">${t("analysisRecommends")}</span>` +
       `<span class="analysis-san">${escapeHtml(result.san)}</span>` +
-      `<span class="analysis-score">(${escapeHtml(result.scoreLabel)} · ${escapeHtml(factionName)} · d${result.depth})</span>` +
+      `<span class="analysis-score">(${escapeHtml(result.scoreLabel)} · ${escapeHtml(factionLabel)} · d${result.depth})</span>` +
       pvLine +
       rps
     );
@@ -148,7 +142,7 @@ export function renderAnalysisToHTML(result: PositionAnalysis): string {
   return (
     `<span class="analysis-label">Eval</span>` +
     `<span class="analysis-score">${escapeHtml(result.scoreLabel)}</span>` +
-    `<span class="analysis-label"> · kein Zug · ${escapeHtml(factionName)}</span>`
+    `<span class="analysis-label">${escapeHtml(t("analysisNoMove", { faction: factionLabel }))}</span>`
   );
 }
 
@@ -208,12 +202,14 @@ export function explainRPS(game: IGame, move: AIAction): string | null {
     if (!target) return null;
     const rps = getRPSResult(move.piece.faction, target.faction);
     if (rps === "advantage") {
-      return `Schlägt eine ${FACTION_NAME[target.faction]}-Figur, die du im Stein-Schere-Papier-Zyklus schlägst (Vorteil).`;
+      return t("rpsExplainAdvantage", { faction: factionName(target.faction) });
     }
     if (rps === "disadvantage") {
-      return `Greift eine ${FACTION_NAME[target.faction]}-Figur an, gegen die du im RPS-Zyklus im Nachteil bist (Risiko: du verlierst im Tausch).`;
+      return t("rpsExplainDisadvantage", {
+        faction: factionName(target.faction),
+      });
     }
-    return `Greift eine ${FACTION_NAME[target.faction]}-Figur an (neutral im RPS-Zyklus).`;
+    return t("rpsExplainNeutral", { faction: factionName(target.faction) });
   }
   // Non-attack: summarise RPS standing for the moving side.
   const living = game.getAlivePieces().filter((p: Piece) => p.alive);
@@ -230,9 +226,16 @@ export function explainRPS(game: IGame, move: AIAction): string | null {
   );
   const parts: string[] = [];
   if (adv.length)
-    parts.push(`schlägst ${adv.map((f) => FACTION_NAME[f]).join("/")}`);
+    parts.push(
+      t("rpsYouBeat", { factions: adv.map((f) => factionName(f)).join("/") }),
+    );
   if (dis.length)
-    parts.push(`unterliegst ${dis.map((f) => FACTION_NAME[f]).join("/")}`);
-  if (!parts.length) return `RPS-Lage ausgeglichen.`;
-  return `Deine ${FACTION_NAME[move.piece.faction]}-Seite ${parts.join(", ")} im RPS-Zyklus.`;
+    parts.push(
+      t("rpsYouLose", { factions: dis.map((f) => factionName(f)).join("/") }),
+    );
+  if (!parts.length) return t("rpsBalanced");
+  return t("rpsStanding", {
+    faction: factionName(move.piece.faction),
+    parts: parts.join(", "),
+  });
 }

@@ -21,7 +21,17 @@ import {
   saveUiLanguage,
   setUiLanguage,
   t,
+  pieceName,
+  factionName,
+  difficultyName,
+  uiLocale,
+  STATIC_UI_TEXTS,
+  getUiLanguage,
 } from "./i18n.ts";
+import pkg from "../package.json";
+
+/** App version for feedback drafts, read from package.json at build time. */
+const APP_VERSION: string = pkg.version;
 import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
 import type { Game, GameResult } from "./game.ts";
 import { loadGame, createGame } from "./game-loader.ts";
@@ -285,24 +295,24 @@ async function showStatsDashboard(): Promise<void> {
   puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title">📊 Statistiken</h2>
-          <button class="puzzle-close-btn" id="stats-close-btn" title="Schließen" aria-label="Schließen">✕</button>
+          <h2 class="puzzle-title">${t("statsTitle")}</h2>
+          <button class="puzzle-close-btn" id="stats-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
         </div>
 
         <div class="puzzle-info" id="stats-games">
-          <div class="puzzle-info-item"><strong>Partien:</strong> ${gs.totalGames}</div>
+          <div class="puzzle-info-item"><strong>${t("statsGames")}</strong> ${gs.totalGames}</div>
           <span>${t("autoGamesLabel")} <strong>${gs.autoGames}</strong></span>
-          <span>👤 Manuell: <strong>${gs.manualGames}</strong></span>
+          <span>${t("statsManual")} <strong>${gs.manualGames}</strong></span>
         </div>
         <div class="puzzle-streak">
-          <span>🔥 Feuer: <strong>${gs.winsFire}</strong></span>
-          <span>💧 Wasser: <strong>${gs.winsWater}</strong></span>
-          <span>🌿 Natur: <strong>${gs.winsNature}</strong></span>
-          <span>🤝 Remis: <strong>${gs.draws}</strong></span>
+          <span>${t("statsFire")} <strong>${gs.winsFire}</strong></span>
+          <span>${t("statsWater")} <strong>${gs.winsWater}</strong></span>
+          <span>${t("statsNature")} <strong>${gs.winsNature}</strong></span>
+          <span>${t("statsDraws")} <strong>${gs.draws}</strong></span>
         </div>
         ${
           gs.manualGames > 0
-            ? `<div class="puzzle-info"><div class="puzzle-info-item"><strong>Manuelle Siege:</strong></div>
+            ? `<div class="puzzle-info"><div class="puzzle-info-item"><strong>${t("statsManualWins")}</strong></div>
                ${factionLine("🔥", gs.manualWins.fire ?? 0)}
                ${factionLine("💧", gs.manualWins.water ?? 0)}
                ${factionLine("🌿", gs.manualWins.nature ?? 0)}</div>`
@@ -310,10 +320,10 @@ async function showStatsDashboard(): Promise<void> {
         }
 
         <div class="puzzle-info" id="stats-puzzles">
-          <div class="puzzle-info-item"><strong>Puzzles:</strong></div>
-          <span>✅ Gelöst: <strong>${ps.solved}</strong>/${ps.attempts} (${pct(ps.solved, ps.attempts)})</span>
-          <span>💡 Hinweise: <strong>${ps.hintsUsed}</strong></span>
-          <span>🔥 Tages-Serie: <strong>${streak.current}</strong> (Bestwert: <strong>${streak.best}</strong>)</span>
+          <div class="puzzle-info-item"><strong>${t("statsPuzzles")}</strong></div>
+          <span>${t("statsSolved")} <strong>${ps.solved}</strong>/${ps.attempts} (${pct(ps.solved, ps.attempts)})</span>
+          <span>${t("statsHints")} <strong>${ps.hintsUsed}</strong></span>
+          <span>${t("statsDailyStreak")} <strong>${streak.current}</strong> (${t("statsBest")} <strong>${streak.best}</strong>)</span>
         </div>
 
         <div class="puzzle-info" id="stats-feedback-section">
@@ -321,9 +331,9 @@ async function showStatsDashboard(): Promise<void> {
         </div>
 
         <div class="puzzle-actions">
-          <button class="puzzle-btn secondary" id="stats-reset-btn">🗑 Zurücksetzen</button>
-          <button class="puzzle-btn secondary" id="stats-feedback-reset-btn">↺ Feedback zurücksetzen</button>
-          <button class="puzzle-btn secondary" id="stats-feedback-btn">💬 Feedback</button>
+          <button class="puzzle-btn secondary" id="stats-reset-btn">${t("statsReset")}</button>
+          <button class="puzzle-btn secondary" id="stats-feedback-reset-btn">${t("statsFeedbackReset")}</button>
+          <button class="puzzle-btn secondary" id="stats-feedback-btn">${t("statsFeedback")}</button>
         </div>
       </div>
     `;
@@ -333,7 +343,7 @@ async function showStatsDashboard(): Promise<void> {
   const fbSec = document.getElementById("stats-feedback-section");
   if (fbSec) {
     fbSec.innerHTML = `
-      <div class="puzzle-info-item"><strong>Feedback:</strong> ${fb.buttonClicks} Klicks, ${fb.submits} Abgaben${fb.ratingCount > 0 ? ` (Ø ${Math.round(fb.ratingSum / fb.ratingCount)}/${fb.ratingCount})` : ""}</div>
+      <div class="puzzle-info-item"><strong>Feedback:</strong> ${t("statsFeedbackLine", { clicks: String(fb.buttonClicks), submits: String(fb.submits) })}${fb.ratingCount > 0 ? ` (Ø ${Math.round(fb.ratingSum / fb.ratingCount)}/${fb.ratingCount})` : ""}</div>
     `;
   }
 
@@ -376,41 +386,38 @@ function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
     <div class="puzzle-box">
       <div class="puzzle-header">
         <h2 class="puzzle-title">💬 Feedback</h2>
-        <button class="puzzle-close-btn" id="feedback-close-btn" title="Schließen" aria-label="Schließen">✕</button>
+        <button class="puzzle-close-btn" id="feedback-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
       </div>
 
       <div class="puzzle-info">
-        <p class="feedback-intro">
-          Der Text bleibt in diesem Browser. Auf GitHub öffnen legt das Issue
-          an, du sendest es dort selbst ab. Dafür brauchst du ein GitHub-Konto.
-        </p>
+        <p class="feedback-intro">${t("feedbackIntro")}</p>
       </div>
 
       <div class="feedback-form">
-        <label for="feedback-rating">Bewertung (1–5):</label>
+        <label for="feedback-rating">${t("feedbackRatingLabel")}</label>
         <div class="feedback-stars" id="feedback-stars">
-          <button data-rating="1" class="feedback-star" aria-label="1 Stern">★</button>
-          <button data-rating="2" class="feedback-star" aria-label="2 Sterne">★</button>
-          <button data-rating="3" class="feedback-star" aria-label="3 Sterne">★</button>
-          <button data-rating="4" class="feedback-star" aria-label="4 Sterne">★</button>
-          <button data-rating="5" class="feedback-star" aria-label="5 Sterne">★</button>
+          <button data-rating="1" class="feedback-star" aria-label="${t("feedbackStar1")}">★</button>
+          <button data-rating="2" class="feedback-star" aria-label="${t("feedbackStars", { n: "2" })}">★</button>
+          <button data-rating="3" class="feedback-star" aria-label="${t("feedbackStars", { n: "3" })}">★</button>
+          <button data-rating="4" class="feedback-star" aria-label="${t("feedbackStars", { n: "4" })}">★</button>
+          <button data-rating="5" class="feedback-star" aria-label="${t("feedbackStars", { n: "5" })}">★</button>
         </div>
-        <div class="feedback-rating-label" id="feedback-rating-label">Noch keine Bewertung</div>
+        <div class="feedback-rating-label" id="feedback-rating-label">${t("feedbackNoRating")}</div>
       </div>
 
       <div class="feedback-form">
-        <label for="feedback-text">Dein Feedback:</label>
+        <label for="feedback-text">${t("feedbackTextLabel")}</label>
         <textarea
           id="feedback-text"
           class="feedback-textarea"
           rows="5"
-          placeholder="Was gefällt dir? Was könnte besser sein?"
+          placeholder="${t("feedbackPlaceholder")}"
         ></textarea>
       </div>
 
       <div class="puzzle-actions">
-        <button class="puzzle-btn secondary" id="feedback-show-draft-btn">📋 Vorschau anzeigen</button>
-        <button class="puzzle-btn secondary" id="feedback-back-btn">${returnTo === "stats" ? "← Zurück zur Statistik" : "Schließen"}</button>
+        <button class="puzzle-btn secondary" id="feedback-show-draft-btn">${t("feedbackPreview")}</button>
+        <button class="puzzle-btn secondary" id="feedback-back-btn">${returnTo === "stats" ? t("feedbackBackToStats") : t("close")}</button>
       </div>
     </div>
   `;
@@ -437,7 +444,9 @@ function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
       }
     });
     ratingLabel.textContent =
-      selectedRating > 0 ? `${selectedRating} von 5` : "Noch keine Bewertung";
+      selectedRating > 0
+        ? t("feedbackRatingOf", { n: String(selectedRating) })
+        : t("feedbackNoRating");
   };
 
   stars.forEach((star) => {
@@ -466,11 +475,12 @@ function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
 }
 
 function currentFeedbackContext(): FeedbackContext {
-  const names = { fire: "Feuer", water: "Wasser", nature: "Natur" } as const;
   return {
-    version: "1.9.1",
+    version: APP_VERSION,
     player: getStoredPlayerName() ?? undefined,
-    mode: humanFaction ? `Solo ${names[humanFaction]}` : "Runde zu dritt",
+    mode: humanFaction
+      ? t("feedbackModeSolo", { faction: factionName(humanFaction) })
+      : t("feedbackModeThree"),
     auto: autoBattleActive,
     moves: game.moveHistory.length,
   };
@@ -485,14 +495,12 @@ function showFeedbackThankYou(
   puzzleOverlay.innerHTML = `
     <div class="puzzle-box">
       <div class="puzzle-header">
-        <h2 class="puzzle-title">💬 Danke!</h2>
-        <button class="puzzle-close-btn" id="feedback-thankyou-close-btn" title="Schließen" aria-label="Schließen">✕</button>
+        <h2 class="puzzle-title">${t("feedbackThanks")}</h2>
+        <button class="puzzle-close-btn" id="feedback-thankyou-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
       </div>
 
       <div class="feedback-thankyou">
-        <p>Dein Entwurf ist fertig. Auf GitHub öffnen legt das Issue an, du
-        sendest es dort selbst ab. Kopieren bleibt. Wir haben nichts
-        automatisch gesendet.</p>
+        <p>${t("feedbackThanksText")}</p>
       </div>
 
       <div class="feedback-draft-box">
@@ -500,10 +508,10 @@ function showFeedbackThankYou(
       </div>
 
       <div class="puzzle-actions">
-        <button class="puzzle-btn primary" id="feedback-github-btn" type="button">Auf GitHub öffnen</button>
-        <button class="puzzle-btn secondary" id="feedback-copy-btn" type="button">📋 Kopieren</button>
-        <button class="puzzle-btn secondary" id="feedback-edit-btn" type="button">✏️ Bearbeiten</button>
-        <button class="puzzle-btn secondary" id="feedback-done-btn" type="button">Fertig</button>
+        <button class="puzzle-btn primary" id="feedback-github-btn" type="button">${t("feedbackOpenGithub")}</button>
+        <button class="puzzle-btn secondary" id="feedback-copy-btn" type="button">${t("feedbackCopy")}</button>
+        <button class="puzzle-btn secondary" id="feedback-edit-btn" type="button">${t("feedbackEdit")}</button>
+        <button class="puzzle-btn secondary" id="feedback-done-btn" type="button">${t("feedbackDone")}</button>
       </div>
     </div>
   `;
@@ -525,18 +533,18 @@ function showFeedbackThankYou(
     if (popup) return;
     try {
       await navigator.clipboard.writeText(draft);
-      githubBtn.textContent = "Popup blockiert, Entwurf kopiert";
+      githubBtn.textContent = t("feedbackPopupCopied");
     } catch {
-      githubBtn.textContent = "Popup blockiert";
+      githubBtn.textContent = t("feedbackPopupBlocked");
     }
   });
 
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(draft);
-      copyBtn.textContent = "✓ Kopiert!";
+      copyBtn.textContent = t("feedbackCopiedShort");
       setTimeout(() => {
-        copyBtn.textContent = "📋 Kopieren";
+        copyBtn.textContent = t("feedbackCopy");
       }, 1500);
     } catch {
       const pre = document.getElementById("feedback-draft-text")!;
@@ -1528,10 +1536,12 @@ function addToLog(result: GameResult): void {
   entry.type = "button";
   entry.className = `move-entry ${result.piece.faction}`;
   entry.dataset.moveIndex = String(index);
-  entry.title = "Klicken zum Anspringen";
+  entry.title = t("moveJumpTitle");
   entry.setAttribute(
     "aria-label",
-    `Zu Zug ${index + 1} springen${result.notation ? `: ${result.notation}` : ""}`,
+    result.notation
+      ? t("moveJumpLabelSan", { n: String(index + 1), san: result.notation })
+      : t("moveJumpLabel", { n: String(index + 1) }),
   );
   const pieceSpan = document.createElement("span");
   pieceSpan.className = "move-piece";
@@ -1708,7 +1718,7 @@ function showContextMenu(
 
   const header = document.createElement("div");
   header.className = "context-menu-header";
-  header.textContent = `${piece.symbol} ${piece.type} (${piece.faction})`;
+  header.textContent = `${piece.symbol} ${pieceName(piece.type)} (${factionName(piece.faction)})`;
   menu.appendChild(header);
 
   const divider = document.createElement("div");
@@ -1729,12 +1739,12 @@ function showContextMenu(
   };
 
   if (hasMoves) {
-    addItem("show-moves", "🎯", "Mögliche Züge anzeigen");
+    addItem("show-moves", "🎯", t("ctxShowMoves"));
   }
 
-  addItem("undo", "↩️", "Zug zurücknehmen");
-  addItem("save", "💾", "Spiel speichern");
-  addItem("copy", "📋", "TSPN kopieren");
+  addItem("undo", "↩️", t("ctxUndo"));
+  addItem("save", "💾", t("ctxSave"));
+  addItem("copy", "📋", t("ctxCopy"));
 
   const divider2 = document.createElement("div");
   divider2.className = "context-menu-divider";
@@ -1747,7 +1757,7 @@ function showContextMenu(
   dangerIcon.className = "context-menu-icon";
   dangerIcon.textContent = "✕";
   const dangerLabel = document.createElement("span");
-  dangerLabel.textContent = "Abbrechen";
+  dangerLabel.textContent = t("cancel");
   dangerBtn.append(dangerIcon, dangerLabel);
   menu.appendChild(dangerBtn);
 
@@ -2117,10 +2127,10 @@ function showCombat(result: GameResult): void {
 function showPromotion(piece: Piece): void {
   const color = FACTION_COLORS[piece.faction];
   const names = {
-    queen: "Dame",
-    rook: "Turm",
-    bishop: "Läufer",
-    knight: "Springer",
+    queen: pieceName("queen"),
+    rook: pieceName("rook"),
+    bishop: pieceName("bishop"),
+    knight: pieceName("knight"),
   };
   const symbols = { queen: "♛", rook: "♜", bishop: "♝", knight: "♞" };
   const keyHints = { queen: "Q", rook: "R", bishop: "B", knight: "N" };
@@ -2134,7 +2144,7 @@ function showPromotion(piece: Piece): void {
   promotionOverlay.innerHTML = `
     <div class="promotion-box">
       <div class="promotion-title" style="color:${color.primary}">
-        Bauer promoviert! Wähle eine Figur:
+        ${t("promotionTitle")}
       </div>
       <div class="promotion-preview" id="promotion-preview" style="color:${color.primary}; min-height: 80px; display: flex; align-items: center; justify-content: center; margin: 10px 0;">
         <span class="preview-symbol" style="font-size: 64px; opacity: 0.3; transition: all 0.15s ease;">${symbols.queen}</span>
@@ -2148,7 +2158,7 @@ function showPromotion(piece: Piece): void {
         )
           .map(
             (type: "queen" | "rook" | "bishop" | "knight") => `
-          <button class="promotion-choice" data-type="${type}" data-key="${keyHints[type]}" style="border-color:${color.primary}" title="${names[type]} (Taste: ${keyHints[type]})" aria-label="${names[type]} (Taste: ${keyHints[type]})">
+          <button class="promotion-choice" data-type="${type}" data-key="${keyHints[type]}" style="border-color:${color.primary}" title="${t("promotionKey", { piece: names[type], key: keyHints[type] })}" aria-label="${t("promotionKey", { piece: names[type], key: keyHints[type] })}">
             <span class="choice-symbol">${symbols[type]}</span>
             <span class="choice-name">${names[type]}</span>
             <span class="choice-key">${keyHints[type]}</span>
@@ -2160,7 +2170,7 @@ function showPromotion(piece: Piece): void {
       <div class="promotion-options">
         <label class="auto-queen-label">
           <input type="checkbox" id="auto-queen-checkbox" ${autoQueen ? "checked" : ""}>
-          <span>Immer automatisch zur Dame promovieren</span>
+          <span>${t("promotionAutoQueen")}</span>
         </label>
       </div>
     </div>
@@ -2530,15 +2540,15 @@ function initEventListeners(): void {
     try {
       const { copyGameToClipboard } = await loadReplayModule();
       await copyGameToClipboard(game);
-      copyBtn.textContent = "✅ Kopiert!";
+      copyBtn.textContent = t("copied");
       setTimeout(() => {
-        copyBtn.textContent = "📋 Kopieren";
+        copyBtn.textContent = STATIC_UI_TEXTS["copy-btn"]![getUiLanguage()];
       }, 1500);
     } catch (e) {
       console.error("Copy failed:", e);
-      copyBtn.textContent = "❌ Fehler";
+      copyBtn.textContent = t("copyFailed");
       setTimeout(() => {
-        copyBtn.textContent = "📋 Kopieren";
+        copyBtn.textContent = STATIC_UI_TEXTS["copy-btn"]![getUiLanguage()];
       }, 1500);
     }
   });
@@ -2613,10 +2623,10 @@ function initEventListeners(): void {
         entry.type = "button";
         entry.className = `move-entry ${move.faction}`;
         entry.dataset.moveIndex = String(i);
-        entry.title = "Klicken zum Anspringen";
+        entry.title = t("moveJumpTitle");
         entry.setAttribute(
           "aria-label",
-          `Zu Zug ${i + 1} springen: ${move.san}`,
+          t("moveJumpLabelSan", { n: String(i + 1), san: move.san ?? "" }),
         );
         entry.textContent = `${move.faction} ${move.san}`;
         entry.addEventListener("click", () => {
@@ -2632,7 +2642,7 @@ function initEventListeners(): void {
       updateUI();
     } catch (err) {
       console.error("Load failed:", err);
-      alert("Fehler beim Laden: " + (err as Error).message);
+      alert(t("loadFailed", { message: (err as Error).message }));
     }
 
     fileInput.value = "";
@@ -2707,7 +2717,7 @@ function initEventListeners(): void {
     const text = document.getElementById("replay-analysis-text");
     if (!panel || !text) return;
 
-    text.textContent = "Analysiere…";
+    text.textContent = t("analyzing");
     panel.hidden = false;
 
     // Defer so the "Analysiere…" paint can show before a blocking search.
@@ -2720,7 +2730,7 @@ function initEventListeners(): void {
         text.innerHTML = renderAnalysisToHTML(result);
       } catch (err) {
         console.error("Analysis failed:", err);
-        text.textContent = "Analyse fehlgeschlagen";
+        text.textContent = t("analysisFailed");
       }
     });
   }
@@ -2733,7 +2743,10 @@ function initEventListeners(): void {
     if (moveInfo) {
       const moveNum = controller.getCurrentMoveNumber();
       const total = controller.getTotalMoves();
-      moveInfo.textContent = `Zug ${moveNum} / ${total}`;
+      moveInfo.textContent = t("replayMove", {
+        n: String(moveNum),
+        total: String(total),
+      });
     }
 
     const isAtEnd = !controller.canGoForward();
@@ -2957,7 +2970,7 @@ function initEventListeners(): void {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Export failed:", err);
-      alert("Export fehlgeschlagen: " + (err as Error).message);
+      alert(t("exportFailedAlert", { message: (err as Error).message }));
     }
   });
 
@@ -2981,7 +2994,7 @@ function initEventListeners(): void {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Full export failed:", err);
-      alert("Export fehlgeschlagen: " + (err as Error).message);
+      alert(t("exportFailedAlert", { message: (err as Error).message }));
     }
   });
 
@@ -3028,9 +3041,9 @@ function initEventListeners(): void {
         : `${Math.floor(sec / 60)}:${(sec % 60).toString().padStart(2, "0")}`;
     return `
         <div class="puzzle-streak" id="puzzle-session-stats">
-          <span>✅ Gelöst: <strong>${s.solved}</strong>/${s.attempts} (${rate}%)</span>
+          <span>${t("statsSolved")} <strong>${s.solved}</strong>/${s.attempts} (${rate}%)</span>
           <span>⏱ Ø: <strong>${fmt(avg)}</strong></span>
-          <span>🏅 Bestzeit: <strong>${fmt(s.bestTimeSeconds)}</strong></span>
+          <span>${t("puzzleBestTime")} <strong>${fmt(s.bestTimeSeconds)}</strong></span>
         </div>`;
   }
 
@@ -3040,15 +3053,11 @@ function initEventListeners(): void {
   }
 
   function difficultyLabel(tier: string): string {
-    return tier === "easy" ? "Leicht" : tier === "medium" ? "Mittel" : "Schwer";
+    return difficultyName(tier);
   }
 
   function factionLabel(faction: Faction): string {
-    return faction === "fire"
-      ? "Feuer"
-      : faction === "water"
-        ? "Wasser"
-        : "Natur";
+    return factionName(faction);
   }
 
   /** Human-readable label for the current day's daily-puzzle difficulty. */
@@ -3067,23 +3076,23 @@ function initEventListeners(): void {
       <div class="puzzle-box">
         <div class="puzzle-header">
           <h2 class="puzzle-title">♟ Puzzle</h2>
-          <button class="puzzle-close-btn" id="puzzle-close-btn" title="Schließen" aria-label="Schließen">✕</button>
+          <button class="puzzle-close-btn" id="puzzle-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
         </div>
         <div class="puzzle-info" id="puzzle-menu-info">
-          <div class="puzzle-info-item"><strong>Tagespuzzle</strong></div>
-          <span class="puzzle-difficulty ${dailyDone ? "medium" : dailyDifficultyClass()}" id="puzzle-daily-difficulty">${dailyDone ? "GELÖST" : dailyDifficultyLabel()}</span>
+          <div class="puzzle-info-item"><strong>${t("puzzleDaily")}</strong></div>
+          <span class="puzzle-difficulty ${dailyDone ? "medium" : dailyDifficultyClass()}" id="puzzle-daily-difficulty">${dailyDone ? t("puzzleSolvedTag") : dailyDifficultyLabel()}</span>
         </div>
         <div class="puzzle-streak">
-          <span>🔥 Tages-Serie: <strong>${streak.current}</strong></span>
-          <span class="streak-best">Bestwert: <strong>${streak.best}</strong></span>
-          <span>Gesamt: <strong>${streak.totalDailySolved}</strong></span>
+          <span>${t("puzzleStreak")} <strong>${streak.current}</strong></span>
+          <span class="streak-best">${t("statsBest")} <strong>${streak.best}</strong></span>
+          <span>${t("puzzleTotal")} <strong>${streak.totalDailySolved}</strong></span>
         </div>
         ${puzzleStatsHtml()}
         <div class="puzzle-actions">
-          <button class="puzzle-btn primary" id="puzzle-daily-btn">${dailyDone ? "📅 Tagespuzzle (nochmal)" : "📅 Tagespuzzle"}</button>
-          <button class="puzzle-btn secondary" id="puzzle-generate-btn">🔄 Neu generieren</button>
-          <button class="puzzle-btn secondary" id="puzzle-rps-btn">🎯 RPS-Taktik</button>
-          <button class="puzzle-btn secondary" id="puzzle-continue-btn" style="display: none">▶️ Fortsetzen</button>
+          <button class="puzzle-btn primary" id="puzzle-daily-btn">${dailyDone ? t("puzzleDailyAgainBtn") : t("puzzleDailyBtn")}</button>
+          <button class="puzzle-btn secondary" id="puzzle-generate-btn">${t("puzzleGenerate")}</button>
+          <button class="puzzle-btn secondary" id="puzzle-rps-btn">${t("puzzleRpsBtn")}</button>
+          <button class="puzzle-btn secondary" id="puzzle-continue-btn" style="display: none">${t("puzzleContinue")}</button>
         </div>
       </div>
     `;
@@ -3135,18 +3144,18 @@ function initEventListeners(): void {
   }
 
   async function loadAndShowDailyPuzzle(): Promise<void> {
-    showLoading("Lade Tagespuzzle...");
+    showLoading(t("puzzleLoadingDaily"));
     const daily = await puzzleApi().getDailyPuzzle();
     hideLoading();
     if (daily) {
       await showPuzzleBoard(daily);
     } else {
-      showError("Konnte Tagespuzzle nicht laden.");
+      showError(t("puzzleDailyFailed"));
     }
   }
 
   async function generateAndShowPuzzles(): Promise<void> {
-    showLoading("Lade Puzzles...");
+    showLoading(t("puzzleLoading"));
     const puzzles = await puzzleApi().loadShippedPuzzles();
     hideLoading();
     // Show a random sample of up to 10 from the shipped pool.
@@ -3154,7 +3163,7 @@ function initEventListeners(): void {
     if (sample.length > 0) {
       showPuzzleSelection(sample);
     } else {
-      showError("Keine Puzzles gefunden.");
+      showError(t("puzzleNoneFound"));
     }
   }
 
@@ -3162,8 +3171,8 @@ function initEventListeners(): void {
     puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title">Wähle ein Puzzle</h2>
-          <button class="puzzle-close-btn" id="puzzle-back-btn" title="Zurück" aria-label="Zurück">✕</button>
+          <h2 class="puzzle-title">${t("puzzleChoose")}</h2>
+          <button class="puzzle-close-btn" id="puzzle-back-btn" title="${t("back")}" aria-label="${t("back")}">✕</button>
         </div>
         <div class="puzzle-solution-list" style="max-height: 400px;">
           ${puzzles
@@ -3171,7 +3180,7 @@ function initEventListeners(): void {
               (p, i) => `
             <div class="puzzle-move" data-index="${i}">
               <span class="puzzle-move-number">${i + 1}.</span>
-              <span class="puzzle-move-san">Matt in ${p.mateIn} (${escapeHtml(difficultyLabel(p.difficulty))})</span>
+              <span class="puzzle-move-san">${t("puzzleMateIn", { n: String(p.mateIn) })} (${escapeHtml(difficultyLabel(p.difficulty))})</span>
               <span class="puzzle-move-status pending">${escapeHtml(factionLabel(p.faction))}</span>
             </div>
           `,
@@ -3202,30 +3211,30 @@ function initEventListeners(): void {
     const puzzles = generateRpsPuzzles(1);
     const puzzle = puzzles[0];
     if (!puzzle) {
-      showError("Keine RPS-Taktik-Puzzles verfügbar.");
+      showError(t("puzzleNoRps"));
       return;
     }
     const game = deserializeRpsPosition(puzzle.fen);
     if (!game) {
-      showError("Ungültige Puzzle-Position.");
+      showError(t("puzzleInvalidPosition"));
       return;
     }
 
     puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title">🎯 RPS-Taktik</h2>
-          <button class="puzzle-close-btn" id="rps-close-btn" title="Abbrechen" aria-label="Abbrechen">✕</button>
+          <h2 class="puzzle-title">${t("puzzleRpsTitle")}</h2>
+          <button class="puzzle-close-btn" id="rps-close-btn" title="${t("cancel")}" aria-label="${t("cancel")}">✕</button>
         </div>
         <div class="puzzle-info">
           <span class="puzzle-difficulty ${escapeHtml(puzzle.difficulty)}">${escapeHtml(difficultyLabel(puzzle.difficulty))}</span>
-          <span class="puzzle-info-item">Am Zug: <strong>${FACTION_COLORS[puzzle.sideToMove].name}</strong></span>
+          <span class="puzzle-info-item">${t("puzzleToMove")} <strong>${t(`faction-${puzzle.sideToMove}`)}</strong></span>
         </div>
         <div id="rps-board-wrapper" class="puzzle-board-container"></div>
-        <div class="puzzle-info" id="rps-feedback">Wähle eine Figur und schlage die richtige gegnerische Figur (RPS-Vorteil!).</div>
+        <div class="puzzle-info" id="rps-feedback">${t("puzzleRpsPrompt")}</div>
         <div class="puzzle-actions">
-          <button class="puzzle-btn secondary" id="rps-new-btn">🔄 Neues Puzzle</button>
-          <button class="puzzle-btn secondary" id="rps-menu-btn">📋 Menü</button>
+          <button class="puzzle-btn secondary" id="rps-new-btn">${t("puzzleRpsNew")}</button>
+          <button class="puzzle-btn secondary" id="rps-menu-btn">${t("menu")}</button>
         </div>
       </div>
     `;
@@ -3264,10 +3273,10 @@ function initEventListeners(): void {
         const result = evaluateRpsMove(puzzle, selectedPieceKey, piece.pos.key);
         const fb = document.getElementById("rps-feedback")!;
         if (result.correct) {
-          fb.innerHTML = `✅ <strong>Richtig!</strong> ${escapeHtml(result.rationale)}`;
+          fb.innerHTML = `✅ <strong>${t("puzzleRpsCorrect")}</strong> ${escapeHtml(result.rationale)}`;
           rpsRenderer.clearHighlights();
         } else {
-          fb.innerHTML = `❌ <strong>Falsch.</strong> ${escapeHtml(result.rationale)}`;
+          fb.innerHTML = `❌ <strong>${t("puzzleRpsWrong")}</strong> ${escapeHtml(result.rationale)}`;
         }
         selectedPieceKey = null;
       }
@@ -3296,7 +3305,7 @@ function initEventListeners(): void {
     // Deserialize the puzzle position
     const gameFromFen = await deserializePuzzleFEN(puzzle.fen);
     if (!gameFromFen) {
-      showError("Ungültige Puzzle-Position.");
+      showError(t("puzzleInvalidPosition"));
       return;
     }
 
@@ -3347,24 +3356,24 @@ function initEventListeners(): void {
     puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title">♟ Matt in ${puzzle.mateIn}</h2>
-          <button class="puzzle-close-btn" id="puzzle-close-btn" title="Abbrechen" aria-label="Abbrechen">✕</button>
+          <h2 class="puzzle-title">♟ ${t("puzzleMateIn", { n: String(puzzle.mateIn) })}</h2>
+          <button class="puzzle-close-btn" id="puzzle-close-btn" title="${t("cancel")}" aria-label="${t("cancel")}">✕</button>
         </div>
         <div class="puzzle-info">
           <span class="puzzle-difficulty ${escapeHtml(puzzle.difficulty)}">${escapeHtml(difficultyLabel(puzzle.difficulty))}</span>
-          <span class="puzzle-info-item">Am Zug: <strong>${FACTION_COLORS[puzzle.faction].name}</strong></span>
+          <span class="puzzle-info-item">${t("puzzleToMove")} <strong>${t(`faction-${puzzle.faction}`)}</strong></span>
         </div>
         <div id="puzzle-board-wrapper" class="puzzle-board-container"></div>
         <div class="puzzle-progress">
           <div class="puzzle-progress-bar" id="puzzle-progress-bar" style="width: 0%"></div>
         </div>
         <div class="puzzle-timer" id="puzzle-timer">00:00</div>
-        <div class="puzzle-solution-title">Lösungsweg</div>
+        <div class="puzzle-solution-title">${t("puzzleSolution")}</div>
         <div class="puzzle-solution-list" id="puzzle-solution-list"></div>
         <div class="puzzle-actions">
-          <button class="puzzle-btn secondary" id="puzzle-hint-btn">💡 Hinweis</button>
-          <button class="puzzle-btn danger" id="puzzle-giveup-btn">🏳 Aufgeben</button>
-          <button class="puzzle-btn primary" id="puzzle-reset-btn" style="display: none">🔄 Neustart</button>
+          <button class="puzzle-btn secondary" id="puzzle-hint-btn">${t("puzzleHint")}</button>
+          <button class="puzzle-btn danger" id="puzzle-giveup-btn">${t("puzzleGiveUp")}</button>
+          <button class="puzzle-btn primary" id="puzzle-reset-btn" style="display: none">${t("puzzleRestart")}</button>
         </div>
       </div>
     `;
@@ -3583,28 +3592,28 @@ function initEventListeners(): void {
     let streakHtml = "";
     if (success && puzzleApi().isTodaysDailyPuzzle(puzzle)) {
       const streak = puzzleApi().recordDailyPuzzleSolved();
-      streakHtml = `<span>🔥 Tages-Serie: <strong>${streak.current}</strong> (Bestwert: ${streak.best})</span>`;
+      streakHtml = `<span>${t("puzzleStreak")} <strong>${streak.current}</strong> (${t("statsBest")} ${streak.best})</span>`;
     }
 
     puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title">${success ? "🎉 Gelöst!" : "😔 Gescheitert"}</h2>
-          <button class="puzzle-close-btn" id="puzzle-result-close" title="Schließen" aria-label="Schließen">✕</button>
+          <h2 class="puzzle-title">${success ? t("puzzleSolvedTitle") : t("puzzleFailedTitle")}</h2>
+          <button class="puzzle-close-btn" id="puzzle-result-close" title="${t("close")}" aria-label="${t("close")}">✕</button>
         </div>
         <div class="puzzle-result ${success ? "success" : "failed"}">
-          <div class="puzzle-result-title">${success ? "Matt gesetzt!" : "Falscher Zug"}</div>
+          <div class="puzzle-result-title">${success ? t("puzzleMated") : t("puzzleWrongMove")}</div>
           <div class="puzzle-result-stats">
-            <span>Zeit: <strong>${mins}:${secs}</strong></span>
-            <span>Züge: <strong>${state.currentMoveIndex}/${puzzle.solution.length}</strong></span>
-            ${success && state.hintUsed ? '<span style="color: var(--water)">Hinweis genutzt</span>' : ""}
-            ${!success && state.expectedMove ? `<span>Richtig: <strong>${escapeHtml(state.expectedMove.san)}</strong></span>` : ""}
+            <span>${t("puzzleTime")} <strong>${mins}:${secs}</strong></span>
+            <span>${t("puzzleMoves")} <strong>${state.currentMoveIndex}/${puzzle.solution.length}</strong></span>
+            ${success && state.hintUsed ? `<span style="color: var(--water)">${t("puzzleHintUsed")}</span>` : ""}
+            ${!success && state.expectedMove ? `<span>${t("puzzleCorrectWas")} <strong>${escapeHtml(state.expectedMove.san)}</strong></span>` : ""}
             ${streakHtml}
           </div>
         </div>
         <div class="puzzle-actions">
-          <button class="puzzle-btn primary" id="puzzle-again-btn">🔄 Nochmal</button>
-          <button class="puzzle-btn secondary" id="puzzle-menu-btn">📋 Menü</button>
+          <button class="puzzle-btn primary" id="puzzle-again-btn">${t("puzzleAgain")}</button>
+          <button class="puzzle-btn secondary" id="puzzle-menu-btn">${t("menu")}</button>
         </div>
       </div>
     `;
@@ -3672,8 +3681,8 @@ function initEventListeners(): void {
     puzzleOverlay.innerHTML = `
       <div class="puzzle-box">
         <div class="puzzle-header">
-          <h2 class="puzzle-title" style="color: var(--fire)">⚠️ Fehler</h2>
-          <button class="puzzle-close-btn" id="puzzle-error-close" aria-label="Schließen">✕</button>
+          <h2 class="puzzle-title" style="color: var(--fire)">${t("errorTitle")}</h2>
+          <button class="puzzle-close-btn" id="puzzle-error-close" aria-label="${t("close")}">✕</button>
         </div>
         <p style="color: var(--text-dim); margin: 1rem 0;">${message}</p>
         <button class="puzzle-btn primary" id="puzzle-error-retry">OK</button>
@@ -3991,7 +4000,7 @@ function initEventListeners(): void {
     ]) as string[];
 
     if (personalities.length === 0) {
-      showHintToast("⚠️ Bitte mindestens eine Persönlichkeit wählen!");
+      showHintToast(t("learnPickPersonality"));
       return;
     }
 
@@ -4009,7 +4018,7 @@ function initEventListeners(): void {
     if (runAbBtn) runAbBtn.disabled = true;
     if (abProgress) abProgress.style.display = "block";
     if (abProgressFill) abProgressFill.style.width = "0%";
-    if (abProgressText) abProgressText.textContent = "Initialisiere...";
+    if (abProgressText) abProgressText.textContent = t("learnInitializing");
     if (abResult) {
       abResult.style.display = "none";
       abResult.textContent = "";
@@ -4079,7 +4088,11 @@ function initEventListeners(): void {
               const pct = Math.round((totalGames / games) * 100);
               if (abProgressFill) abProgressFill.style.width = `${pct}%`;
               if (abProgressText)
-                abProgressText.textContent = `Spiel ${totalGames} / ${games} (${pct}%)`;
+                abProgressText.textContent = t("learnProgress", {
+                  n: String(totalGames),
+                  total: String(games),
+                  pct: String(pct),
+                });
 
               // Save state after each game for resume capability
               const state: LearnState = {
@@ -4165,20 +4178,30 @@ function initEventListeners(): void {
       if (abResult) {
         abResult.style.display = "block";
         abResult.textContent =
-          `✅ Fertig! ${games} Spiele gespielt.\n` +
-          `🔥 Feuer: ${stats.fire} | 🌊 Wasser: ${stats.water} | 🌿 Natur: ${stats.nature} | 🤝 Unentschieden: ${stats.draws}\n` +
-          `📚 Gelernte Positionen: ${Object.keys(learnedData).length}\n` +
-          `💾 In diesem Browser gespeichert. Beim nächsten Spielstart aktiv.`;
+          t("learnDone", { games: String(games) }) +
+          "\n" +
+          t("learnStatsLine", {
+            fire: String(stats.fire),
+            water: String(stats.water),
+            nature: String(stats.nature),
+            draws: String(stats.draws),
+          }) +
+          "\n" +
+          t("learnPositions", { n: String(Object.keys(learnedData).length) }) +
+          "\n" +
+          t("learnSaved");
       }
-      showHintToast(`✅ Lernen abgeschlossen (${games} Spiele)`);
+      showHintToast(t("learnToastDone", { games: String(games) }));
     } catch (err) {
       console.error("Auto-Battle Learning failed:", err);
       if (abProgress) abProgress.style.display = "none";
       if (abResult) {
         abResult.style.display = "block";
-        abResult.textContent = `❌ Fehler: ${err instanceof Error ? err.message : String(err)}`;
+        abResult.textContent = t("errorWithMessage", {
+          message: err instanceof Error ? err.message : String(err),
+        });
       }
-      showHintToast("❌ Lernen fehlgeschlagen");
+      showHintToast(t("learnFailed"));
       clearLearnState();
     } finally {
       setAIDepth(prevDepth);
@@ -4195,7 +4218,7 @@ function initEventListeners(): void {
       !savedState.isRunning ||
       savedState.completedGames >= savedState.games
     ) {
-      showHintToast("⚠️ Nichts zum Fortsetzen gefunden");
+      showHintToast(t("learnNothingToResume"));
       return;
     }
 
@@ -4209,7 +4232,7 @@ function initEventListeners(): void {
     let totalGames = savedState.completedGames;
 
     if (personalities.length === 0) {
-      showHintToast("⚠️ Keine Persönlichkeiten konfiguriert!");
+      showHintToast(t("learnNoPersonalities"));
       return;
     }
 
@@ -4221,7 +4244,11 @@ function initEventListeners(): void {
     if (abProgressFill)
       abProgressFill.style.width = `${Math.round((totalGames / games) * 100)}%`;
     if (abProgressText)
-      abProgressText.textContent = `Spiel ${totalGames} / ${games} (${Math.round((totalGames / games) * 100)}%)`;
+      abProgressText.textContent = t("learnProgress", {
+        n: String(totalGames),
+        total: String(games),
+        pct: String(Math.round((totalGames / games) * 100)),
+      });
     if (abResult) {
       abResult.style.display = "none";
       abResult.textContent = "";
@@ -4285,7 +4312,11 @@ function initEventListeners(): void {
               const pct = Math.round((totalGames / games) * 100);
               if (abProgressFill) abProgressFill.style.width = `${pct}%`;
               if (abProgressText)
-                abProgressText.textContent = `Spiel ${totalGames} / ${games} (${pct}%)`;
+                abProgressText.textContent = t("learnProgress", {
+                  n: String(totalGames),
+                  total: String(games),
+                  pct: String(pct),
+                });
 
               // Save state after each game
               const state: LearnState = {
@@ -4369,14 +4400,20 @@ function initEventListeners(): void {
       if (abResult) {
         abResult.style.display = "block";
         abResult.textContent =
-          `✅ Fortgesetzt & abgeschlossen! ${games} Spiele insgesamt.\n` +
-          `🔥 Feuer: ${stats.fire} | 🌊 Wasser: ${stats.water} | 🌿 Natur: ${stats.nature} | 🤝 Unentschieden: ${stats.draws}\n` +
-          `📚 Gelernte Positionen: ${Object.keys(learnedData).length}\n` +
-          `💾 In diesem Browser gespeichert. Beim nächsten Spielstart aktiv.`;
+          t("learnResumedDone", { games: String(games) }) +
+          "\n" +
+          t("learnStatsLine", {
+            fire: String(stats.fire),
+            water: String(stats.water),
+            nature: String(stats.nature),
+            draws: String(stats.draws),
+          }) +
+          "\n" +
+          t("learnPositions", { n: String(Object.keys(learnedData).length) }) +
+          "\n" +
+          t("learnSaved");
       }
-      showHintToast(
-        `✅ Lernen fortgesetzt und abgeschlossen (${games} Spiele)`,
-      );
+      showHintToast(t("learnToastResumed", { games: String(games) }));
 
       if (resumeAbBtn) resumeAbBtn.style.display = "none";
       if (runAbBtn) runAbBtn.style.display = "inline-block";
@@ -4385,9 +4422,11 @@ function initEventListeners(): void {
       if (abProgress) abProgress.style.display = "none";
       if (abResult) {
         abResult.style.display = "block";
-        abResult.textContent = `❌ Fehler: ${err instanceof Error ? err.message : String(err)}`;
+        abResult.textContent = t("errorWithMessage", {
+          message: err instanceof Error ? err.message : String(err),
+        });
       }
-      showHintToast("❌ Fortsetzen fehlgeschlagen");
+      showHintToast(t("learnResumeFailed"));
     } finally {
       setAIDepth(prevDepth);
       setAIPersonality(prevPersonality);
@@ -4454,7 +4493,7 @@ function initEventListeners(): void {
               );
             if (obUpdated)
               obUpdated.textContent = learnedData.updated
-                ? new Date(learnedData.updated).toLocaleString("de-DE")
+                ? new Date(learnedData.updated).toLocaleString(uiLocale())
                 : "\u2013";
           }
         } catch {
@@ -4466,20 +4505,20 @@ function initEventListeners(): void {
       }
     } catch (err) {
       console.error("Failed to load opening book stats:", err);
-      if (obPositions) obPositions.textContent = "Fehler";
-      if (obVariations) obVariations.textContent = "Fehler";
-      if (obMaxDepth) obMaxDepth.textContent = "Fehler";
-      if (obLearned) obLearned.textContent = "Fehler";
-      if (obCompiled) obCompiled.textContent = "Fehler";
-      if (obUpdated) obUpdated.textContent = "Fehler";
+      if (obPositions) obPositions.textContent = t("error");
+      if (obVariations) obVariations.textContent = t("error");
+      if (obMaxDepth) obMaxDepth.textContent = t("error");
+      if (obLearned) obLearned.textContent = t("error");
+      if (obCompiled) obCompiled.textContent = t("error");
+      if (obUpdated) obUpdated.textContent = t("error");
     }
   }
 
   // Refresh button
   obRefresh?.addEventListener("click", async () => {
-    showHintToast("🔄 Lade das Eröffnungsbuch…");
+    showHintToast(t("bookLoading"));
     await loadOpeningBookStats();
-    showHintToast("✅ Statistiken aktualisiert");
+    showHintToast(t("bookRefreshed"));
   });
 
   // Export learned data
@@ -4491,7 +4530,7 @@ function initEventListeners(): void {
       learnedStored = null;
     }
     if (!learnedStored) {
-      showHintToast("⚠️ Keine gelernten Daten vorhanden");
+      showHintToast(t("bookNoLearned"));
       return;
     }
     try {
@@ -4504,32 +4543,28 @@ function initEventListeners(): void {
       a.download = `trischach-learned-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showHintToast("📥 Gelernte Daten exportiert");
+      showHintToast(t("bookExported"));
     } catch (err) {
       console.error("Export failed:", err);
-      showHintToast("❌ Export fehlgeschlagen");
+      showHintToast(t("bookExportFailed"));
     }
   });
 
   // Reset learned data
   obResetLearned?.addEventListener("click", () => {
-    if (
-      !confirm(
-        "⚠️ Alle gelernten Daten zum Eröffnungsbuch wirklich löschen?\nDies kann nicht rückgängig gemacht werden.",
-      )
-    ) {
+    if (!confirm(t("bookResetConfirm"))) {
       return;
     }
     try {
       localStorage.removeItem("trischach-opening-book-learned");
     } catch (e) {
       console.warn("Failed to clear learned data:", e);
-      showHintToast("⚠️ Löschen fehlgeschlagen (Speicher blockiert)");
+      showHintToast(t("bookResetBlocked"));
       return;
     }
     if (obLearned) obLearned.textContent = "0";
     if (obUpdated) obUpdated.textContent = "–";
-    showHintToast("🗑️ Lernen zurückgesetzt");
+    showHintToast(t("bookResetDone"));
   });
 
   // Initial load when Opening Book tab is opened
@@ -4636,6 +4671,7 @@ function initEventListeners(): void {
       setUiLanguage(lang);
       applyStaticLanguage(lang);
       refreshDynamicLanguageTexts();
+      renderer.refreshCellLabels();
     });
   }
 
@@ -4684,14 +4720,14 @@ function initEventListeners(): void {
             .join("")}
         </div>
         <div class="tutorial-actions">
-          <button type="button" class="tutorial-btn ghost" id="tutorial-skip">Überspringen</button>
+          <button type="button" class="tutorial-btn ghost" id="tutorial-skip">${t("tutorialSkip")}</button>
           ${
             index > 0
-              ? `<button type="button" class="tutorial-btn" id="tutorial-back">Zurück</button>`
+              ? `<button type="button" class="tutorial-btn" id="tutorial-back">${t("back")}</button>`
               : ""
           }
           <button type="button" class="tutorial-btn primary" id="tutorial-next">
-            ${isLast ? "Los geht's" : "Weiter"}
+            ${isLast ? t("tutorialStart") : t("tutorialNext")}
           </button>
         </div>
       </div>

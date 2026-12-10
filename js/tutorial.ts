@@ -3,6 +3,8 @@
  * Pure state + copy — DOM rendering lives in main.ts.
  */
 
+import { t } from "./i18n.ts";
+
 export const TUTORIAL_DONE_KEY = "trischach-tutorial-done";
 
 export interface TutorialStep {
@@ -17,36 +19,32 @@ export function getTutorialSteps(): TutorialStep[] {
   return [
     {
       id: "board",
-      title: "Das Brett",
+      title: t("tutorialBoardTitle"),
       icon: "⬡",
-      body: "TriSchach wird auf einem hexagonalen Dreiecksfeld gespielt — drei Fraktionen teilen sich ein gemeinsames Zentrum.",
-      bullets: [
-        "🔥 Feuer, 🌊 Wasser und 🌿 Natur starten in eigenen Ecken",
-        "Figuren ziehen wie im klassischen Schach, angepasst auf Hex-Koordinaten",
-        "Drehe die Ansicht mit 2-Finger-Swipe (120°-Schritte), um deine Fraktion nach unten zu bringen",
-      ],
+      body: t("tutorialBoardBody"),
+      bullets: [t("tutorialBoard1"), t("tutorialBoard2"), t("tutorialBoard3")],
     },
     {
       id: "rps",
-      title: "Schere-Stein-Papier",
+      title: t("tutorialRpsTitle"),
       icon: "✊",
-      body: "Jede Fraktion schlägt eine andere. Das entscheidet Kämpfe zusätzlich zur Figurenstärke.",
+      body: t("tutorialRpsBody"),
       bullets: [
-        "🔥 Feuer schlägt 🌿 Natur",
-        "🌿 Natur schlägt 🌊 Wasser",
-        "🌊 Wasser schlägt 🔥 Feuer",
-        "Vorteil: normaler Schlag. Nachteil: Konter — der Angreifer fällt!",
+        t("tutorialRps1"),
+        t("tutorialRps2"),
+        t("tutorialRps3"),
+        t("tutorialRps4"),
       ],
     },
     {
       id: "victory",
-      title: "Siegbedingung",
+      title: t("tutorialVictoryTitle"),
       icon: "👑",
-      body: "Es geht nicht um Schachmatt im Zweier-Sinn: wer als Letzter noch einen König hat, gewinnt.",
+      body: t("tutorialVictoryBody"),
       bullets: [
-        "Fällt ein König (Matt oder Patt), scheidet die ganze Fraktion aus",
-        "Die verbleibenden Figuren dieser Fraktion verschwinden vom Brett",
-        "Zuletzt stehender König = Sieg. Viel Erfolg!",
+        t("tutorialVictory1"),
+        t("tutorialVictory2"),
+        t("tutorialVictory3"),
       ],
     },
   ];

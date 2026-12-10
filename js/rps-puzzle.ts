@@ -17,6 +17,7 @@ import { getLegalMoves } from "./ai-core.ts";
 import { Piece } from "./pieces.ts";
 import { Hex } from "./hex.ts";
 import type { Faction, PieceType } from "./types.ts";
+import { t, factionName } from "./i18n.ts";
 
 export type RPSOutcome = "advantage" | "neutral" | "disadvantage";
 
@@ -182,17 +183,16 @@ function deriveRpsPuzzle(spec: {
     sideToMove: spec.side,
     correctPieceKey: best.pieceKey,
     correctTargetKey: best.targetKey,
-    rationale: `Schlägt eine ${labelFaction(targetFaction)} Figur, die du im Stein-Schere-Papier-Zyklus schlägst (Vorteil).`,
+    rationale: t("rpsPuzzleRationale", {
+      faction: labelFaction(targetFaction),
+    }),
     difficulty: "easy",
     createdAt: Date.now(),
   };
 }
 
 function labelFaction(f: Faction | undefined): string {
-  if (f === FACTION.FIRE) return "Feuer";
-  if (f === FACTION.WATER) return "Wasser";
-  if (f === FACTION.NATURE) return "Natur";
-  return "?";
+  return f ? factionName(f) : "?";
 }
 
 /**
@@ -305,21 +305,25 @@ export function evaluateRpsMove(
     return {
       correct: false,
       outcome: "neutral",
-      rationale: "Ungültige Position.",
+      rationale: t("rpsInvalidPosition"),
     };
   const piece = game.getPieceAt(hexFromKey(pieceKey));
   const target = game.getPieceAt(hexFromKey(targetKey));
   if (!piece || !target)
-    return { correct: false, outcome: "neutral", rationale: "Ungültiger Zug." };
+    return {
+      correct: false,
+      outcome: "neutral",
+      rationale: t("rpsInvalidMove"),
+    };
   const outcome = getRPSOutcome(piece.faction, target.faction);
   const correct =
     pieceKey === puzzle.correctPieceKey &&
     targetKey === puzzle.correctTargetKey;
   const rationale =
     outcome === "advantage"
-      ? "RPS-Vorteil: du schlägst die gegnerische Figur im Zyklus."
+      ? t("rpsOutcomeAdvantage")
       : outcome === "disadvantage"
-        ? "RPS-Nachteil: du verlierst diesen Tausch — beiß nicht in die Falle."
-        : "Neutraler Schlag — nicht der taktische Schlüsselzug.";
+        ? t("rpsOutcomeDisadvantage")
+        : t("rpsOutcomeNeutral");
   return { correct, outcome, rationale };
 }

@@ -1,6 +1,13 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, test } from "vitest";
+import { DYNAMIC_UI_TEXTS } from "../js/i18n.ts";
+
+// Seit i18n-Stufe 4 stehen die Laufzeit-Texte in js/i18n.ts. Die deutschen
+// Formulierungen werden dort geprüft, main.ts muss sie über t() holen.
+const DE = Object.values(DYNAMIC_UI_TEXTS)
+  .map((entry) => entry.de)
+  .join("\n");
 
 describe("Einstellungen", () => {
   test("nennt Lernen und Eröffnungsbuch und den Browser als Speicher", () => {
@@ -20,9 +27,12 @@ describe("Einstellungen", () => {
     expect(settings).not.toContain("Opening Book");
     expect(settings).not.toContain("opening-book.learned.json");
     expect(settings).not.toContain("Self-Play");
-    expect(main).toContain("Lernen abgeschlossen");
-    expect(main).toContain("In diesem Browser gespeichert");
-    expect(main).toContain("Lade das Eröffnungsbuch");
+    expect(DE).toContain("Lernen abgeschlossen");
+    expect(DE).toContain("In diesem Browser gespeichert");
+    expect(DE).toContain("Lade das Eröffnungsbuch");
+    expect(main).toContain('t("learnToastDone"');
+    expect(main).toContain('t("learnSaved")');
+    expect(main).toContain('t("bookLoading")');
     expect(main).not.toContain("Auto-Battle Learning abgeschlossen");
     expect(main).not.toContain("Auto-Battle Learning fehlgeschlagen");
     expect(main).not.toContain("Auto-Battle Learning fortgesetzt");
@@ -39,15 +49,17 @@ describe("Einstellungen", () => {
       "utf8",
     );
     const stats = main.slice(
-      main.indexOf("📊 Statistiken"),
+      main.indexOf('t("statsTitle")'),
       main.indexOf("stats-feedback-section"),
     );
     expect(stats).toContain('t("autoGamesLabel")');
-    expect(stats).toContain("Tages-Serie:");
-    expect(stats).toContain("(Bestwert:");
+    expect(stats).toContain('t("statsDailyStreak")');
+    expect(stats).toContain('(${t("statsBest")}');
+    expect(DYNAMIC_UI_TEXTS.statsDailyStreak!.de).toBe("🔥 Tages-Serie:");
+    expect(DYNAMIC_UI_TEXTS.statsBest!.de).toBe("Bestwert:");
     expect(stats).not.toContain("Auto-Battle");
-    expect(stats).not.toContain("Daily-Streak");
-    expect(stats).not.toContain("Best:");
+    expect(DE).not.toContain("Daily-Streak");
+    expect(DE).not.toContain("Best:");
   });
 
   test("Puzzle nennt Tages-Serie, Bestwert, Bestzeit und Mittel", () => {
@@ -56,11 +68,13 @@ describe("Einstellungen", () => {
       path.resolve(__dirname, "../js/main.ts"),
       "utf8",
     );
-    expect(main).toContain("🔥 Tages-Serie:");
-    expect(main).toContain("Bestwert:");
-    expect(main).toContain("🏅 Bestzeit:");
-    expect(main).toContain('? "Mittel"');
-    expect(main).not.toContain("🔥 Streak:");
+    expect(DE).toContain("🔥 Tages-Serie:");
+    expect(DE).toContain("Bestwert:");
+    expect(DE).toContain("🏅 Bestzeit:");
+    expect(DYNAMIC_UI_TEXTS.difficultyMedium!.de).toBe("Mittel");
+    expect(main).toContain('t("puzzleStreak")');
+    expect(main).toContain('t("puzzleBestTime")');
+    expect(DE).not.toContain("🔥 Streak:");
     expect(main).not.toContain(">Best: <");
     expect(main).not.toContain("(Best ");
     expect(main).not.toContain('? "Medium"');
@@ -102,10 +116,19 @@ describe("Einstellungen", () => {
       path.resolve(__dirname, "../css/style.css"),
       "utf8",
     );
-    expect(main).toContain("Spiele gespielt.\\n");
-    expect(main).toContain("Spiele insgesamt.\\n");
-    expect(main).not.toContain("gespielt.\\\\n");
-    expect(main).not.toContain("insgesamt.\\\\n");
+    // Die Zeilen werden mit echtem "\n" verbunden, nicht mit einem
+    // escapten Backslash-n, der als Text erscheinen würde.
+    expect(DYNAMIC_UI_TEXTS.learnDone!.de).toContain("Spiele gespielt.");
+    expect(DYNAMIC_UI_TEXTS.learnResumedDone!.de).toContain(
+      "Spiele insgesamt.",
+    );
+    expect(main).toContain(
+      't("learnDone", { games: String(games) }) +\n          "\\n" +',
+    );
+    expect(main).toContain(
+      't("learnResumedDone", { games: String(games) }) +\n          "\\n" +',
+    );
+    expect(main).not.toContain('"\\\\n"');
     expect(css).toContain("white-space: pre-wrap");
   });
 });

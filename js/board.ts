@@ -13,22 +13,7 @@ import type {
   Piece,
   PieceType,
 } from "./types.ts";
-
-/** Deutsche Figuren-/Fraktionsnamen für die Screenreader-Beschriftung der Zellen. */
-const PIECE_NAMES_DE: Record<PieceType, string> = {
-  king: "König",
-  queen: "Dame",
-  rook: "Turm",
-  bishop: "Läufer",
-  knight: "Springer",
-  pawn: "Bauer",
-};
-
-const FACTION_NAMES_DE: Record<Faction, string> = {
-  fire: "Feuer",
-  water: "Wasser",
-  nature: "Natur",
-};
+import { t, pieceName, factionName } from "./i18n.ts";
 
 /** Basisrichtung je Pfeiltaste in Bildschirmkoordinaten (Rotation 0). */
 const ARROW_VECTORS: Record<string, { x: number; y: number }> = {
@@ -184,8 +169,15 @@ export class BoardRenderer {
   private _oy = 0;
   /** Hex-Key der Zelle mit dem Roving-Tabindex (genau eine Zelle ist Tab-Stopp). */
   private _focusedCellKey: string | null = null;
-  /** Hex-Key → Figurenbeschreibung („Feuer König“) für das aria-label der Zelle. */
-  private _cellPieceLabels = new Map<string, string>();
+  /**
+   * Hex-Key → Fraktion und Figur für das aria-label der Zelle. Der Text
+   * („Feuer König“ / „Fire King“) entsteht erst beim Setzen, damit ein
+   * Sprachwechsel ihn über refreshCellLabels() neu schreiben kann.
+   */
+  private _cellPieceLabels = new Map<
+    string,
+    { faction: Faction; type: PieceType }
+  >();
   public currentRotation = 0;
   private _touchState: TouchState = {
     touches: new Map(),
@@ -339,9 +331,22 @@ export class BoardRenderer {
     const piece = this._cellPieceLabels.get(cell.hex.key);
     // Mit Figur nennt das Label direkt Figur+Faktion („Feuer König“) — die
     // Zonennennung davor wäre dieselbe Information noch einmal.
-    if (piece) return `Hex ${cell.hex.q},${cell.hex.r}, ${piece}`;
-    const zone = cell.faction ? ` (${FACTION_NAMES_DE[cell.faction]})` : "";
-    return `Hex ${cell.hex.q},${cell.hex.r}${zone}`;
+    const coord = `${cell.hex.q},${cell.hex.r}`;
+    if (piece) {
+      return t("cellLabelPiece", {
+        coord,
+        faction: factionName(piece.faction),
+        piece: pieceName(piece.type),
+      });
+    }
+    return cell.faction
+      ? t("cellLabelZone", { coord, faction: factionName(cell.faction) })
+      : `Hex ${coord}`;
+  }
+
+  /** Alle Zellbeschriftungen neu schreiben (nach einem Sprachwechsel). */
+  refreshCellLabels(): void {
+    for (const key of this.hexElements.keys()) this._refreshCellLabel(key);
   }
 
   private _refreshCellLabel(hexKey: string): void {
@@ -643,10 +648,10 @@ export class BoardRenderer {
         element: g,
         hexKey: piece.pos.key,
       });
-      this._cellPieceLabels.set(
-        piece.pos.key,
-        `${FACTION_NAMES_DE[piece.faction]} ${PIECE_NAMES_DE[piece.type]}`,
-      );
+      this._cellPieceLabels.set(piece.pos.key, {
+        faction: piece.faction,
+        type: piece.type,
+      });
       this._refreshCellLabel(piece.pos.key);
     } else {
       console.warn("board-group not found, piece not rendered");

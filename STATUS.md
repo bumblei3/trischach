@@ -1,4 +1,4 @@
-# trischach — Status (Stand: 2026-12-08, HEAD cacbc46 + v1.9.1-Release)
+# trischach — Status (Stand: 2026-12-10, nach i18n Stufe 4)
 
 `main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
 veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
@@ -17,10 +17,10 @@ Alle Gates grün (Node 24, CI-Version):
 | ---------- | ------------------------ | -------------------------- |
 | Typecheck  | `npm run typecheck`      | grün                       |
 | Lint       | `npm run lint`           | grün                       |
-| Unit-Tests | `npm test`               | 1109/1109 (66 Files)       |
-| E2E        | `npm run test:e2e`       | 47/47                      |
-| Coverage   | `npm test -- --coverage` | 99.8% Stmts / 92.7% Branch |
-| Build      | `npm run build`          | grün, main ≈ 25.4 KB gzip  |
+| Unit-Tests | `npm test`               | 1116/1116 (67 Files)       |
+| E2E        | `npm run test:e2e`       | 49/49                      |
+| Coverage   | `npm test -- --coverage` | 99.9% Stmts / 92.8% Branch |
+| Build      | `npm run build`          | grün, main ≈ 24.0 KB gzip  |
 
 **Node-Version:** CI pinnt Node 24. Lokal **nicht** Node 26 verwenden — die
 happy-dom-Umgebung stellt dort kein `localStorage` bereit, was 90 Unit-Tests
@@ -1632,3 +1632,43 @@ rot, statische bleiben grün. SW-Cache v19.
 Gemessen: Unit 1109/1109 (66 Files), E2E 47/47, Coverage
 99,8 %/92,7 %, main.js 25.365 B gzip (i18n-Wörterbücher als
 Shared-Chunk ausgelagert, +4.247 B separat).
+
+## i18n Stufe 4: Menüs, Tutorial, Puzzles, Analyse zweisprachig (2026-12-10, Feature)
+
+Alle übrigen Laufzeit-Texte laufen über `t()` aus i18n.ts: Statistik,
+Feedback-Formular, Danke-Seite und GitHub-Entwurf (game-feedback.ts),
+Puzzle-Menü, Puzzle-Liste, Matt-Puzzle und Ergebnis, RPS-Taktik inklusive
+Begründungen (rps-puzzle.ts), Tutorial (tutorial.ts), Analyse-Panel und
+RPS-Erklärung (analysis.ts), Lern- und Eröffnungsbuch-Meldungen samt
+Datumsformat (`uiLocale()`), Kontextmenü, Umwandlung, Zugliste,
+Replay-Zähler und die Kopieren-Rückmeldung. Statische Reste ohne id
+(Untertitel, „Am Zug:“, die drei „schlägt …“-Hinweise, Gruppen-Labels
+Spiel/Datei/Modi und ihre aria-labels, Umwandlungs-Dialog) haben ids und
+Einträge in den Static-Wörterbüchern. Die Screenreader-Beschriftung der
+Felder (board.ts) speichert Fraktion und Figur statt fertigen Text;
+`refreshCellLabels()` schreibt sie beim Sprachwechsel neu. Helfer:
+`pieceName`, `factionName`, `difficultyName`, `uiLocale`.
+
+**Nachweis:** `scripts/i18n-sweep.mjs` startet die App auf Englisch,
+öffnet 25 Ansichten (Tutorial, Figurwahl, Kontextmenü, Statistik,
+Feedback, Puzzles, RPS-Taktik, alle Einstellungs-Tabs, Analyse,
+Automatik) und listet sichtbare deutsche Texte und Attribute: vorher
+191, jetzt 0. Neuer Unit-Test `tests/i18n-stage4.test.ts`: gleiche
+Platzhalter in de/en, jeder literale `t("…")`-Schlüssel in js/ existiert
+(Mutation `puzzleHint` → `puzzleHnt`: Test rot), Helfer, Tutorial,
+Feedback-Entwurf, Analyse und Brett-Labels auf Englisch. Zwei neue
+E2E-Fälle in `language.spec.ts` (Stufe-4-Texte auf Englisch, Rückweg
+nach Deutsch). Die Wortlaut-Tests in `settings-labels`/`control-labels`
+prüfen die deutschen Texte jetzt im Wörterbuch statt im Quelltext von
+main.ts.
+
+Nebenbei: Der Feedback-Entwurf trug fest `version: "1.9.1"` ein, jetzt
+aus `package.json`. Das Kontextmenü zeigte interne Namen
+(`pawn (fire)`). SW-Cache v20.
+
+Gemessen (Node 24): Unit 1116/1116 (67 Files), E2E 49/49, Coverage
+99,85 %/92,84 %. **Kosten:** Start-JS 46.972 → 50.709 B gzip
+(+3,7 KB). Die Wörterbücher hängen jetzt am Brett-Chunk (board.ts
+importiert i18n.ts), und die Texte von Tutorial und Puzzles, die vorher
+in Lazy-Chunks lagen, stehen in der gemeinsamen Tabelle. main.js selbst
+24.016 B gzip.
