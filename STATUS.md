@@ -1,7 +1,8 @@
-# trischach — Status (Stand: 2026-12-10, nach i18n Stufe 4)
+# trischach — Status (Stand: 2026-12-10, v1.10.0)
 
-`main` enthält seit `v1.6.0` (2026-08-24) **167 Commits** und ist als `v1.9.1` auf GitHub
-veröffentlicht (2026-12-08). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
+`main` enthält seit `v1.6.0` (2026-08-24) **182 Commits** und ist als `v1.10.0` auf GitHub
+veröffentlicht (2026-12-10; davor `v1.9.1` am 2026-12-08). v1.10.0 macht die Oberfläche
+komplett zweisprachig (i18n-Stufen 1–4). Zusätzlich: Code-Splitting komplett (coach.ts + rps-puzzle.ts lazy
 geladen), `chore/node-engines`-Branch gemerged (Node 24, ESLint flat config, vitest 4.x),
 `tspn-viewer.html` gelöscht. main.js **25,4 KB gzip** (gemessen 25.365 B).
 

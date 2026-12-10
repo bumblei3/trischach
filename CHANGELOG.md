@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-10
+
 ### Added
 
 - **Komplett auf Englisch spielbar** (i18n Stufen 1–4): Der Sprachschalter
@@ -24,6 +26,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1.9.1` ein; sie liest die Version jetzt aus `package.json`.
 - **Kontextmenü einer Figur** zeigte interne Namen (`pawn (fire)`); jetzt
   „Bauer (Feuer)“ bzw. „Pawn (Fire)“.
+- **Matt-Puzzle-Brett per Tastatur und echten Klicks bedienbar** (f0ca52d):
+  Das Brett hatte als einziges keinen `onCellClick`. Enter tat nichts, und
+  der erste echte Klick auf das Zugstück zählte als „Falscher Zug“.
+- **Absturz beim frühen Klick behoben** (f02876f): `applyRpsHexTitles` rief
+  das Coach-Modul, bevor es nachgeladen war.
+- **Eröffnungsbuch-Aufbau ohne kompiliertes Buch** (8c6e7c8): Der Guard
+  prüfte eine statische Property, die es nie gibt; der Lazy-Build war tot.
+
+### Changed
+
+- Tote Zweige entfernt (Razoring in `minimax`, vier unerreichbare Guards),
+  Futility, Probcut und die Iterative-Deepening-Deadlines deterministisch
+  getestet (dc09d0d, fbc533a, 251ecce, caf404d, 14a9b9b).
+- E2E für den Tagespuzzle-Fluss samt Serie (c0e4a43), Init-Poll-Flake im
+  Unit-Test gehärtet (32b8391).
 
 ## [1.9.1] - 2026-12-08
 
