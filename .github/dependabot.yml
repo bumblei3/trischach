@@ -7,6 +7,13 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 10
+    # One combined PR per week instead of one PR per package (on 2026-12-18
+    # there were five separate dev-tool PRs, two of which conflicted with
+    # each other in package-lock.json after the first merges).
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     labels:
       - "dependencies"
       - "npm"
