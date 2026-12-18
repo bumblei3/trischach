@@ -2,7 +2,7 @@
 
 **[👉 Spiele die Live-Demo hier!](https://bumblei3.github.io/trischach/)**
 
-**TriSchach** ist ein einzigartiges Schachspiel für 3 Spieler auf einem hexagonalen Dreieck-Spielfeld, kombiniert mit einer taktischen Schere-Stein-Papier-Mechanik.
+**TriSchach** ist Schach für 3 Spieler auf einem Hexagon-Dreieck: Feuer, Wasser und Natur, verbunden durch eine Schere-Stein-Papier-Regel. Gespielt wird im Browser gegen eine Alpha-Beta-Engine mit Persönlichkeiten. Mit KI-Hilfe entwickelt.
 
 ## 🌟 Features
 
