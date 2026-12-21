@@ -21,7 +21,7 @@
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-istanbul": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "playwright": "^1.66.0",
