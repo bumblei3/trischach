@@ -44,6 +44,7 @@ import {
   getPersonality,
 } from "./ai.ts";
 import { sounds } from "./sounds.ts";
+import { loadNextStarter, saveNextStarter } from "./starting-faction.ts";
 import type { ReplayController } from "./replay.ts";
 import { loadReplayModule } from "./replay-loader.ts";
 import { recordGameResult, type GameMode } from "./game-stats.ts";
@@ -885,7 +886,7 @@ function applySettings(settings: GameSettings): void {
 
 function init(): void {
   renderer.render();
-  game.init(renderer.cells);
+  game.init(renderer.cells, loadNextStarter());
   game.clearUndoStack();
 
   // Render initial pieces synchronously (board must be ready immediately)
@@ -1090,6 +1091,8 @@ let jumpToMoveImpl: ((moveIndex: number) => Promise<void>) | null = null;
 
 function addToLog(result: GameResult): void {
   if (!result.piece) return;
+  // Puzzle moves are logged too, but leave this game's history empty.
+  if (game.moveHistory.length > 0) saveNextStarter(game.startingFaction);
   const moveLogEl = document.getElementById("move-log") as HTMLElement | null;
   if (!moveLogEl) return; // DOM may be gone if called from a deferred timer
   const index = game.moveHistory.length; // this result is about to be/appended
@@ -1842,7 +1845,7 @@ function restartGame(): void {
   const boardGroup = document.getElementById("board-group");
   boardGroup?.querySelectorAll(".piece").forEach((el) => el.remove());
   renderer.pieceElements.clear();
-  game.init(renderer.cells);
+  game.init(renderer.cells, loadNextStarter());
   game.clearUndoStack();
   const moveLogEl = document.getElementById("move-log") as HTMLElement;
   moveLogEl.innerHTML = "";

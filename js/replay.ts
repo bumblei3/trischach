@@ -83,6 +83,7 @@ export interface GameLike {
   state?: GameState | string;
   rpsEnabled?: boolean;
   legacyRules?: boolean;
+  startingFaction?: Faction | string;
   eliminatedFactions?: Set<unknown> | Faction[] | string[];
   capturedPieces?: {
     fire: unknown[];
@@ -94,7 +95,7 @@ export interface GameLike {
   getLegalMoves?(p: ReplayPiece): { moves: Hex[]; attacks: Hex[] };
   handleCellClick?(target: { q: number; r: number } | Hex): unknown;
   completePromotion?(type?: string): void;
-  init?(cells: unknown): void;
+  init?(cells: unknown, startingFaction?: Faction): void;
   _rebuildOccupiedMap?(): void;
 }
 
@@ -163,6 +164,7 @@ export function serializeGame(
     ["Nature", "Player 3"],
     ["Result", result],
     ["RPS", rpsEnabled ? "on" : "off"],
+    ["Start", game.startingFaction ?? "fire"],
     ["Variant", "TriSchach"],
     ["Version", game.legacyRules ? LEGACY_REPLAY_VERSION : REPLAY_VERSION],
   ];
@@ -974,7 +976,11 @@ export function reconstructGameFromTSPN(
   boardCells: unknown,
 ): { game: GameLike; controller: ReplayController } {
   const game = new GameClass();
-  game.init?.(boardCells);
+  const start = parsedTSPN.headers?.Start;
+  game.init?.(
+    boardCells,
+    start === "water" || start === "nature" ? start : "fire",
+  );
 
   // Apply RPS setting from headers
   const rpsHeader = parsedTSPN.headers?.RPS?.toLowerCase();

@@ -64,7 +64,7 @@ test.describe("TriSchach - Regression flows", () => {
     }
     if (moved) {
       await page.click("#restart-btn");
-      await expect(page.locator("#turn-indicator")).toContainText("Feuer");
+      await expect(page.locator("#turn-indicator")).toContainText("Wasser");
       await expect(page.locator("#move-log")).toBeEmpty();
     }
   });
