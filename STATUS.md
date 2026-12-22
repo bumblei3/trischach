@@ -16,7 +16,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1003/1003** (68 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **55/55**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 21,7 KB                        | gzip, 2026-12-22  |
+| Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.12.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
@@ -58,7 +58,10 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Wiedergabe zeigt exakt die gespielte Partie, Balken gedrittelt.
+- 2026-12-22: Aufstellung für alle gleich, Eröffnungsbuch entfernt.
 - 2026-12-22: v1.12.0 veröffentlicht.
+- 2026-12-22: Brett und Knöpfe passen ohne Scrollen, Umwandlung für alle gleich.
 - 2026-12-22: CI installiert den Browser in Sekunden statt Minuten, Cache verkleinert.
 - 2026-12-22: v1.11.0 veröffentlicht.
 - 2026-12-22: Toten Code und Push-Attrappen entfernt.

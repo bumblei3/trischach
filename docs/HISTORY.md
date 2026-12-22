@@ -834,7 +834,7 @@ index.html) und `sw-offline.spec.ts` (Fonts im Precache + Offline-Reload).
 
 ### NNUE-Distillation — versucht, negativ (2026-11-19)
 
-Der Plan (`docs/plans/2026-11-19-nnue-datengen.md`) ist umgesetzt: Phasen 1–3
+Der Plan (`docs/plans/2026-11-19-nnue-datengen.md`, im Tag `v1.11.0`) ist umgesetzt: Phasen 1–3
 (Datengenerator, Netz aus `6eb6533^` gerettet, Distillations-Trainer) laufen;
 Phase 4 (Einbindung + Bench-A/B) wurde nicht angegangen, weil die
 Ausgangslage negativ ist.

@@ -107,7 +107,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `index.html`: Struktur, UI-Layout, PWA Meta-Tags, SW-Registrierung
 - `manifest.json`: PWA Manifest (Icons, Shortcuts, Kategorien)
 - `sw.js`: Service Worker (Cache-First/Network-First)
-- `css/style.css`: Design-System, Glassmorphism, Animationen, Responsive (800px Breakpoint)
+- `css/style.css`: Design-System, Glassmorphism, Animationen, Responsive (900px Breakpoint)
 - `js/hex.ts`: Mathematische Basis für Hex-Grid (Cube-Koordinaten, TS strict)
 - `js/board.ts`: SVG-Board Renderer, Touch-Gesten (Swipe-Rotate, Long-Press), Pieces
 - `js/pieces.ts`: Figuren-Eigenschaften, hex-basierte Zugmuster
@@ -128,7 +128,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 **Modi & UI**
 
 - `js/replay.ts`: TSPN Format (Export/Import/Replay Controls)
-- `js/puzzle.ts`: Mate-in-N Puzzle-Generator
+- `js/puzzle.ts`: Mate-in-N Puzzles, Tagespuzzle
 - `js/rps-puzzle.ts`: RPS-Taktik-Puzzles (Konter-Schlag wählen)
 - `js/analysis.ts`: Analyse-Modus (PV-Linie + RPS-Erklärung)
 - `js/coach.ts`: Coach-Strip („Was jetzt?“-Zeile)
@@ -191,7 +191,7 @@ Dieses Projekt nutzt **GitHub Actions** (Node 24) mit parallelen Jobs:
 
 - **Bundle Size Check** (im `e2e-tests`-Job, läuft _vor_ den E2E-Tests):
   `main.js ≤ 33000 B` gzip, `ai.js ≤ 18000 B`, `ai-worker.js ≤ 2000 B`.
-  Aktueller Stand: main ≈ 25.3 KB, ai-core ≈ 7.9 KB, ai-worker ≈ 0.8 KB.
+  Aktueller Stand: main ≈ 21.3 KB, ai-core ≈ 7.6 KB, ai-worker ≈ 0.7 KB.
 - **Coverage enforcement** ≥80% auf PRs
 - **Lint + Typecheck** blocking (fail on errors)
 - **Deploy** hängt an `typecheck`, `lint`, `unit-tests`, `e2e-tests` und `codeql` —
@@ -225,6 +225,9 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 - [✅] **Analyse-Modus vertiefen** – PV-Linie + RPS-Erklärung
 - [✅] **RPS-Preview + Coach-Strip** – Tooltip/Confirm bei Nachteil, „Was jetzt?"-Zeile
 - [✅] **Statistik-Dashboard + Feedback-Kanal** – lokale Stats, Issue-Template
+- [✅] **Tastatur & Screenreader** – Brett per Pfeiltasten und Enter spielbar, Dialoge halten den Fokus
+- [✅] **Deutsch/Englisch** – alle Texte, Umschalter in den Einstellungen
+- [✅] **Code-Splitting** – Puzzle, Replay, Analyse und Coach laden erst bei Bedarf
 
 ### Bewusst entfernt
 
@@ -245,34 +248,9 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Offen (Solo-Fokus — kein Multiplayer)
 
-- [ ] **3-Player Search-Stärke** – Suchtiefe bringt derzeit **keinen messbaren
-      Vorteil**: depth 3 gegen depth 1 ergibt 35.0% Score (n=40, CI −221..5) bzw.
-      33.3% (n=12, CI −329..89). Bei drei Fraktionen ist 33% exakt das
-      Fairness-Niveau — die Tiefe zahlt sich also nicht aus. Der Engpass ist die
-      Eval-Qualität, und jede Methode, sie zu _lernen_, scheitert an der
-      3-Spieler-Struktur (keine terminalen Labels, Kingmaker bricht 2P-Tricks).
-      Gemessen via `scripts/engine-strength.ts`; Zahlen und Messregeln in
-      [STATUS.md](./STATUS.md). Kein Hebel ohne Bench-Artefakt.
-- [x] **Tastatur-Bedienung des Bretts** – Roving Tabindex (ein Tab-Stopp für alle
-      66 Zellen), Pfeiltasten wandern über das Hexgitter (rotationsbewusst, bei
-      120° gedrehtem Brett zeigt „Rechts“ auf die dann rechte Nachbarzelle),
-      Enter/Space zieht. Zellen-`aria-label` nennt Figur + Fraktion
-      („Hex -3,7, Feuer König“), damit ist das Brett auch per Screenreader spielbar.
-- [x] **Fokusführung in Dialogen** – Settings, Tutorial, Promotion und der
-      Puzzle-/Stats-/Feedback-Dialog trappt den Fokus (Tab zirkuliert),
-      restauriert ihn beim Schließen auf den auslösenden Button und schließt
-      per Escape (auch aus Formularfeldern heraus). Promotion trägt
-      `role="dialog"` mit deutschem Label.
-- [x] **Code-Splitting** – `js/puzzle.ts`, `js/replay.ts` (sowie `analysis.ts`,
-      `rps-puzzle.ts`, `coach.ts`) liegen in eigenen Chunks und werden lazy geladen
-      (`puzzle.js` 4.4 KB, `replay.js` 3.6 KB gzip). `js/game.ts`/`js/opening-book.ts`
-      sind weiterhin doppelt gebundelt (statisch + dynamisch).
-- [ ] **i18n** – Stufe 1+2 umgesetzt: Sprachschalter (Deutsch/English) für die
-      statischen UI-Texte + aria/title der Hauptbuttons und die dynamischen
-      Kerntexte (Auto-Battle, KI-Tiefe, Zuganzeige/Fraktionen, Gewinner,
-      KI-denkt, Hilfe-/Puzzle-Toasts), persistent im Browser
-      (`trischach-language`). Stufe 3 ergänzt Coach-Nachrichten und
-      Combat-Overlay. Übrige JS-Texte (Menüs, übrige Toasts, Tutorial,
-      Analyse) sind noch deutsch — nächste Stufen.
+- **Spielstärke:** Mehr Suchtiefe bringt gegen drei Fraktionen keinen messbaren
+  Vorteil. Messregeln in [`bench/README.md`](./bench/README.md), Stand in
+  [`STATUS.md`](./STATUS.md).
+- **Kurze Partien:** Zwischen Engines ist die Hälfte nach etwa 17 Zügen vorbei.
 
 **Bewusst nicht geplant:** Online Multiplayer (WebRTC), Distributed Match Runner.
