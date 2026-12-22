@@ -104,6 +104,7 @@ interface GameSettings {
   aiPersonality: "balanced" | "aggressive" | "defensive" | "tactical";
   autoQueen?: boolean;
   animationsEnabled?: boolean;
+  showCoords?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
 }
@@ -117,6 +118,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   aiPersonality: "balanced",
   autoQueen: false,
   animationsEnabled: true,
+  showCoords: false,
 };
 
 function depthName(depth: number): string {
@@ -882,6 +884,13 @@ function applySettings(settings: GameSettings): void {
   ) as HTMLInputElement | null;
   if (animationsToggle) animationsToggle.checked = animationsEnabled;
 
+  const showCoords = settings.showCoords === true;
+  document.documentElement.classList.toggle("show-coords", showCoords);
+  const coordsToggle = document.getElementById(
+    "coords-toggle",
+  ) as HTMLInputElement | null;
+  if (coordsToggle) coordsToggle.checked = showCoords;
+
   humanFaction = parseHumanFaction(settings.humanFaction);
   updatePlayAsButtons();
 
@@ -961,8 +970,6 @@ function updateCoachStrip(flash = false): void {
   }
   if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
     statusEl.textContent = msg.text;
-    statusEl.style.color =
-      msg.tone === "check" || msg.tone === "rps-bad" ? "#ff8888" : "";
   }
 }
 
@@ -1065,7 +1072,8 @@ function updateUI(): void {
     if (capEl) {
       capEl.innerHTML = game.capturedPieces[fac]
         .map(
-          (p) => `<span class="captured-piece">${escapeHtml(p.symbol)}</span>`,
+          (p) =>
+            `<span class="captured-piece captured-${p.faction}">${escapeHtml(p.symbol)}</span>`,
         )
         .join("");
     }
@@ -2048,6 +2056,12 @@ function initEventListeners(): void {
     const enabled = (e.target as HTMLInputElement).checked;
     document.documentElement.classList.toggle("animations-disabled", !enabled);
     saveSettings({ ...loadSettings(), animationsEnabled: enabled });
+  });
+
+  document.getElementById("coords-toggle")?.addEventListener("change", (e) => {
+    const showCoords = (e.target as HTMLInputElement).checked;
+    document.documentElement.classList.toggle("show-coords", showCoords);
+    saveSettings({ ...loadSettings(), showCoords });
   });
 
   const depthSlider = document.getElementById(
