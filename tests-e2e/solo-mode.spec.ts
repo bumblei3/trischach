@@ -27,7 +27,9 @@ test.describe("TriSchach - Solo gegen die KI", () => {
     await expect(page.locator("#turn-indicator")).toContainText("Wasser", {
       timeout: 20000,
     });
-    await expect(page.locator("#status")).toContainText("Wähle eine Figur");
+    await expect(page.locator("#status")).toContainText(
+      /Wähle eine Figur|muss dem Schach entkommen/,
+    );
 
     // Der nächste Zug bleibt liegen: Wasser ist der Mensch.
     await page.waitForTimeout(600);

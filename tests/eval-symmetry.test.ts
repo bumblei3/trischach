@@ -10,7 +10,12 @@ import {
 import { FACTION, generateBoard } from "../js/board.ts";
 import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
-import { isPromotionCell, Piece, PIECE_TYPE } from "../js/pieces.ts";
+import {
+  createInitialPieces,
+  isPromotionCell,
+  Piece,
+  PIECE_TYPE,
+} from "../js/pieces.ts";
 import type { Faction, PieceType } from "../js/types.ts";
 
 /** Turns the board by a third: Fire's side becomes Water's, then Nature's. */
@@ -36,6 +41,16 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
       expect(hexDistFromCenter(turn(c.hex))).toBeCloseTo(
         hexDistFromCenter(c.hex),
       );
+    }
+  });
+
+  test("alle Fraktionen stehen am Start gedreht gleich", () => {
+    const setup = createInitialPieces();
+    const at = (h: Hex) => setup.find((p) => p.pos.equals(h));
+    for (const p of setup) {
+      const partner = at(turn(p.pos));
+      expect(partner?.type).toBe(p.type);
+      expect(partner?.faction).toBe(NEXT[p.faction]);
     }
   });
 

@@ -27,7 +27,6 @@
   - Long-Press / Right-Click Kontextmenü auf Figuren
   - PWA: Installierbar, Offline-fähig (Service Worker)
 - **📜 Spielverlauf & Replay:** TSPN-Format (Export/Import/Copy), Play/Pause/Step/Speed
-- **📚 Opening Book:** 12 Styles (3 Fraktionen × Main/Aggressive/Solid/Flank), Weighted Learning
 - **📊 Statistik-Dashboard & Daily Puzzle:** Lokale Spielstatistiken, deterministisches Tagespuzzle, Streak-Tracking
 - **Auditives Feedback:** Dynamische Soundeffekte (Web Audio API)
 - **Modernes UI:** Glassmorphism-Design mit Neon-Farben, Dark Mode
@@ -123,12 +122,11 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
   - Check-Escape Move Ordering, Dynamic Piece Values (RPS-aware)
   - Aspiration Windows, Killer Moves, History Heuristic
   - **Endgame Evaluation**, Pawn Structure, Personality Weights
-- `js/ai.ts`: Main Thread Entry Point, Opening Book Integration
+- `js/ai.ts`: Main Thread Entry Point
 - `js/ai-worker.ts`: Web Worker Wrapper für non-blocking Search
 
 **Modi & UI**
 
-- `js/opening-book.ts`: Eröffnungsbibliothek (Generator + Weighted Random)
 - `js/replay.ts`: TSPN Format (Export/Import/Replay Controls)
 - `js/puzzle.ts`: Mate-in-N Puzzle-Generator
 - `js/rps-puzzle.ts`: RPS-Taktik-Puzzles (Konter-Schlag wählen)
@@ -141,7 +139,6 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/sounds.ts`: Audio Engine (Web Audio API, synthetisch)
 - `js/pwa.ts`: Service-Worker-Registrierung, Install-Prompt-Flow
 - `js/main.ts`: Einstiegspunkt, UI-Integration, Event-Handling
-- `js/opening-book-tab.ts`: Einstellungs-Tab Eröffnungsbuch
 - `js/stats-feedback.ts`: Statistik-Übersicht und Feedback-Formular
 - `js/replay-controls.ts`: Partie laden, Replay-Steuerung, Stellungsanalyse
 - `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
@@ -174,7 +171,6 @@ npm run lint
   - `js/main.ts`, `js/puzzle-mode.ts`, `js/replay-controls.ts`, `js/stats-feedback.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
   - `js/sounds.ts` ist mit Mock-AudioContext-Tests jetzt in der Coverage (100% Statements/Functions).
-  - Opening Book Learning: integriert (auto-battle self-play)
 
 ## 🤖 CI/CD
 
@@ -218,9 +214,8 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
-- [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (166 Puzzles: 82 Mate-in-1, 84 Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (166 Puzzles: 82 Mate-in-1, 84 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
-- [✅] **Opening Book Expansion** – 12 Styles, Weighted Learning aus Engine-Selbstpartien
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings
 - [✅] **Puzzle Uniqueness + Daily Streak** – deterministisches Tagespuzzle, Streak-Tracking

@@ -25,7 +25,6 @@ import {
   loadProgress,
   restorePuzzleProgress,
   getDailyPuzzle,
-  generatePuzzlesFromBook,
   getPuzzleStreak,
   getPuzzleSessionStats,
   PUZZLE_STORAGE_KEY,
@@ -34,7 +33,6 @@ import {
   type Puzzle,
   type PuzzleState,
 } from "../js/puzzle.ts";
-import { OPENING_BOOK } from "../js/opening-book.ts";
 import {
   getAIDepth,
   getPersonality,
@@ -473,33 +471,5 @@ describe("puzzle persistence shape guards", () => {
       lastSolvedDate: null,
       totalDailySolved: 0,
     });
-  });
-});
-
-describe("generatePuzzlesFromBook engine-config hygiene", () => {
-  test("restores AI depth and personality after mate search", async () => {
-    setAIDepth(3);
-    setAIPersonality("balanced");
-    OPENING_BOOK.clear();
-    // One book position with no fire pieces at all: the mate search runs
-    // through every depth (setting depth + "tactical" per iteration, each
-    // instantly null because fire has no legal move) and finds nothing —
-    // the caller's engine config must survive untouched.
-    OPENING_BOOK.set("Wk2,-2|Nk-2,2#0", [
-      {
-        move: { pieceId: "x", targetQ: 0, targetR: 1 },
-        weight: 10,
-      } as never,
-    ]);
-    try {
-      const puzzles = await generatePuzzlesFromBook(1);
-      expect(puzzles).toEqual([]);
-      expect(getAIDepth()).toBe(3);
-      expect(getPersonality()).toBe("balanced");
-    } finally {
-      OPENING_BOOK.clear();
-      setAIDepth(3);
-      setAIPersonality("balanced");
-    }
   });
 });

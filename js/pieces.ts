@@ -215,10 +215,11 @@ export function createInitialPieces(): Piece[] {
 
   // Water (right zone): attached to right edge q=0
   // d=1 (Front, q=1): r from -1 to 5 (7 pawns)
-  // d=2 (Back, q=2): r from -2 to 5 (8 pieces)
+  // d=2 (Back, q=2): r from 5 to -2 (8 pieces), so king and queen stand as
+  // seen from Fire and Nature
   for (let i = 0; i < 8; i++) {
     const type = pieceOrder[i]!;
-    pieces.push(new Piece(type, "water", new Hex(2, -2 + i)));
+    pieces.push(new Piece(type, "water", new Hex(2, N - i)));
   }
   for (let r = -1; r <= N; r++) {
     pieces.push(new Piece(PIECE_TYPE.PAWN, "water", new Hex(1, r)));

@@ -9,7 +9,7 @@
  *     js/puzzle.ts) guarantee a unique-solution mate puzzle.
  *   - Mate-in-2: a first move that forces mate against best defense within
  *     3 plies (mover → defender → mover), verified by full solution replay
- *     (validatePuzzle) and hasUniqueSolution. Defense is engine-best per
+ *     and hasUniqueSolution. Defense is engine-best per
  *     branch, so the stored line is the principal variation.
  *   - Dedup by position key so the same tactic is not stored twice.
  *

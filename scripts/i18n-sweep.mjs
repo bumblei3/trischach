@@ -137,11 +137,8 @@ await step("puzzle-menu-3", async () => page.click("#puzzle-btn"));
 await step("rps-tactic", async () => page.click("#puzzle-rps-btn"));
 await closeOverlays();
 
-// Einstellungen, alle Tabs
+// Einstellungen
 await step("settings", async () => page.click("#settings-btn"));
-await step("settings-opening-book", async () =>
-  page.click('[data-tab="opening-book"]'),
-);
 await closeOverlays();
 
 // Analyse, Zug, Replay

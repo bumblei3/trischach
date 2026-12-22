@@ -11,7 +11,6 @@ import { getValidMoves, PIECE_STRENGTH, PIECE_TYPE } from "./pieces.ts";
 import { getRPSResult, FACTION } from "./board.ts";
 import { Hex } from "./hex.ts";
 import { isKingdomCheck } from "./game-check.ts";
-import { pickBookMove, buildOpeningBook, inBook } from "./opening-book.ts";
 
 // Import all core AI logic from shared module
 import {
@@ -114,16 +113,11 @@ export {
 
 // ─── Worker Message Handler ────────────────────────────────────────
 
-let _bookBuilt = false;
-
 const ctx: Worker = self as unknown as Worker;
 
 // Signal readiness as soon as the worker module has finished loading.
-// Relying solely on a `bookReady` reply to an `initBook` message is racy:
-// main.ts posts `initBook` immediately after constructing the Worker, but the
-// module may still be loading at that point, so the message is dropped and
-// `workerReady` never flips to true — which silently forces every AI move
-// onto the (blocking) main thread and freezes the UI during Auto-Battle.
+// Without this message `workerReady` in main.ts never flips to true and every
+// AI move runs on the (blocking) main thread.
 ctx.postMessage({ type: "ready" });
 
 ctx.onmessage = function (e: MessageEvent) {
@@ -198,9 +192,6 @@ ctx.onmessage = function (e: MessageEvent) {
   } else if (type === "setPersonality") {
     // Unknown ids must not wipe the personality the search is already using.
     applyIncomingPersonality(personality ?? "balanced");
-  } else if (type === "initBook") {
-    _bookBuilt = true;
-    ctx.postMessage({ type: "bookReady" });
   }
 };
 

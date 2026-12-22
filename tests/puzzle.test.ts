@@ -19,7 +19,6 @@ import {
   abandonPuzzle,
   savePuzzles,
   loadPuzzles,
-  validatePuzzle,
   getDailyPuzzle,
 } from "../js/puzzle.ts";
 import { Game } from "../js/game.ts";
@@ -266,21 +265,6 @@ describe("Puzzle persistence", () => {
   });
 });
 
-// ─── validatePuzzle ────────────────────────────────────────────────────────
-
-describe("validatePuzzle", () => {
-  test("returns false for a puzzle whose position cannot be deserialized", async () => {
-    const bad = makePuzzle({ fen: "" });
-    expect(await validatePuzzle(bad)).toBe(false);
-  });
-
-  test("returns false for a puzzle with no solution", async () => {
-    const bad = makePuzzle({ fen: "Fp0,0#0", solution: [] });
-    // deserializePosition may still fail (no pieces), but we guard the shape
-    expect(await validatePuzzle(bad)).toBe(false);
-  });
-});
-
 // ─── Puzzle stats + persistence side-effects ──────────────────────────────
 
 describe("puzzle stats persistence", () => {
@@ -333,15 +317,9 @@ describe("getDailyPuzzle", () => {
     localStorage.clear();
   });
 
-  test("returns null when no book puzzles can be generated", async () => {
-    // Empty the opening book so generation yields nothing
-    const { OPENING_BOOK } = await import("../js/opening-book.ts");
-    const snapshot = new Map(OPENING_BOOK);
-    OPENING_BOOK.clear();
+  test("returns null when no puzzles can be loaded", async () => {
     const result = await getDailyPuzzle();
     expect(result).toBeNull();
-    // restore for other tests
-    for (const [k, v] of snapshot) OPENING_BOOK.set(k, v);
   });
 
   test("serves a cached daily puzzle for the same date without regenerating", async () => {

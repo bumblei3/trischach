@@ -58,8 +58,6 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "replay-analyze": { de: "🔍 Analysieren", en: "🔍 Analyze" },
   "settings-title": { de: "⚙️ Einstellungen", en: "⚙️ Settings" },
   "tutorial-replay-btn": { de: "❓ Nochmal anzeigen", en: "❓ Show again" },
-  "tab-general": { de: "Allgemein", en: "General" },
-  "tab-opening-book": { de: "Eröffnungsbuch", en: "Opening book" },
   "group-game-heading": { de: "Spiel", en: "Game" },
   "rps-setting-label": {
     de: "Schere-Stein-Papier (RPS)",
@@ -88,27 +86,6 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "auto-queen-setting-label": {
     de: "Automatische Damen-Umwandlung",
     en: "Automatic queen promotion",
-  },
-  "group-opening-book-heading": { de: "Eröffnungsbuch", en: "Opening book" },
-  "ob-desc": {
-    de: "Zeigt das geladene Eröffnungsbuch und die Gewichte aus den Selbstspielen.",
-    en: "Shows the loaded opening book and the weights from self-play games.",
-  },
-  "ob-label-positions": { de: "Positionen", en: "Positions" },
-  "ob-label-variations": { de: "Variationen", en: "Variations" },
-  "ob-label-max-depth": { de: "Max. Tiefe (Ply)", en: "Max. depth (plies)" },
-  "ob-label-learned": { de: "Gelernte Positionen", en: "Learned positions" },
-  "ob-label-compiled": { de: "Zuletzt kompiliert", en: "Last compiled" },
-  "ob-label-updated": { de: "Zuletzt aktualisiert", en: "Last updated" },
-  "group-ob-actions-heading": { de: "Aktionen", en: "Actions" },
-  "ob-refresh": { de: "🔄 Aktualisieren", en: "🔄 Refresh" },
-  "ob-export-learned": {
-    de: "📥 Gelernte Daten exportieren",
-    en: "📥 Export learned data",
-  },
-  "ob-reset-learned": {
-    de: "🗑️ Lernen zurücksetzen",
-    en: "🗑️ Reset learning",
   },
   "opt-play-as-empty": { de: "Runde zu dritt", en: "Three-player round" },
   "opt-play-as-fire": { de: "Ich spiele Feuer", en: "I play Fire" },
@@ -696,34 +673,6 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Schlägt eine {faction} Figur, die du im Stein-Schere-Papier-Zyklus schlägst (Vorteil).",
     en: "Hits a {faction} piece that you beat in the rock-paper-scissors cycle (advantage).",
   },
-
-  // Opening book
-  bookLoading: {
-    de: "🔄 Lade das Eröffnungsbuch…",
-    en: "🔄 Loading the opening book…",
-  },
-  bookRefreshed: {
-    de: "✅ Statistiken aktualisiert",
-    en: "✅ Statistics updated",
-  },
-  bookNoLearned: {
-    de: "⚠️ Keine gelernten Daten vorhanden",
-    en: "⚠️ No learned data available",
-  },
-  bookExported: {
-    de: "📥 Gelernte Daten exportiert",
-    en: "📥 Learned data exported",
-  },
-  bookExportFailed: { de: "❌ Export fehlgeschlagen", en: "❌ Export failed" },
-  bookResetConfirm: {
-    de: "⚠️ Alle gelernten Daten zum Eröffnungsbuch wirklich löschen?\nDies kann nicht rückgängig gemacht werden.",
-    en: "⚠️ Really delete all learned opening book data?\nThis cannot be undone.",
-  },
-  bookResetBlocked: {
-    de: "⚠️ Löschen fehlgeschlagen (Speicher blockiert)",
-    en: "⚠️ Delete failed (storage blocked)",
-  },
-  bookResetDone: { de: "🗑️ Lernen zurückgesetzt", en: "🗑️ Learning reset" },
 
   // Tutorial
   tutorialSkip: { de: "Überspringen", en: "Skip" },

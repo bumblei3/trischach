@@ -21,15 +21,6 @@ import {
   isCheckmateInternal,
   isStalemateInternal,
 } from "./game-check.ts";
-import {
-  pickBookMove,
-  buildOpeningBook,
-  OPENING_BOOK,
-  inBook,
-  learnFromGame,
-  getLearnedData,
-  loadLearnedData,
-} from "./opening-book.ts";
 import type {
   IGame,
   Faction,
@@ -2580,46 +2571,11 @@ export function greedyBestMove(
 
 // ─── Entry Point ────────────────────────────────────────────────
 
-let _bookBuilt = false;
-
 export function calculateBestMove(
   game: IGame,
   faction: Faction,
 ): AIAction | null {
-  if (!_bookBuilt) {
-    // The Game class is only available on the main thread. In the worker the
-    // game arrives as a serialized plain object (no .init method), so skip
-    // building the hardcoded opening lines there. Nothing loads the compiled
-    // book in the worker either, so the solo opponent plays without a book.
-    // On the main thread the dev lines only build when no compiled book is
-    // loaded, so they never dilute it.
-    if (
-      OPENING_BOOK.size === 0 &&
-      typeof (game as { init?: unknown }).init === "function"
-    ) {
-      buildOpeningBook(game.constructor as new () => IGame);
-    }
-    _bookBuilt = true;
-  }
-
   rebuildOccupiedMap(game);
-
-  const bookMove = pickBookMove(game);
-  if (bookMove) {
-    const actions = getAllActions(game, faction);
-    const isLegal = actions.some(
-      (a) =>
-        a.piece.id === bookMove.piece.id && a.target.equals(bookMove.target),
-    );
-    if (isLegal) {
-      return {
-        piece: bookMove.piece,
-        target: bookMove.target,
-        type: "move",
-        rps: "neutral",
-      };
-    }
-  }
 
   const actions = getAllActions(game, faction);
   if (actions.length === 0) return null;
@@ -2643,6 +2599,3 @@ export function calculateBestMove(
 
   return iterativeDeepening(game, faction);
 }
-
-// Re-export learning functions
-export { learnFromGame, getLearnedData, loadLearnedData };

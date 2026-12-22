@@ -3,7 +3,7 @@
  * and entry points that no other test file exercised (measured via
  * coverage-final.json: tie-break/personality getters, TT probe/store/stats,
  * calculateTimeBudget branches, SEE edges, parallel-search
- * fallbacks, TT-hit reconstruction fallbacks, book-move handling in
+ * fallbacks, TT-hit reconstruction fallbacks, seen-history handling in
  * calculateBestMove, kingmaker/reply helpers, and a few
  * evaluateBoard terms). Assertions encode observed contracts (probed
  * values), not just line coverage.
@@ -13,7 +13,6 @@ import { Game } from "../js/game.ts";
 import { generateBoard, FACTION } from "../js/board.ts";
 import { PIECE_TYPE, Piece } from "../js/pieces.ts";
 import { Hex } from "../js/hex.ts";
-import { pickBookMove } from "../js/opening-book.ts";
 import type { AIAction, Faction, PieceType } from "../js/types.ts";
 import {
   calculateBestMove,
@@ -63,17 +62,6 @@ import {
 // Keep synchronous searches shallow (same pattern as ai-features.test.ts).
 setAIDepth(2);
 
-// Book lookups stubbed (real implementation spread through) so the
-// book-move handling in calculateBestMove can be driven deterministically.
-vi.mock("../js/opening-book.ts", async (importOriginal) => {
-  const actual = (await importOriginal()) as Record<string, unknown>;
-  return {
-    ...actual,
-    pickBookMove: vi.fn(() => null),
-  };
-});
-const mockPickBookMove = vi.mocked(pickBookMove);
-
 function startGame(): Game {
   const g = new Game();
   g.init(generateBoard());
@@ -110,10 +98,6 @@ function alwaysSeenHistory(visits: number): Map<string, number> {
   Object.defineProperty(m, "get", { value: () => visits });
   return m;
 }
-
-beforeEach(() => {
-  mockPickBookMove.mockClear();
-});
 
 // ─── Tie-break mode ────────────────────────────────────────────────
 
@@ -607,32 +591,9 @@ describe("ai-core: minimax TT reconstruction fallbacks", () => {
   });
 });
 
-// ─── Book move handling + greedy seen-history ──────────────────────
+// ─── Greedy seen-history ──────────────────────
 
-describe("ai-core: calculateBestMove book handling", () => {
-  test("a legal book move is played verbatim", () => {
-    const g = startGame();
-    const a = getAllActions(g, FACTION.FIRE)[0]!;
-    mockPickBookMove.mockReturnValueOnce({ piece: a.piece, target: a.target });
-    const mv = calculateBestMove(g, FACTION.FIRE);
-    expect(mv?.piece.id).toBe(a.piece.id);
-    expect(mv?.target.equals(a.target)).toBe(true);
-  });
-
-  test("an illegal book move is ignored in favour of search", () => {
-    const g = startGame();
-    const king = g.pieces.find(
-      (p) => p.faction === "fire" && p.type === "king",
-    )!;
-    const ownQueen = g.pieces.find(
-      (p) => p.faction === "fire" && p.type === "queen",
-    )!;
-    mockPickBookMove.mockReturnValueOnce({ piece: king, target: ownQueen.pos });
-    const mv = calculateBestMove(g, FACTION.FIRE);
-    expect(mv).not.toBeNull();
-    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
-  });
-
+describe("ai-core: calculateBestMove", () => {
   test("seen-history penalty does not break greedy choice", () => {
     const g = startGame();
     (

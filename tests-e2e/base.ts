@@ -69,18 +69,6 @@ test.beforeEach(async ({ context, page }) => {
       body: '{"name":"TriSchach","short_name":"TriSchach","display":"standalone","icons":[{"src":"icons/icon-192.svg","sizes":"192x192","type":"image/svg+xml"}]}',
     }),
   );
-  // Opening-book JSON is fetched with the GitHub-Pages subpath base
-  // (/trischach/...) which 404s on the local dev server (served from root),
-  // and the auto-battle specs that load it surface that 404 as a flaky
-  // console error. Answer it locally with a valid (empty) book so the suite
-  // tests game logic, not asset resolution.
-  await page.route(/opening-book.*\.json$/, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: "{}",
-    }),
-  );
 });
 
 export { expect };
