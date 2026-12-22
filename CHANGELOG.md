@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Züge sind besser zu verfolgen:** Figuren gleiten zum Zielfeld, eine Linie
+  zeigt den letzten Zug, und zwischen KI-Zügen liegt rund eine Sekunde. Das
+  Kampffenster erscheint erst nach der Bewegung. Bei „Automatisch“ ist es eine
+  schmale Leiste und verdeckt das Brett nicht mehr.
+
 ### Fixed
 
 - **Solo-Gegner zieht seltener hin und her:** Er bekam den Partieverlauf nicht

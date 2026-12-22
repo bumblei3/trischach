@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1116/1116** (67 Files)                     | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1119/1119** (67 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,7 KB                        | gzip, 2026-12-22  |
@@ -61,6 +61,7 @@ kein `localStorage` bereit, 90 Unit-Tests werden fälschlich rot. Ohne nvm:
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Züge gleiten, Linie für den letzten Zug, Kampfleiste statt Fenster.
 - 2026-12-22: Solo-Gegner kennt den Partieverlauf, weniger Hin- und Herziehen.
 - 2026-12-22: v1.10.1 veröffentlicht.
 - 2026-12-22: Lernlauf entfernt, er erreichte den Solo-Gegner nie.
