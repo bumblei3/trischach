@@ -7,6 +7,12 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — main.ts aufteilen, Schritt 3: Replay-Steuerung
+
+- Partie laden, Blättern, Abspielen, Export und Stellungsanalyse liegen in
+  `js/replay-controls.ts`. Der doppelte Block „Auto-Battle stoppen“ ist jetzt
+  `stopAutoPlay()` in `main.ts`. Kein geändertes Verhalten.
+
 ## 2026-12-22 — Lernlauf: nichts geht beim Unterbrechen verloren
 
 - Gelerntes wird jetzt nach jeder Partie gespeichert statt erst am Ende. Vorher

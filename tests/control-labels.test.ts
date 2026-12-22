@@ -54,7 +54,10 @@ describe("Spiel-Leiste", () => {
     // eslint-disable-next-line no-undef
     const root = path.resolve(__dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    const main = fs.readFileSync(path.join(root, "js/main.ts"), "utf8");
+    const replay = fs.readFileSync(
+      path.join(root, "js/replay-controls.ts"),
+      "utf8",
+    );
     // Eigener Button in der Spiele-Leiste (vor dem Replay-Container) …
     expect(html).toContain('id="analyze-btn"');
     expect(html.indexOf('id="analyze-btn"')).toBeLessThan(
@@ -65,8 +68,8 @@ describe("Spiel-Leiste", () => {
     expect(html.indexOf('id="replay-analysis"')).toBeGreaterThan(
       html.indexOf('id="replay-speed"'),
     );
-    expect(main).toContain('"analyze-btn"');
+    expect(replay).toContain('"analyze-btn"');
     // Kein Controller-Guard mehr vor der Analyse der aktuellen Stellung.
-    expect(main).not.toContain('showHintToast("Zuerst eine Partie laden")');
+    expect(replay).not.toContain('showHintToast("Zuerst eine Partie laden")');
   });
 });
