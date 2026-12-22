@@ -20,8 +20,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.15.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
-**Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
-laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
+**Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 

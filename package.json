@@ -48,6 +48,6 @@
   },
   "homepage": "https://github.com/bumblei3/trischach#readme",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26 <27"
   }
 }
