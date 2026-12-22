@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1114/1114** (67 Files)                     | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1116/1116** (67 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,7 KB                        | gzip, 2026-12-22  |
@@ -53,12 +53,15 @@ kein `localStorage` bereit, 90 Unit-Tests werden fälschlich rot. Ohne nvm:
   Bei dieser Größe bewusst nicht gemacht.
 - **Schwierigkeitsstufen:** Die KI-Tiefe wirkt kaum. Ein Versuch mit
   absichtlichen Fehlern trennte die Stufen nicht messbar (Historie, 2026-12-22).
-  Erst muss „Schwer“ stärker werden: Matt-Schutz, kein Buch, andere Bewertung.
+  Auch ein Matt-Schutz allein bringt zu wenig. Ohne neue Idee nicht anfassen.
+- **Matt-Regel:** Bleibt nur ein Königszug in den eigenen Tod, meldet das Spiel
+  kein Matt. Ob das so gewollt ist, ist offen.
 - **Engine:** Eine Suche, die zum Kingmaker-Spiel passt (etwa Maxⁿ mit
   besserer Eval), ist der einzige offene Hebel. Ohne neue Idee nicht anfassen.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Solo-Gegner kennt den Partieverlauf, weniger Hin- und Herziehen.
 - 2026-12-22: v1.10.1 veröffentlicht.
 - 2026-12-22: Lernlauf entfernt, er erreichte den Solo-Gegner nie.
 - 2026-12-22: Solo-Gegner bleibt im Endspiel nicht mehr stehen (Suche ohne Zug).

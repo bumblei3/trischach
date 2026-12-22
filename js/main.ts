@@ -38,6 +38,7 @@ import {
   evaluateBoard,
   setAIDepth,
   getAIDepth,
+  serializeGameForWorker,
   getAllActions,
   setAIPersonality,
   getPersonality,
@@ -301,25 +302,6 @@ interface WorkerMove {
   targetR: number;
   moveType: string;
   rps: string;
-}
-
-interface GameStateForWorker {
-  pieces: Array<{
-    id: string;
-    type: string;
-    faction: string;
-    pos: { q: number; r: number };
-    symbol: string;
-    alive: boolean;
-    hasMoved: boolean;
-  }>;
-  currentFactionIdx: number;
-  currentFaction: string;
-  state: string;
-  eliminatedFactions: string[];
-  rpsEnabled: boolean;
-  capturedPieces: Record<string, string[]>;
-  _halfmoveClock: number;
 }
 
 let aiWorker: Worker | null = null;
@@ -630,31 +612,6 @@ function postWorkerPersonality(worker: Worker): void {
 function broadcastPersonality(): void {
   if (aiWorker) postWorkerPersonality(aiWorker);
   for (const worker of workerPool) postWorkerPersonality(worker);
-}
-
-function serializeGameForWorker(game: Game): GameStateForWorker {
-  return {
-    pieces: game.getAlivePieces().map((p) => ({
-      id: p.id,
-      type: p.type,
-      faction: p.faction,
-      pos: { q: p.pos.q, r: p.pos.r },
-      symbol: p.symbol,
-      alive: p.alive,
-      hasMoved: p.hasMoved,
-    })),
-    currentFactionIdx: game.currentFactionIdx,
-    currentFaction: game.currentFaction,
-    state: game.state,
-    eliminatedFactions: Array.from(game.eliminatedFactions),
-    rpsEnabled: game.rpsEnabled,
-    capturedPieces: {
-      fire: game.capturedPieces[FACTION.FIRE].map((p) => p.id),
-      water: game.capturedPieces[FACTION.WATER].map((p) => p.id),
-      nature: game.capturedPieces[FACTION.NATURE].map((p) => p.id),
-    },
-    _halfmoveClock: game._halfmoveClock || 0,
-  };
 }
 
 /**
