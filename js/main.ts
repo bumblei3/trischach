@@ -1064,29 +1064,19 @@ function updateUI(): void {
   updateEvalBar();
 }
 
+/** Splits the bar by strength: thirds when equal, about 1:5 after a lost queen. */
 function updateEvalBar(): void {
-  const fireEval = evaluateBoard(game, FACTION.FIRE);
-  const natureEval = evaluateBoard(game, FACTION.NATURE);
-  const waterEval = evaluateBoard(game, FACTION.WATER);
-
-  const minEval = Math.min(fireEval, natureEval, waterEval);
-  const shifted: [number, number, number] = [
-    fireEval - minEval,
-    natureEval - minEval,
-    waterEval - minEval,
-  ];
-  const maxShifted = Math.max(...shifted, 1);
-
-  const firePct = (shifted[0] / maxShifted) * 100;
-  const naturePct = (shifted[1] / maxShifted) * 100;
-  const waterPct = (shifted[2] / maxShifted) * 100;
-
-  const evalFire = document.getElementById("eval-fire") as HTMLElement;
-  const evalNature = document.getElementById("eval-nature") as HTMLElement;
-  const evalWater = document.getElementById("eval-water") as HTMLElement;
-  if (evalFire) evalFire.style.width = firePct + "%";
-  if (evalNature) evalNature.style.width = naturePct + "%";
-  if (evalWater) evalWater.style.width = waterPct + "%";
+  const factions = [FACTION.FIRE, FACTION.NATURE, FACTION.WATER];
+  const scores = factions.map((f) =>
+    game.eliminatedFactions.has(f) ? -Infinity : evaluateBoard(game, f),
+  );
+  const best = Math.max(...scores);
+  const weights = scores.map((s) => Math.exp((s - best) / 250));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  factions.forEach((f, i) => {
+    const segment = document.getElementById(`eval-${f}`);
+    if (segment) segment.style.width = `${(weights[i]! / total) * 100}%`;
+  });
 }
 
 function clearCheckHighlight(): void {

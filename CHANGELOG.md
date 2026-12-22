@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ein Drittel der Partien statt 21 %. Ältere gespeicherte Partien starten weiter mit
   der alten Aufstellung.
 
+### Fixed
+
+- **Wiedergabe:** Gespeicherte Partien und Sprünge im Verlauf zeigen jetzt genau die
+  gespielte Partie. Vorher wurde die ziehende Figur geraten, oft falsch.
+- **Bewertungsbalken:** Bei Gleichstand ist er gedrittelt statt fast leer.
+
 ### Removed
 
 - **Eröffnungsbuch** samt Reiter in den Einstellungen und Lernfunktion. Es passte
