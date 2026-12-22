@@ -7,6 +7,22 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Schonfrist gegen das frühe Matt
+
+Jede Fraktion hatte zwei Läuferzüge, die ihr Opfer im allerersten Zug mattsetzen.
+Verglichen wurden Schonfristen und andere Grundreihen (alle 5040 auf ein Matt im
+ersten Zug geprüft, 2250 davon ohne). KI gegen KI mit 15 % Zufallszügen:
+
+| Variante                         | n   | Erstes Ausscheiden (Median) | Siege als 1. / 2. / 3. |
+| -------------------------------- | --- | --------------------------- | ---------------------- |
+| ohne Schonfrist                  | 502 | Zug 5                       | 15 / 72 / 13 %         |
+| 1 Runde                          | 350 | Zug 16                      | 26 / 44 / 27 %         |
+| 2 Runden (umgesetzt)             | 467 | Zug 18                      | 40 / 25 / 31 %         |
+| König und Dame überall getauscht | 178 | Zug 24                      | 17 / 31 / 47 %         |
+
+Ein simulierter Mensch mit 25 % Zufallszügen war ohne Schonfrist in 39 % der Partien
+nach höchstens fünf eigenen Zügen ausgeschieden, mit ihr in 17 %.
+
 ## 2026-12-22 — Startspieler wechselt
 
 Mit der fairen Aufstellung bleibt die Zugfolge: Der Zweite gewinnt 38 % der Partien, der

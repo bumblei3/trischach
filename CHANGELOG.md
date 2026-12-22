@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-22
+
 ### Changed
 
 - **Schonfrist am Anfang:** In den ersten zwei Runden darf niemand Schach geben. Vorher
