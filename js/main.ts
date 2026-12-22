@@ -4,7 +4,7 @@
  */
 
 import { BoardRenderer, FACTION_COLORS, FACTION } from "./board.ts";
-import type { Faction } from "./types.ts";
+import type { Faction, IGame } from "./types.ts";
 import { activateDialogFocus, watchDialogOverlay } from "./dialog-focus.ts";
 import {
   coachApi,
@@ -35,6 +35,7 @@ import {
   PROMOTION_CHOICES,
 } from "./game-constants.ts";
 import { givesCheck } from "./game-check.ts";
+import { mateThreatAfter } from "./mate-danger.ts";
 import type { Game, GameResult } from "./game.ts";
 import { createGame } from "./game-loader.ts";
 import {
@@ -105,6 +106,8 @@ interface GameSettings {
   autoQueen?: boolean;
   animationsEnabled?: boolean;
   showCoords?: boolean;
+  /** Mark target cells after which an opponent could mate at once. */
+  mateWarning?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
 }
@@ -119,6 +122,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   autoQueen: false,
   animationsEnabled: true,
   showCoords: false,
+  mateWarning: true,
 };
 
 function depthName(depth: number): string {
@@ -213,6 +217,9 @@ function saveSettings(settings: GameSettings): void {
 const svg = document.getElementById("board-svg") as unknown as SVGSVGElement;
 const statusEl = document.getElementById("status") as HTMLElement;
 const coachStripEl = document.getElementById("turn-bar") as HTMLElement | null;
+
+let mateWarningEnabled = true;
+let mateDangerRun = 0;
 
 /** Last select's RPS buckets — used for disadvantage confirm + hex titles */
 let lastRpsAttacks: RpsBuckets | null = null;
@@ -886,6 +893,12 @@ function applySettings(settings: GameSettings): void {
   ) as HTMLInputElement | null;
   if (coordsToggle) coordsToggle.checked = showCoords;
 
+  mateWarningEnabled = settings.mateWarning !== false;
+  const mateToggle = document.getElementById(
+    "mate-warning-toggle",
+  ) as HTMLInputElement | null;
+  if (mateToggle) mateToggle.checked = mateWarningEnabled;
+
   humanFaction = parseHumanFaction(settings.humanFaction);
   updatePlayAsButtons();
 
@@ -1002,6 +1015,48 @@ function applyRpsHexTitles(
   };
   apply(rpsAttacks.advantage, "advantage");
   apply(rpsAttacks.disadvantage, "disadvantage");
+}
+
+function clearMateDanger(): void {
+  mateDangerRun++;
+  for (const [, el] of renderer.hexElements) {
+    el.polygon.classList.remove("highlight-mate-danger");
+  }
+  updateCoachStrip();
+}
+
+/**
+ * Marks the targets of the selected piece that allow a mate. One target per
+ * task, so that the board stays responsive.
+ */
+function markMateDanger(): void {
+  const run = ++mateDangerRun;
+  const piece = game.selectedPiece;
+  if (!mateWarningEnabled || !piece) return;
+  const targets = [...game.validAttacks, ...game.validMoves];
+  let marked = false;
+  const next = (): void => {
+    if (
+      run !== mateDangerRun ||
+      game.state !== GAME_STATE.SELECT_TARGET ||
+      game.selectedPiece !== piece
+    )
+      return;
+    const target = targets.shift();
+    if (!target) return;
+    if (mateThreatAfter(game as IGame, piece, target)) {
+      renderer.highlightCells([target], "highlight-mate-danger");
+      const polygon = renderer.hexElements.get(target.key)?.polygon;
+      const title = polygon?.getAttribute("title") ?? "";
+      polygon?.setAttribute("title", `${title} · ${t("mateDangerTitle")}`);
+      if (!marked && statusEl) statusEl.textContent = t("coachMateDanger");
+      if (!marked && coachStripEl)
+        coachStripEl.className = "coach-strip coach-strip--warn";
+      marked = true;
+    }
+    setTimeout(next, 0);
+  };
+  setTimeout(next, 0);
 }
 
 /** Final line of a finished game: the winner, or a draw. */
@@ -1307,6 +1362,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
   }
 
   if (result.action === "select" || result.action === "deselect") updateUI();
+  if (result.action === "select") markMateDanger();
 };
 
 // ─── Context Menu ────────────────────────────────────────────────────
@@ -1454,6 +1510,7 @@ async function handleContextMenuAction(
           );
         }
         updateUI();
+        markMateDanger();
       }
       break;
     }
@@ -2095,6 +2152,15 @@ function initEventListeners(): void {
     document.documentElement.classList.toggle("show-coords", showCoords);
     saveSettings({ ...loadSettings(), showCoords });
   });
+
+  document
+    .getElementById("mate-warning-toggle")
+    ?.addEventListener("change", (e) => {
+      mateWarningEnabled = (e.target as HTMLInputElement).checked;
+      saveSettings({ ...loadSettings(), mateWarning: mateWarningEnabled });
+      if (mateWarningEnabled) markMateDanger();
+      else clearMateDanger();
+    });
 
   const depthSlider = document.getElementById(
     "depth-slider",

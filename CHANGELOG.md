@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Matt-Warnung:** Wählst du eine Figur, sind Felder gestrichelt, nach denen dich ein
+  Gegner sofort mattsetzen könnte. Abschaltbar in den Einstellungen unter „Spiel“.
+
 ## [1.16.0] - 2026-12-22
 
 ### Changed

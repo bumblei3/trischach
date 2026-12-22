@@ -20,6 +20,7 @@
 - **Auto Battle Modus:** Engine gegen Engine (alle Fraktionen werden automatisch gespielt)
 - **Schere-Stein-Papier (RPS) Kampf:** Zusätzliche taktische Ebene
 - **Check-Escape Move Ordering:** Priorisiert König-Züge, Angreifer-Capture, Block-Züge
+- **Matt-Warnung:** Zielfelder, nach denen dir sofort Matt droht, sind gestrichelt (abschaltbar)
 - **Check-Visualisierung:** Pulsierender König + Sound bei Schach
 - **Promotion UI:** Auto-Queen Option, Keyboard-Shortcuts (Q/R/B/N), Key-Hints
 - **📱 Vollständige Mobile/Touch Unterstützung:**
@@ -132,6 +133,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/puzzle.ts`: Mate-in-N Puzzles, Tagespuzzle
 - `js/rps-puzzle.ts`: RPS-Taktik-Puzzles (Konter-Schlag wählen)
 - `js/analysis.ts`: Analyse-Modus (PV-Linie + RPS-Erklärung)
+- `js/mate-danger.ts`: Matt-Warnung (lässt ein Zug ein Matt zu?)
 - `js/coach.ts`: Coach-Strip („Was jetzt?“-Zeile)
 - `js/game-stats.ts`: Lokale Spielstatistiken (localStorage)
 - `js/game-feedback.ts`: Feedback-Kanal (vorgefülltes GitHub-Issue)

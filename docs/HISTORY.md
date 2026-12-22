@@ -30,6 +30,23 @@ Partien exportieren Version 1.3, ältere laden mit `Game.legacyMate`. Die Puzzle
 baute auf dem übersehenen Matt auf und zählte normale Matts nicht. Richtig gezählt
 haben 30 Puzzles mehrere Lösungen oder keine; sie sind entfernt.
 
+## 2026-12-22 — Matt-Warnung für Menschen
+
+`js/mate-danger.ts` prüft nach dem Auswählen einer Figur jedes Zielfeld: Könnte ein Gegner
+danach sofort mattsetzen? Solche Felder sind gestrichelt. Beim zweiten Gegner gilt der
+Zug des ersten als nicht geschehen. Gemessen mit `scripts/mate-warning.ts`: ein
+simulierter Mensch (25 % Zufallszüge) gegen zwei KIs, mit Warnung meidet er markierte
+Felder, solange es andere gibt.
+
+| Variante     | Partien | nach höchstens 5 eigenen Zügen raus | gewonnen |
+| ------------ | ------- | ----------------------------------- | -------- |
+| ohne Warnung | 155     | 28 %                                | 19 %     |
+| mit Warnung  | 123     | 11 %                                | 49 %     |
+
+Ein echter Mensch beachtet die Warnung nicht immer, der Gewinn ist also eine Obergrenze.
+Rund 40 % der Züge wären betroffen, und nur etwa jede fünfte Drohung führte zum Matt.
+Deshalb wird markiert statt nachgefragt.
+
 ## 2026-12-22 — Umwandlung am ganzen Rand
 
 Bauern wandeln sich jetzt auf der Grundreihe jedes Gegners um (`r === 7`, `q === 2`,

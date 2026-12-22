@@ -68,6 +68,7 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Koordinaten auf dem Brett",
     en: "Coordinates on the board",
   },
+  "mate-warning-setting-label": { de: "Matt-Warnung", en: "Mate warning" },
   "animations-setting-label": { de: "Animationen", en: "Animations" },
   "depth-setting-label": { de: "KI-Tiefe", en: "AI depth" },
   "depth-hint": {
@@ -408,6 +409,11 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Ziel wählen — Grün: du gewinnst den Kampf",
     en: "Choose a target — Green: you win the fight",
   },
+  coachMateDanger: {
+    de: "Vorsicht: Auf gestrichelten Feldern droht dir Matt",
+    en: "Careful: dashed cells let an opponent mate you",
+  },
+  mateDangerTitle: { de: "Danach droht Matt", en: "Allows mate" },
   coachNoMoves: {
     de: "Keine legalen Züge — wähle eine andere Figur",
     en: "No legal moves — select another piece",

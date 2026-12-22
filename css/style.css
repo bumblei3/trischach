@@ -970,6 +970,25 @@ input:checked + .slider:before {
   filter: url(#glow);
   animation: pulse-danger 0.6s ease-in-out infinite;
 }
+/* Dashed, so that it does not rely on colour alone. */
+polygon.highlight-mate-danger {
+  stroke: rgb(255, 150, 0) !important;
+  stroke-width: 3 !important;
+  stroke-dasharray: 7 5;
+  animation: none;
+}
+/* Attacks keep the fill that tells who wins the fight. */
+polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
+  fill: rgb(255, 150, 0) !important;
+  fill-opacity: 0.18;
+}
+[data-theme="light"] polygon.highlight-mate-danger {
+  stroke: rgb(180, 80, 0) !important;
+}
+[data-theme="light"]
+  polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
+  fill: rgb(200, 90, 0) !important;
+}
 .highlight-check {
   fill: rgba(255, 0, 0, 0.3) !important;
   stroke: rgba(255, 0, 0, 0.9) !important;
