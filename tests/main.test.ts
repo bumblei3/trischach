@@ -319,6 +319,45 @@ describe("Main UI & Events", () => {
     expect(byId("ab-result").textContent).toContain("Unentschieden: 1");
   });
 
+  test("learned data is stored after every game, not only at the end", async () => {
+    const LEARNED_KEY = "trischach-opening-book-learned";
+    localStorage.removeItem(LEARNED_KEY);
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({
+        abGames: 50,
+        abDepth: 1,
+        abMaxMoves: 5,
+        abPersonalities: ["balanced"],
+        aiDepth: 2,
+      }),
+    );
+    try {
+      await import("../js/main.ts");
+      const label = byId("depth-label");
+      await waitForInitCondition(() => label.textContent === "KI: Mittel");
+      byId("run-auto-battle-learning").click();
+      await waitForInitCondition(
+        () => localStorage.getItem(LEARN_STATE_KEY) !== null,
+      );
+
+      // Mid-run, as if the page were reloaded now.
+      const state = JSON.parse(localStorage.getItem(LEARN_STATE_KEY)!);
+      expect(state.completedGames).toBeLessThan(50);
+      const learned = JSON.parse(localStorage.getItem(LEARNED_KEY) ?? "{}");
+      const visits = Object.values(
+        (learned.positions ?? {}) as Record<string, { visits: number }[]>,
+      )
+        .flat()
+        .reduce((sum, v) => sum + v.visits, 0);
+      expect(visits).toBeGreaterThan(0);
+    } finally {
+      vi.clearAllTimers();
+      localStorage.removeItem(LEARN_STATE_KEY);
+      localStorage.removeItem(LEARNED_KEY);
+    }
+  });
+
   test("resumed learning run keeps earlier results and plays only the rest", async () => {
     localStorage.setItem(LEARN_STATE_KEY, learnState({ completedGames: 2 }));
     await import("../js/main.ts");
@@ -362,6 +401,8 @@ describe("Main UI & Events", () => {
         expect(byId("ab-result").textContent).toContain("engine kaputt");
         expect(byId("ab-progress").style.display).toBe("none");
         expect(btn.disabled).toBe(false);
+        // The retry needs a visible button (both used to stay hidden).
+        if (keepsState) expect(btn.style.display).toBe("inline-block");
         // A failed resume can be retried; a failed fresh run starts over.
         expect(localStorage.getItem(LEARN_STATE_KEY) !== null).toBe(keepsState);
       } finally {
