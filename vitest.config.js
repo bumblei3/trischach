@@ -41,6 +41,7 @@ export default defineConfig({
         "opening-book.compiled.json",
         "js/main.ts", // UI/event code (~100KB) — covered by E2E, not unit tests
         "js/puzzle-mode.ts", // UI code split out of main.ts — covered by E2E, not unit tests
+        "js/replay-controls.ts", // UI code split out of main.ts — covered by E2E, not unit tests
         "js/types.ts", // Pure type definitions + re-exports — no logic to cover
         "js/ai-worker.ts", // Web Worker message handler — covered by E2E, not unit tests
         "js/puzzle.ts", // Puzzle generator is engine-driven (AI search) — covered by E2E, not unit tests
