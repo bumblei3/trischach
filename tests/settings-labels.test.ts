@@ -64,26 +64,26 @@ describe("Einstellungen", () => {
 
   test("Puzzle nennt Tages-Serie, Bestwert, Bestzeit und Mittel", () => {
     // eslint-disable-next-line no-undef
-    const main = fs.readFileSync(
-      path.resolve(__dirname, "../js/main.ts"),
+    const puzzleUi = fs.readFileSync(
+      path.resolve(__dirname, "../js/puzzle-mode.ts"),
       "utf8",
     );
     expect(DE).toContain("🔥 Tages-Serie:");
     expect(DE).toContain("Bestwert:");
     expect(DE).toContain("🏅 Bestzeit:");
     expect(DYNAMIC_UI_TEXTS.difficultyMedium!.de).toBe("Mittel");
-    expect(main).toContain('t("puzzleStreak")');
-    expect(main).toContain('t("puzzleBestTime")');
+    expect(puzzleUi).toContain('t("puzzleStreak")');
+    expect(puzzleUi).toContain('t("puzzleBestTime")');
     expect(DE).not.toContain("🔥 Streak:");
-    expect(main).not.toContain(">Best: <");
-    expect(main).not.toContain("(Best ");
-    expect(main).not.toContain('? "Medium"');
-    expect(main).toContain("difficultyLabel(p.difficulty)");
-    expect(main).toContain("difficultyLabel(puzzle.difficulty)");
-    expect(main).toContain("factionLabel(p.faction)");
-    expect(main).not.toContain("difficulty.toUpperCase()");
-    expect(main).toContain("♟ Puzzle</h2>");
-    expect(main).not.toContain("Puzzle Modus");
+    expect(puzzleUi).not.toContain(">Best: <");
+    expect(puzzleUi).not.toContain("(Best ");
+    expect(puzzleUi).not.toContain('? "Medium"');
+    expect(puzzleUi).toContain("difficultyLabel(p.difficulty)");
+    expect(puzzleUi).toContain("difficultyLabel(puzzle.difficulty)");
+    expect(puzzleUi).toContain("factionLabel(p.faction)");
+    expect(puzzleUi).not.toContain("difficulty.toUpperCase()");
+    expect(puzzleUi).toContain("♟ Puzzle</h2>");
+    expect(puzzleUi).not.toContain("Puzzle Modus");
     // eslint-disable-next-line no-undef
     const html = fs.readFileSync(
       path.resolve(__dirname, "../index.html"),
