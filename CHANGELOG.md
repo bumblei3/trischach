@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Offline-Daten der Nachbarseiten bleiben erhalten**: Beim Aktualisieren
+  löschte der Service Worker auch die Caches von Schach9x9, Mage Knight und
+  base3, die auf derselben Adresse liegen.
+
 ## [1.10.1] - 2026-12-22
 
 ### Fixed

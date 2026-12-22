@@ -73,7 +73,9 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate event - clean up old caches
+// Activate event - clean up our own old caches. CacheStorage is per origin and
+// bumblei3.github.io also hosts Schach9x9, Mage Knight and base3, so foreign
+// caches must be left alone.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -81,7 +83,12 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
-            .filter((name) => name !== STATIC_CACHE && name !== DYNAMIC_CACHE)
+            .filter(
+              (name) =>
+                name.startsWith("trischach-") &&
+                name !== STATIC_CACHE &&
+                name !== DYNAMIC_CACHE,
+            )
             .map((name) => {
               console.log("[SW] Deleting old cache:", name);
               return caches.delete(name);
