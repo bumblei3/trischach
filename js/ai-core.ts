@@ -8,7 +8,12 @@
  * Add/modify here, then both consumers stay in sync.
  */
 
-import { getValidMoves, PIECE_STRENGTH, isPromotionCell } from "./pieces.ts";
+import {
+  getValidMoves,
+  PIECE_STRENGTH,
+  PIECE_TYPE,
+  isPromotionCell,
+} from "./pieces.ts";
 import { getRPSResult, FACTION } from "./board.ts";
 import { Hex } from "./hex.ts";
 import {
@@ -1508,7 +1513,9 @@ export function legalMoveCheck(
   const undo = simulateMove(game, piece, target);
   game.currentFactionIdx = undo.prevFactionIdx;
   rebuildOccupiedMap(game);
-  const inCheck = isKingdomCheck(game, faction);
+  // Same rule as game-check.ts: the king may not die by attacking.
+  const kingDied = undo.attackerDied && piece.type === PIECE_TYPE.KING;
+  const inCheck = kingDied || isKingdomCheck(game, faction);
   game.currentFactionIdx = savedIdx;
   rebuildOccupiedMap(game);
   undoMove(game, undo);

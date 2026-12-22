@@ -51,7 +51,9 @@ export function isKingdomCheck(game: IGame, faction: Faction): boolean {
 }
 
 /**
- * Check if making a move would leave `faction`'s king in check.
+ * Check if a move is legal for `faction`: it must not leave its king in check,
+ * and the king must not die by attacking a stronger piece (RPS counter). With
+ * the king gone there is no check left to find, so that case is tested first.
  */
 export function legalMoveCheck(
   game: IGame,
@@ -63,7 +65,8 @@ export function legalMoveCheck(
   const undo = game.simulateMove(piece, target);
   game.currentFactionIdx = undo.prevFactionIdx ?? savedIdx;
   game._rebuildOccupiedMap();
-  const inCheck = isKingdomCheck(game, faction);
+  const kingDied = undo.attackerDied && piece.type === PIECE_TYPE.KING;
+  const inCheck = kingDied || isKingdomCheck(game, faction);
   game.currentFactionIdx = savedIdx;
   game._rebuildOccupiedMap();
   game.undoMove(undo);

@@ -7,6 +7,20 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Matt-Regel: kein Königszug in den eigenen Tod
+
+- **Fehler:** Griff der König eine überlegene Figur an, fiel er selbst. Danach
+  gab es keinen König und damit kein Schach mehr, der Zug galt als legal. War er
+  der einzige, meldete das Spiel kein Matt.
+- **Fix:** `legalMoveCheck` lehnt den Zug ab, im Regelwerk und in der Engine.
+- **Puzzles:** 107 der 151 waren danach nicht mehr gültig: Zug verboten, Lösung
+  nicht mehr spielbar oder nicht eindeutig. 44 bleiben, 125 sind neu.
+  `tests/shipped-puzzles.test.ts` prüft ab jetzt, dass alle lösbar sind.
+- **Bewusst nicht geändert:** Auch Figuren, die am König scheitern würden, geben
+  Schach. Sonst könnte die unterlegene Fraktion im Duell nie mattsetzen. Wer
+  seine Beute ausschaltet, steht danach immer seinem Jäger gegenüber; der erste
+  Königsfang wäre praktisch eine Niederlage.
+
 ## 2026-12-22 — Solo-Gegner kennt den Partieverlauf
 
 - **Fehler:** Der Worker bekam die Partie ohne Zug- und Stellungsverlauf. Der

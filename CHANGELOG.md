@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Matt wird zuverlässig erkannt:** Der König darf keine überlegene Figur mehr
+  angreifen, denn dabei fiele er selbst. Bisher galt das als Ausweg aus dem Matt.
+- **Puzzles erneuert:** 107 Puzzles beruhten auf dem alten Fehler und sind
+  ersetzt. Jetzt sind es 169.
 - **Offline-Daten der Nachbarseiten bleiben erhalten**: Beim Aktualisieren
   löschte der Service Worker auch die Caches von Schach9x9, Mage Knight und
   base3, die auf derselben Adresse liegen.
