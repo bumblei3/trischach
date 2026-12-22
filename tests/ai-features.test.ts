@@ -1,3 +1,4 @@
+import type { Faction } from "../js/types.ts";
 import { expect, test, describe, beforeEach, vi } from "vitest";
 
 // Test the AI modules directly (not through main.js UI)
@@ -67,17 +68,18 @@ describe("AI Core: Dynamic Piece Values (RPS-aware)", () => {
   });
 
   test("Material values change based on RPS relationship", () => {
-    // Get a Fire piece and evaluate it from different perspectives
-    const firePawn = game.pieces.find(
-      (p) => p.faction === FACTION.FIRE && p.type === "pawn",
-    );
-    expect(firePawn).toBeDefined();
-
-    // Import getMaterialValue - it's not exported, so we test through evaluateBoard
-    const fireEval = evaluateBoard(game, FACTION.FIRE);
-    const waterEval = evaluateBoard(game, FACTION.WATER);
-
-    expect(fireEval).not.toBe(waterEval);
+    // Without a Water queen, Fire (its prey) gains more than Nature (its hunter).
+    const gain = (faction: Faction): number => {
+      const before = evaluateBoard(game, faction);
+      const queen = game.pieces.find(
+        (p) => p.faction === FACTION.WATER && p.type === "queen",
+      )!;
+      queen.alive = false;
+      const after = evaluateBoard(game, faction);
+      queen.alive = true;
+      return after - before;
+    };
+    expect(gain(FACTION.FIRE)).toBeGreaterThan(gain(FACTION.NATURE));
   });
 });
 

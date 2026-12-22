@@ -165,7 +165,7 @@ function personalityForkState(): {
   const wKing = new Hex(-6, 6);
   const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, origin);
   pawn.hasMoved = true;
-  const victim = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, victimPos);
+  const victim = new Piece(PIECE_TYPE.ROOK, FACTION.NATURE, victimPos);
   victim.hasMoved = true;
   const pieces: Piece[] = [
     pawn,
@@ -514,7 +514,7 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
       // because king activity is rewarded in the endgame (dist-from-center penalty).
       const centerKing = createGameState({
         pieces: [
-          createPiece("king", FACTION.FIRE, 0, 0),
+          createPiece("king", FACTION.FIRE, -2, 3),
           createPiece("king", FACTION.WATER, 4, 4),
         ],
         currentFaction: FACTION.FIRE,
@@ -1173,9 +1173,9 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
 
     test("aggressive and defensive pick different moves in the same position", () => {
       // 26 pieces so calculateBestMove stays on the 1-ply greedy path the
-      // opening uses. The fire pawn can take a nature pawn or step onto a
-      // square that attacks the nature king. Aggressive's king-threat weight
-      // takes the check; defensive's material weight takes the pawn.
+      // opening uses. A nature rook stands next to a fire pawn that can also
+      // attack the nature king. Aggressive's king-threat weight gives the
+      // check; defensive's king-safety weight moves its own king instead.
       const gameState = personalityForkState();
 
       runHandler({
@@ -1195,7 +1195,7 @@ describe("AI Worker: Exported Core Functions (Unit Tests)", () => {
         personality: "defensive",
       });
       const defensive = posted.find((m) => m.type === "result");
-      expect(defensive?.move).toMatchObject({ targetQ: -5, targetR: 4 });
+      expect(defensive?.move).toMatchObject({ targetQ: 1, targetR: 5 });
     });
 
     test("'initBook' marks the book built and posts bookReady", () => {

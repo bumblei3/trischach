@@ -7,6 +7,30 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Bewertung behandelt alle Fraktionen gleich
+
+- **Fehler:** `evaluateBoard` rechnete mit der falschen Brettmitte (0,2 statt
+  −5/3, 10/3), beim König sogar mit 0,0. Der Fortschritt der Bauern zählte für
+  alle in der Laufrichtung von Feuer, und alle sieben Bauern von Wasser galten in
+  der Grundstellung als Mehrfachbauern. Der Balken zeigte deshalb am Start Wasser
+  vorn und Feuer fast bei null.
+- **Fix:** Mitte, Fortschritt (`pawnAdvance`) und Linie (`pawnFile`) gelten je
+  Fraktion. `tests/eval-symmetry.test.ts` dreht das Brett um je ein Drittel und
+  verlangt gleiche Werte.
+- **Messung:** gleich stark. Neu gegen alt, Weg wie im Browser (serialisiert, ohne
+  Buch), 3 bis 9 Zufallszüge, Tiefe 3, 250 ms:
+
+| Besetzung            | entschiedene Partien | gewinnt |
+| -------------------- | -------------------- | ------- |
+| 1× neu gegen 2× alt  | 648                  | 33,2 %  |
+| 1× alt gegen 2× neu  | 648                  | 33,2 %  |
+
+  Gleich stark wären 33,3 %, die Unsicherheit liegt bei rund ±3,6 Punkten.
+- **Feuer gewinnt seltener,** mit alter wie neuer Bewertung: Spielen drei gleiche
+  Gegner, holt Feuer rund ein Sechstel der entschiedenen Partien. Ursache offen.
+- **Nicht geändert:** Naturbauern wandeln schon auf `q === 2` um und brauchen dafür
+  je nach Startfeld 2 bis 8 Schritte, Feuer und Wasser immer 8.
+
 ## 2026-12-22 — Matt-Regel: kein Königszug in den eigenen Tod
 
 - **Fehler:** Griff der König eine überlegene Figur an, fiel er selbst. Danach
