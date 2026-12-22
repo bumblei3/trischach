@@ -14,7 +14,7 @@ import {
   setAIDepth,
   setAIPersonality,
 } from "./ai.ts";
-import { isCheckmateInternal, isKingdomCheck } from "./game-check.ts";
+import { isKingdomCheck } from "./game-check.ts";
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -210,11 +210,10 @@ export function findAllImmediateMatingMoves(game: Game): PuzzleMove[] {
         continue;
       }
 
-      // After a successful move, currentFaction is the next side to move.
-      // Mate means that side is checkmated or the game already ended.
-      const isMate =
-        isGameOverState(testGame.state) ||
-        isCheckmateInternal(testGame, testGame.currentFaction);
+      const final = testGame.pendingPromotion
+        ? testGame.completePromotion("queen")
+        : moveResult;
+      const isMate = isGameOverState(testGame.state) || !!final?.checkmate;
 
       if (isMate) {
         mates.push({

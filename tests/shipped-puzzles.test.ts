@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { reconstructGameFromHash } from "../js/puzzle.ts";
 import type { Puzzle } from "../js/puzzle.ts";
-import { isCheckmateInternal } from "../js/game-check.ts";
 import { Hex } from "../js/hex.ts";
 
 const data = JSON.parse(readFileSync("puzzles.json", "utf-8")) as {
@@ -18,6 +17,7 @@ const data = JSON.parse(readFileSync("puzzles.json", "utf-8")) as {
 function problem(puzzle: Puzzle): string | null {
   const game = reconstructGameFromHash(puzzle.fen);
   if (!game) return "Stellung nicht lesbar";
+  let mated = false;
   for (const move of puzzle.solution) {
     const from = new Hex(move.from.q, move.from.r);
     if (game.getPieceAt(from)?.id !== move.pieceId) return "Figur fehlt";
@@ -25,12 +25,12 @@ function problem(puzzle: Puzzle): string | null {
     const result = game.handleCellClick(new Hex(move.to.q, move.to.r));
     if (result?.action !== "move" && result?.action !== "combat")
       return "Zug verboten";
-    if (game.pendingPromotion) game.completePromotion("queen");
+    const final = game.pendingPromotion
+      ? game.completePromotion("queen")
+      : result;
+    mated = !!final?.checkmate;
   }
-  const mate =
-    (game.state as string) === "game_over" ||
-    isCheckmateInternal(game, game.currentFaction);
-  return mate ? null : "kein Matt";
+  return mated || (game.state as string) === "game_over" ? null : "kein Matt";
 }
 
 test("alle ausgelieferten Puzzles sind lösbar", () => {

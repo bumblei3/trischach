@@ -7,6 +7,20 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Übersehenes Matt und übersprungener Zug
+
+`Game._finishTurn` prüfte nur die erste Fraktion im Schach auf Matt. War eine andere
+gleichzeitig matt, kam sie ohne Zug an die Reihe: rund 5 % der KI-Partien blieben so
+stehen (31 von 652). Außerdem ging der Zug nach jedem Matt einmal zu oft weiter; bei
+Zufallspartien verlor in 222 von 250 Fällen eine Fraktion ihren Zug. Jetzt wird
+wiederholt geprüft, bis niemand mehr matt oder patt ist, und nur weitergegeben, wenn
+die mattgesetzte Fraktion dran war. KI gegen KI danach (805 Partien): Feuer 35, Wasser
+31, Natur 34 %, als 1. / 2. / 3. am Zug 38 / 32 / 30 % (vorher 41 / 31 / 26 %).
+
+Partien exportieren Version 1.3, ältere laden mit `Game.legacyMate`. Die Puzzle-Prüfung
+baute auf dem übersehenen Matt auf und zählte normale Matts nicht. Richtig gezählt
+haben 30 Puzzles mehrere Lösungen oder keine; sie sind entfernt.
+
 ## 2026-12-22 — Umwandlung am ganzen Rand
 
 Bauern wandeln sich jetzt auf der Grundreihe jedes Gegners um (`r === 7`, `q === 2`,

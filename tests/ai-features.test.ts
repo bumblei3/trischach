@@ -214,7 +214,7 @@ describe("Game Replay: TSPN Serialization", () => {
     expect(tspn).toContain("[Result ");
     expect(tspn).toContain("[RPS ");
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.2"]');
+    expect(tspn).toContain('[Version "1.3"]');
 
     // Check moves section exists
     expect(tspn).toContain("1.");

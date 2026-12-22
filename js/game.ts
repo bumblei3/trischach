@@ -68,6 +68,11 @@ export class Game {
   public rpsEnabled = true;
   /** Replay from before v1.13: old water setup and nature promotion edge. */
   public legacyRules = false;
+  /**
+   * Replay from up to v1.15.0: only the first faction in check was tested for
+   * mate, and after a mate the turn always moved on once more.
+   */
+  public legacyMate = false;
   /** Replay from before v1.15: pawns promoted on the two far corners only. */
   public cornerPromotion = false;
   public startingFaction: Faction = FACTION.FIRE;
@@ -103,6 +108,7 @@ export class Game {
     this.pieces = createInitialPieces();
     this.legacyRules = false;
     this.cornerPromotion = false;
+    this.legacyMate = false;
     this.startingFaction = startingFaction;
     this.graceMoves = graceMoves;
     this.graceLeft = graceMoves;
@@ -426,61 +432,57 @@ export class Game {
     this.selectedPiece = null;
     this.state = GAME_STATE.SELECT_PIECE;
 
-    // Check for checkmate or stalemate of any faction that is in check
-    // or stalemated (no legal moves but not in check = patt).
-    let checkedFaction: Faction | null = null;
-    for (const fac of TURN_ORDER) {
-      if (this.eliminatedFactions.has(fac)) continue;
-      if (this.isKingInCheck(fac) || this.isStalemate(fac)) {
-        checkedFaction = fac;
-        break;
+    // One move can mate two factions, or mate one while another is only in
+    // check. Look again after each elimination until nobody is lost.
+    let lost: Faction | null;
+    while ((lost = this._findLostFaction()) !== null) {
+      if (this.isKingInCheck(lost)) result.checkmate = lost;
+      else result.stalemate = lost;
+      this.eliminatedFactions.add(lost);
+      // Kill all pieces of the eliminated faction AND record them as
+      // captured by the mover (the winning faction in a 2-faction
+      // remainder), so capturedPieces stays complete.
+      for (const p of this.pieces) {
+        // Only still-alive pieces die now; earlier captures already recorded.
+        if (p.faction === lost && p.alive) {
+          p.alive = false;
+          this.capturedPieces[moverFaction].push(p);
+        }
       }
-    }
-    if (checkedFaction !== null) {
-      const isCM = this.isCheckmate(checkedFaction);
-      const isStale = this.isStalemate(checkedFaction);
-      if (isCM || isStale) {
-        if (isCM) {
-          result.checkmate = checkedFaction;
-        } else {
-          result.stalemate = checkedFaction;
-        }
-        this.eliminatedFactions.add(checkedFaction);
-        // Kill all pieces of the eliminated faction AND record them as
-        // captured by the mover (the winning faction in a 2-faction
-        // remainder), so capturedPieces stays complete.
-        for (const p of this.pieces) {
-          // Only still-alive pieces die now; earlier captures already recorded.
-          if (p.faction === checkedFaction && p.alive) {
-            p.alive = false;
-            this.capturedPieces[moverFaction].push(p);
-          }
-        }
-        this._rebuildOccupiedMap();
-        result.elimination = checkedFaction;
-        if (this.onElimination) this.onElimination(checkedFaction);
+      this._rebuildOccupiedMap();
+      result.elimination = lost;
+      if (this.onElimination) this.onElimination(lost);
 
-        // Check game over after elimination
-        const aliveAfter = TURN_ORDER.filter(
-          (f) => !this.eliminatedFactions.has(f),
-        );
-        if (aliveAfter.length <= 1) {
-          this.state = GAME_STATE.GAME_OVER;
-          result.gameOver = true;
-          result.winner_faction = aliveAfter[0] ?? null;
-          result.inCheck = this.isKingInCheck(this.currentFaction);
-          if (this.onGameOver) this.onGameOver(aliveAfter[0] ?? null);
-          return result;
-        }
-        // Continue to next faction after elimination
-        this._nextTurn();
+      // Check game over after elimination
+      const aliveAfter = TURN_ORDER.filter(
+        (f) => !this.eliminatedFactions.has(f),
+      );
+      if (aliveAfter.length <= 1) {
+        this.state = GAME_STATE.GAME_OVER;
+        result.gameOver = true;
+        result.winner_faction = aliveAfter[0] ?? null;
+        result.inCheck = this.isKingInCheck(this.currentFaction);
+        if (this.onGameOver) this.onGameOver(aliveAfter[0] ?? null);
+        return result;
       }
+      // Pass the turn on if it was the eliminated faction's.
+      if (this.legacyMate || this.currentFaction === lost) this._nextTurn();
     }
 
     result.inCheck = this.isKingInCheck(this.currentFaction);
 
     if (this.onUpdate) this.onUpdate();
     return result;
+  }
+
+  /** The first faction in turn order that is checkmated or stalemated. */
+  private _findLostFaction(): Faction | null {
+    for (const f of TURN_ORDER) {
+      if (this.eliminatedFactions.has(f)) continue;
+      if (this.isCheckmate(f) || this.isStalemate(f)) return f;
+      if (this.legacyMate && this.isKingInCheck(f)) return null;
+    }
+    return null;
   }
 
   _nextTurn(): void {

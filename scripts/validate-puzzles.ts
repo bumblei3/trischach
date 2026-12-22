@@ -12,7 +12,6 @@ import {
   hasUniqueSolution,
   reconstructGameFromHash,
 } from "../js/puzzle.ts";
-import { isCheckmateInternal } from "../js/game-check.ts";
 import type { Puzzle } from "../js/puzzle.ts";
 import { Hex } from "../js/hex.ts";
 
@@ -32,6 +31,7 @@ for (const p of data.puzzles) {
 
     // Replay solution
     let valid = true;
+    let mated = false;
     for (const mv of p.solution) {
       const piece = game.pieces.find(
         (pc) =>
@@ -59,17 +59,18 @@ for (const p of data.puzzles) {
       }
       // Pawn promotions leave the game in `promotion` state until the piece
       // type is chosen — auto-queen, matching the generator's replay.
-      if (game.pendingPromotion) game.completePromotion("queen");
+      const final = game.pendingPromotion
+        ? game.completePromotion("queen")
+        : res;
+      mated = !!final?.checkmate;
     }
     if (!valid) continue;
 
     // Final position must be mate. In 3P a checkmate does not necessarily end
     // the game (only elimination to ≤1 faction does), so accept either
-    // game_over OR the next side being checkmated — matching the generator's
+    // game_over OR a mate by the last move — matching the generator's
     // findAllImmediateMatingMoves criterion.
-    const mateDelivered =
-      (game.state as string) === "game_over" ||
-      isCheckmateInternal(game as never, game.currentFaction);
+    const mateDelivered = (game.state as string) === "game_over" || mated;
     if (!mateDelivered) {
       failures.push(
         `${p.id}: solution does not end in mate (state=${game.state})`,
