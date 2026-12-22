@@ -42,7 +42,7 @@ export function initOpeningBookTab(): {
           );
         if (obCompiled)
           obCompiled.textContent = data.metadata.compiled
-            ? new Date(data.metadata.compiled).toLocaleString("de-DE")
+            ? new Date(data.metadata.compiled).toLocaleString(uiLocale())
             : "\u2013";
       }
 

@@ -222,7 +222,10 @@ export function initAutoBattleLearning(
               totalGames++;
               showProgress(totalGames, games);
 
-              // Save state after each game for resume capability
+              // Save after each game so an interrupted run can resume.
+              // Learned data first: a resumed run counts the finished
+              // games, so what they taught must not be lost.
+              saveLearnedDataToStorage();
               saveLearnState({
                 games,
                 depth,
@@ -283,10 +286,7 @@ export function initAutoBattleLearning(
         await playGame(i);
       }
 
-      // Save learned data (guarded storage write via opening-book — a
-      // quota/blocked failure must not fail the finished run)
       const learnedData = getLearnedData();
-      saveLearnedDataToStorage();
 
       clearLearnState();
 
@@ -325,8 +325,9 @@ export function initAutoBattleLearning(
         }),
       );
       showHintToast(resumed ? t("learnResumeFailed") : t("learnFailed"));
-      // A failed resume keeps its saved state so it can be retried.
+      // A failed resume keeps its saved state and its button for a retry.
       if (!resumed) clearLearnState();
+      else if (resumeAbBtn) resumeAbBtn.style.display = "inline-block";
     } finally {
       setAIDepth(prevDepth);
       setAIPersonality(prevPersonality);

@@ -7,6 +7,16 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Lernlauf: nichts geht beim Unterbrechen verloren
+
+- Gelerntes wird jetzt nach jeder Partie gespeichert statt erst am Ende. Vorher
+  zählte „Fortsetzen“ nach einem Neuladen die alten Partien mit, ihr
+  Lerneffekt war aber weg.
+- Scheitert das Fortsetzen, bleibt der Knopf für einen neuen Versuch sichtbar.
+- „Zuletzt kompiliert“ im Buch-Tab folgt der Sprache, statt immer das deutsche
+  Datumsformat zu zeigen.
+- Die Tests dazu schlagen ohne den Fix fehl.
+
 ## 2026-12-22 — main.ts aufteilen, Schritt 2: Auto-Battle-Lernen
 
 - „Starten“ und „Fortsetzen“ waren zwei Kopien mit je 223 Zeilen, 181 davon
