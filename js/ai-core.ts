@@ -158,9 +158,9 @@ export function getAIDepth(): number {
   return MAX_DEPTH;
 }
 
-// ─── SEE (Static Exchange Evaluation) ────────────────────────────
+// ─── Capture ordering (MVV-LVA, RPS-aware) ───────────────────────
 
-// Piece values for SEE (centipawns)
+// Piece values for capture ordering (centipawns)
 export const SEE_PIECE_VALUES: Record<PieceType, number> = {
   king: 10000,
   queen: 900,
@@ -175,79 +175,8 @@ export function getSeeValue(pieceType: PieceType): number {
 }
 
 /**
- * Static Exchange Evaluation for Trischach with RPS mechanics.
- * Returns score in centipawns from attacker's perspective.
- * Positive = winning capture sequence, Negative = losing.
- */
-export function see(
-  game: IGame,
-  attacker: Piece,
-  victim: Piece,
-  attackerFaction: Faction,
-  victimFaction: Faction,
-  rpsResult: RPSResult,
-): number {
-  // RPS disadvantage = attacker dies immediately, huge penalty
-  if (rpsResult === "disadvantage") {
-    return -getSeeValue(attacker.type) * 10;
-  }
-
-  // RPS advantage/neutral: attacker wins initial capture
-  let score = getSeeValue(victim.type) * 10;
-
-  // Simulate recapture sequence (alternating sides)
-  // We track the current "attacker" and "victim" as pieces are captured
-  // For Trischach 3-player, we simplify: assume recapture by victim's faction
-  // then counter-recapture by original attacker's faction, etc.
-
-  let currentAttacker = { ...victim, type: attacker.type }; // The piece that just moved/attacked
-  let currentVictim = { ...attacker }; // The piece that could be recaptured
-  let currentAttackerFaction = attackerFaction;
-  let currentVictimFaction = victimFaction;
-  let moveCount = 1;
-
-  // Board state simulation for SEE - we remove captured pieces
-  // Simplified: just track what's left and alternate
-  // Full implementation would need board copy; this is fast heuristic
-
-  while (moveCount < 6) {
-    // Limit depth of SEE
-    moveCount++;
-
-    // Find best recapture for the defending side
-    let bestRecapture = -Infinity;
-    let recapturePiece: Piece | null = null;
-
-    // In real SEE, we'd iterate all pieces of currentVictimFaction that can capture currentAttacker
-    // Simplified: just use the victim's value as proxy for recapture quality
-    const recaptureValue = getSeeValue(currentAttacker.type);
-
-    if (recaptureValue <= 0) break; // Nothing to recapture
-
-    // Alternate: defending side recaptures
-    score -= recaptureValue * 10;
-    moveCount++;
-
-    if (moveCount >= 6) break;
-
-    // Original attacker side counter-recaptures
-    const counterValue = getSeeValue(currentVictim.type);
-    score += counterValue * 10;
-
-    // Swap roles for next iteration
-    const temp = currentAttacker;
-    currentAttacker = currentVictim;
-    currentVictim = temp;
-    const tempF = currentAttackerFaction;
-    currentAttackerFaction = currentVictimFaction;
-    currentVictimFaction = tempF;
-  }
-
-  return score;
-}
-
-/**
- * Quick SEE for move ordering - just evaluates if capture is winning/equal/losing
+ * Capture score for move ordering: most valuable victim, cheapest attacker.
+ * Does not look at recaptures
  */
 export function quickSee(game: IGame, action: AIAction): number {
   if (action.type !== "attack") return 0;
@@ -835,24 +764,24 @@ export function pawnFile(piece: Pick<Piece, "faction" | "pos">): number {
 }
 
 export function buildPST(
-  calcFn: (hex: Hex, dist: number) => number,
+  calcFn: (dist: number) => number,
 ): Map<string, number> {
   const table = new Map<string, number>();
   for (let q = -7; q <= 2; q++) {
     for (let r = -2; r <= 7; r++) {
       const hex = new Hex(q, r);
-      table.set(`${q},${r}`, calcFn(hex, hexDistFromCenter(hex)));
+      table.set(`${q},${r}`, calcFn(hexDistFromCenter(hex)));
     }
   }
   return table;
 }
 
-const KING_PST = buildPST((h, d) => d * 3);
-const QUEEN_PST = buildPST((h, d) => (6 - d) * 5);
-const ROOK_PST = buildPST((h, d) => (5 - d) * 4);
-const BISHOP_PST = buildPST((h, d) => (5 - d) * 4);
-const KNIGHT_PST = buildPST((h, d) => (6 - d) * 8);
-const CENTER_PST = buildPST((h, d) => Math.max(0, 3 - d / 2) * 3);
+const KING_PST = buildPST((d) => d * 3);
+const QUEEN_PST = buildPST((d) => (6 - d) * 5);
+const ROOK_PST = buildPST((d) => (5 - d) * 4);
+const BISHOP_PST = buildPST((d) => (5 - d) * 4);
+const KNIGHT_PST = buildPST((d) => (6 - d) * 8);
+const CENTER_PST = buildPST((d) => Math.max(0, 3 - d / 2) * 3);
 
 export function getPSTValue(piece: Piece): number {
   if (piece.type === "pawn") {

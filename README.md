@@ -11,7 +11,7 @@
 - **🤖 Engine mit Suchtiefe & Persönlichkeiten:**
   - Alpha-Beta Minimax mit iterativem Tiefgang (1–12)
   - Zobrist Transposition Table (262.144 Entries, ~2 MB)
-  - SEE (Static Exchange Evaluation) RPS-aware
+  - Schlagzüge sortiert nach Beute und Einsatz (MVV-LVA), RPS-aware
   - Futility Pruning, Razoring, Null-Move Pruning (R=2)
   - Late Move Reductions (LMR) + Probcut
   - 4 KI-Persönlichkeiten: Ausgewogen, Aggressiv, Defensiv, Taktisch
@@ -119,7 +119,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 **Engine**
 
 - `js/ai-core.ts`: **Shared AI Core** (Main Thread + Web Worker)
-  - Zobrist TT, SEE, Futility/Razoring, NMP, LMR, Probcut
+  - Zobrist TT, MVV-LVA, Futility/Razoring, NMP, LMR, Probcut
   - Check-Escape Move Ordering, Dynamic Piece Values (RPS-aware)
   - Aspiration Windows, Killer Moves, History Heuristic
   - **Endgame Evaluation**, Pawn Structure, Personality Weights

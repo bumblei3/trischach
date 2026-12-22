@@ -1,5 +1,4 @@
 /**
- * quickSee / see — Static Exchange Evaluation invariants.
  * quickSee: MVV-LVA with RPS awareness used for move ordering.
  */
 import { describe, test, expect, beforeEach } from "vitest";
@@ -14,7 +13,6 @@ import {
   setPersonality,
   getPersonality,
   quickSee,
-  see,
   rebuildOccupiedMap,
 } from "../js/ai-core.ts";
 import { getRPSResult } from "../js/board.ts";
@@ -133,54 +131,6 @@ describe("quickSee", () => {
     // equal-value queen trade nets (qv - qv/10)*100 — the attacker/10 self-tax
     expect(bad).toBe((qv - qv / 10) * 100);
     expect(pv).toBeLessThan(qv);
-  });
-});
-
-describe("see", () => {
-  let g: Game;
-  beforeEach(() => {
-    g = setupBare();
-  });
-
-  test("disadvantage duel costs 10x the attacker value", () => {
-    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 2));
-    const queen = new Piece(PIECE_TYPE.QUEEN, FACTION.WATER, new Hex(0, 1));
-    const result = see(
-      g,
-      pawn,
-      queen,
-      FACTION.FIRE,
-      FACTION.WATER,
-      "disadvantage",
-    );
-    expect(result).toBe(-getSeeValue(PIECE_TYPE.PAWN) * 10);
-  });
-
-  test("advantage duel yields a positive score", () => {
-    const queenA = new Piece(PIECE_TYPE.QUEEN, FACTION.FIRE, new Hex(0, 2));
-    const queenN = new Piece(PIECE_TYPE.QUEEN, FACTION.NATURE, new Hex(0, 1));
-    const score = see(
-      g,
-      queenA,
-      queenN,
-      FACTION.FIRE,
-      FACTION.NATURE,
-      "advantage",
-    );
-    // equal-value duel: alternating capture chain must not leave FIRE worse off
-    expect(score).toBeGreaterThanOrEqual(0);
-  });
-
-  test("neutral duel of equal pieces nets negative (recapture chain)", () => {
-    // equal-value exchange: initial win (+v*10) then recapture (-v*10) and
-    // counter (+v*10)... but bounded iterations keep the net below the
-    // clean-advantage case — assert it stays finite and non-positive after
-    // the alternating chain.
-    const qA = new Piece(PIECE_TYPE.ROOK, FACTION.WATER, new Hex(0, 2));
-    const qN = new Piece(PIECE_TYPE.ROOK, FACTION.NATURE, new Hex(0, 1));
-    const g3 = setupBare();
-    const score = see(g3, qA, qN, FACTION.WATER, FACTION.NATURE, "neutral");
-    expect(Number.isFinite(score)).toBe(true);
   });
 });
 

@@ -45,7 +45,6 @@ Gegner" = kein Vorteil.
 
 ## Historisch, nur noch als Rauschen lesbar
 
-- `bench-current.log` (v1.5.0, n=40, 62,5 % gegen random — reproduziert sich nicht)
 - `engine-strength-baseline-depth3-n20-random.txt` (40,0 %, Einzellauf)
 - `maxn-*`, `pe-*`,
   `eval-experiment.log`, `middlegame-search-2026-10-19.log` — Einzelläufe früherer

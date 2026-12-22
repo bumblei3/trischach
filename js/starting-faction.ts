@@ -1,5 +1,5 @@
 /**
- * Who starts the next game. Moving second is an advantage (38 % instead of a
+ * Who starts the next game. Moving first is an advantage (38 % instead of a
  * third of the wins), so the start rotates fire → water → nature.
  */
 

@@ -9,7 +9,6 @@
  * Nach dem Absenden: Danke-Dialog mit dem fertigen Draft-Text zum Kopieren.
  * Kein "wir haben es erhalten"-Fake — wir haben es nicht erhalten.
  */
-import { GAME_STATS_KEY } from "./game-stats";
 import { t } from "./i18n.ts";
 
 export const FEEDBACK_KEY = "trischach-feedback";
