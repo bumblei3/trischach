@@ -61,11 +61,9 @@ test.describe("UI language (stage 1: static texts)", () => {
 
     await page.click("#puzzle-btn");
     await expect(page.locator("#puzzle-generate-btn")).toHaveText(
-      "🔄 Generate new",
+      "🎲 Choose a puzzle",
     );
-    await expect(page.locator("#puzzle-menu-info")).toContainText(
-      "Daily puzzle",
-    );
+    await expect(page.locator("#puzzle-menu-info")).toContainText("Today:");
 
     // Screen reader labels on the board follow the language as well.
     const labels = await page

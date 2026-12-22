@@ -64,6 +64,10 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Rock–Paper–Scissors (RPS)",
   },
   "sound-setting-label": { de: "Ton", en: "Sound" },
+  "coords-setting-label": {
+    de: "Koordinaten auf dem Brett",
+    en: "Coordinates on the board",
+  },
   "animations-setting-label": { de: "Animationen", en: "Animations" },
   "depth-setting-label": { de: "KI-Tiefe", en: "AI depth" },
   "depth-hint": {
@@ -352,6 +356,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   "faction-nature": { de: "Natur 🌿", en: "Nature 🌿" },
   thinking: { de: "KI denkt…", en: "AI is thinking…" },
   winner: { de: "🏆 {faction} hat gewonnen!", en: "🏆 {faction} wins!" },
+  gameDrawn: { de: "🤝 Unentschieden", en: "🤝 Draw" },
   hintMove: { de: "Zug: {san}", en: "Move: {san}" },
   keyboardHelp: {
     de: "Tastatur: Pfeiltasten wählen ein Feld, Enter/Space zieht, D Dunkelmodus, Esc schließt, ? Hilfe",
@@ -628,7 +633,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
 
   // Puzzles
   puzzleClose: { de: "Schließen", en: "Close" },
-  puzzleDaily: { de: "Tagespuzzle", en: "Daily puzzle" },
+  puzzleDaily: { de: "Heute:", en: "Today:" },
   puzzleSolvedTag: { de: "GELÖST", en: "SOLVED" },
   puzzleStreak: { de: "🔥 Tages-Serie:", en: "🔥 Daily streak:" },
   puzzleTotal: { de: "Gesamt:", en: "Total:" },
@@ -637,7 +642,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "📅 Tagespuzzle (nochmal)",
     en: "📅 Daily puzzle (again)",
   },
-  puzzleGenerate: { de: "🔄 Neu generieren", en: "🔄 Generate new" },
+  puzzleGenerate: { de: "🎲 Puzzle auswählen", en: "🎲 Choose a puzzle" },
   puzzleRpsBtn: { de: "🎯 RPS-Taktik", en: "🎯 RPS tactics" },
   puzzleContinue: { de: "▶️ Fortsetzen", en: "▶️ Continue" },
   puzzleBestTime: { de: "🏅 Bestzeit:", en: "🏅 Best time:" },

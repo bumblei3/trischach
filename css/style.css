@@ -255,8 +255,17 @@ header h1 {
 }
 .captured-piece {
   font-size: 1.2rem;
-  opacity: 0.7;
+  opacity: 0.85;
   transition: transform 0.3s ease;
+}
+.captured-fire {
+  color: var(--fire);
+}
+.captured-water {
+  color: var(--water);
+}
+.captured-nature {
+  color: var(--nature);
 }
 .captured-piece:hover {
   transform: scale(1.2);
@@ -308,6 +317,9 @@ header h1 {
 #status {
   font-weight: 600;
 }
+#turn-bar.game-ended > :not(#status) {
+  display: none;
+}
 
 /* Turn bar, coloured by the coach message */
 .coach-strip {
@@ -349,6 +361,28 @@ header h1 {
   border-color: rgba(250, 204, 21, 0.45);
   background: rgba(80, 70, 20, 0.5);
   color: #fef08a;
+}
+[data-theme="light"] .coach-strip {
+  background: #e9ecef;
+}
+[data-theme="light"] .coach-strip--info {
+  background: #dbeafe;
+}
+[data-theme="light"] .coach-strip--check {
+  background: #fee2e2;
+  color: #991b1b;
+}
+[data-theme="light"] .coach-strip--rps-good {
+  background: #dcfce7;
+  color: #166534;
+}
+[data-theme="light"] .coach-strip--rps-bad {
+  background: #ffedd5;
+  color: #9a3412;
+}
+[data-theme="light"] .coach-strip--warn {
+  background: #fef9c3;
+  color: #854d0e;
 }
 .coach-strip--flash {
   animation: coach-flash 0.45s ease-out;
@@ -486,7 +520,13 @@ header h1 {
 
 .faction-panel.solo-human {
   outline: 2px solid var(--water);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+#panel-fire.solo-human {
+  outline-color: var(--fire);
+}
+#panel-nature.solo-human {
+  outline-color: var(--nature);
 }
 
 .controls button.btn-ghost {
@@ -652,8 +692,7 @@ header h1 {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
-.btn-group:focus-within {
+select:focus-visible {
   outline: 2px solid var(--water);
   outline-offset: 2px;
 }
@@ -858,11 +897,16 @@ input:checked + .slider:before {
 }
 
 .hex-label {
+  display: none;
   font-size: 10px;
   fill: var(--text-dim);
   opacity: 0.6;
   pointer-events: none;
   font-family: monospace;
+}
+
+.show-coords .hex-label {
+  display: inline;
 }
 
 /* Zone colors */
@@ -962,6 +1006,68 @@ input:checked + .slider:before {
 .highlight-preview-attack {
   fill: rgba(255, 80, 80, 0.1) !important;
   stroke: rgba(255, 80, 80, 0.35) !important;
+}
+
+/* Light theme: pale cells in the faction colour, stronger markers. The pieces
+   keep their dark discs, so the white symbols stay readable. */
+[data-theme="light"] .zone-triangle {
+  fill: #e6e9f0;
+  stroke: #b4bccb;
+}
+[data-theme="light"] .zone-triangle:hover {
+  fill: #d5dae6;
+}
+[data-theme="light"] .zone-start_fire {
+  fill: color-mix(in srgb, var(--fire) 16%, #fff);
+  stroke: color-mix(in srgb, var(--fire) 50%, #fff);
+}
+[data-theme="light"] .zone-start_water {
+  fill: color-mix(in srgb, var(--water) 16%, #fff);
+  stroke: color-mix(in srgb, var(--water) 50%, #fff);
+}
+[data-theme="light"] .zone-start_nature {
+  fill: color-mix(in srgb, var(--nature) 16%, #fff);
+  stroke: color-mix(in srgb, var(--nature) 50%, #fff);
+}
+[data-theme="light"] .zone-start_fire:hover {
+  fill: color-mix(in srgb, var(--fire) 28%, #fff);
+}
+[data-theme="light"] .zone-start_water:hover {
+  fill: color-mix(in srgb, var(--water) 28%, #fff);
+}
+[data-theme="light"] .zone-start_nature:hover {
+  fill: color-mix(in srgb, var(--nature) 28%, #fff);
+}
+[data-theme="light"] .highlight-move {
+  fill: rgb(0, 110, 220) !important;
+  fill-opacity: 0.28;
+  stroke: rgb(0, 110, 220) !important;
+}
+[data-theme="light"] .highlight-attack,
+[data-theme="light"] .highlight-attack-disadvantage {
+  fill: rgb(220, 20, 20) !important;
+  fill-opacity: 0.35;
+  stroke: rgb(200, 20, 20) !important;
+}
+[data-theme="light"] .highlight-attack-advantage {
+  fill: rgb(20, 160, 60) !important;
+  fill-opacity: 0.35;
+  stroke: rgb(20, 140, 50) !important;
+}
+[data-theme="light"] .highlight-preview-move {
+  fill: rgba(0, 110, 220, 0.15) !important;
+  stroke: rgba(0, 110, 220, 0.5) !important;
+}
+[data-theme="light"] .selected {
+  fill: rgba(240, 190, 0, 0.45) !important;
+  stroke: rgb(200, 145, 0) !important;
+}
+[data-theme="light"] .highlight-last-move {
+  fill: rgba(240, 180, 40, 0.35) !important;
+  stroke: rgb(205, 145, 20) !important;
+}
+[data-theme="light"] .last-move-trail {
+  stroke: rgba(205, 145, 20, 0.8);
 }
 
 @keyframes pulse-move {
@@ -1771,6 +1877,26 @@ input:checked + .slider:before {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+/* In the menu it is plain information, not something to press. */
+#puzzle-menu-info {
+  align-items: baseline;
+  gap: 0.5rem;
+}
+#puzzle-menu-info .puzzle-info-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+}
+#puzzle-daily-difficulty {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .puzzle-difficulty.easy {

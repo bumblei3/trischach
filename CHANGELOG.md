@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Ruhigeres Brett:** Die Koordinaten auf den Feldern sind ausgeblendet. In den
+  Einstellungen unter „Darstellung“ lassen sie sich einschalten.
+- **Heller Modus:** Auch das Brett ist jetzt hell, und die Hinweisleiste ist gut lesbar.
+- **Farben:** Geschlagene Figuren zeigen, wem sie gehörten. Deine Fraktion ist in ihrer
+  eigenen Farbe umrahmt.
+- **Puzzle-Fenster:** „Tagespuzzle“ steht nicht mehr doppelt da, und „Neu generieren“
+  heißt „Puzzle auswählen“, denn es zeigt eine Auswahl fertiger Puzzles.
+
+### Fixed
+
+- **Partieende:** Ein Matt ohne Schlagen meldete keinen Sieger, und die Figuren der
+  ausgeschiedenen Fraktion blieben stehen. Auch ein Unentschieden wird jetzt angezeigt.
+- **Puzzles:** Der Knopf funktioniert auch nach dem Ende einer Partie.
+
 ## [1.14.0] - 2026-12-22
 
 ### Changed

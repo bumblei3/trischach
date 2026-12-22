@@ -104,6 +104,7 @@ interface GameSettings {
   aiPersonality: "balanced" | "aggressive" | "defensive" | "tactical";
   autoQueen?: boolean;
   animationsEnabled?: boolean;
+  showCoords?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
 }
@@ -117,6 +118,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   aiPersonality: "balanced",
   autoQueen: false,
   animationsEnabled: true,
+  showCoords: false,
 };
 
 function depthName(depth: number): string {
@@ -793,6 +795,7 @@ async function playSoloMove(): Promise<void> {
         if (promo) addToLog(promo);
       }
       renderer.renderPiece(played);
+      announceQuietMove(result);
     }
   } finally {
     if (gen === soloGeneration) {
@@ -882,6 +885,13 @@ function applySettings(settings: GameSettings): void {
   ) as HTMLInputElement | null;
   if (animationsToggle) animationsToggle.checked = animationsEnabled;
 
+  const showCoords = settings.showCoords === true;
+  document.documentElement.classList.toggle("show-coords", showCoords);
+  const coordsToggle = document.getElementById(
+    "coords-toggle",
+  ) as HTMLInputElement | null;
+  if (coordsToggle) coordsToggle.checked = showCoords;
+
   humanFaction = parseHumanFaction(settings.humanFaction);
   updatePlayAsButtons();
 
@@ -961,8 +971,6 @@ function updateCoachStrip(flash = false): void {
   }
   if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
     statusEl.textContent = msg.text;
-    statusEl.style.color =
-      msg.tone === "check" || msg.tone === "rps-bad" ? "#ff8888" : "";
   }
 }
 
@@ -1002,6 +1010,41 @@ function applyRpsHexTitles(
   apply(rpsAttacks.disadvantage, "disadvantage");
 }
 
+/** Final line of a finished game: the winner, or a draw. */
+function showResultText(): void {
+  const winner = [FACTION.FIRE, FACTION.WATER, FACTION.NATURE].find(
+    (f) => !game.eliminatedFactions.has(f),
+  );
+  if (coachStripEl) {
+    coachStripEl.className = "coach-strip coach-strip--info game-ended";
+  }
+  if (!statusEl) return;
+  statusEl.textContent =
+    game.state === GAME_STATE.GAME_OVER && winner
+      ? t("winner", { faction: t(`faction-${winner}`) })
+      : t("gameDrawn");
+}
+
+/**
+ * A move without a capture can mate, too. There is no combat box then, so take
+ * the eliminated army off the board and announce it here.
+ */
+function announceQuietMove(result: GameResult): void {
+  const { elimination } = result;
+  if (elimination) {
+    for (const p of game.pieces) if (!p.alive) renderer.removePiece(p.id);
+    showHintToast(
+      t(result.stalemate ? "stalemated" : "checkmated", {
+        faction: t(`faction-${elimination}`),
+      }),
+    );
+    if (result.stalemate) sounds.playStalemate();
+    else sounds.playElimination();
+  }
+  if (result.gameOver) sounds.playWin();
+  if (soloGameOver() && autoBattleActive) stopAutoPlay();
+}
+
 function updateUI(): void {
   const f = game.currentFaction;
   const fc = FACTION_COLORS[f];
@@ -1011,11 +1054,8 @@ function updateUI(): void {
     turnEl.style.color = fc.primary;
   }
 
-  if (game.state === GAME_STATE.GAME_OVER) {
-    // keep existing game over text
-  } else {
-    updateCoachStrip();
-  }
+  if (soloGameOver()) showResultText();
+  else updateCoachStrip();
 
   clearCheckHighlight();
   if (game.isKingInCheck(f)) {
@@ -1065,7 +1105,8 @@ function updateUI(): void {
     if (capEl) {
       capEl.innerHTML = game.capturedPieces[fac]
         .map(
-          (p) => `<span class="captured-piece">${escapeHtml(p.symbol)}</span>`,
+          (p) =>
+            `<span class="captured-piece captured-${p.faction}">${escapeHtml(p.symbol)}</span>`,
         )
         .join("");
     }
@@ -1253,6 +1294,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     if (result.promotion && game.pendingPromotion) {
       showPromotion(game.pendingPromotion);
     } else {
+      announceQuietMove(result);
       updateUI();
     }
   } else if (result.action === "combat") {
@@ -1521,6 +1563,7 @@ function triggerAutoMove(delay = 400): void {
 
           triggerAutoMove(MOVE_PAUSE_MS);
         } else {
+          announceQuietMove(result);
           updateUI();
 
           triggerAutoMove(MOVE_PAUSE_MS);
@@ -1666,12 +1709,6 @@ function showCombat(result: GameResult): void {
 
     if (result.gameOver) {
       sounds.playWin();
-      const statusEl = document.getElementById("status") as HTMLElement;
-      if (statusEl) {
-        statusEl.textContent = t("winner", {
-          faction: t(`faction-${result.winner_faction!}`),
-        });
-      }
       autoBattleActive = false;
       const autoBattleBtn = document.getElementById(
         "auto-battle-btn",
@@ -2050,6 +2087,12 @@ function initEventListeners(): void {
     saveSettings({ ...loadSettings(), animationsEnabled: enabled });
   });
 
+  document.getElementById("coords-toggle")?.addEventListener("change", (e) => {
+    const showCoords = (e.target as HTMLInputElement).checked;
+    document.documentElement.classList.toggle("show-coords", showCoords);
+    saveSettings({ ...loadSettings(), showCoords });
+  });
+
   const depthSlider = document.getElementById(
     "depth-slider",
   ) as HTMLInputElement;
@@ -2141,7 +2184,6 @@ function initEventListeners(): void {
 
   const puzzleBtn = document.getElementById("puzzle-btn") as HTMLButtonElement;
   puzzleBtn?.addEventListener("click", () => {
-    if (game.state === "game_over") return;
     showPuzzleMenu();
   });
 
