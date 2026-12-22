@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-22
+
+### Fixed
+
+- **Solo-Gegner bleibt im Endspiel nicht mehr stehen** (#226): Die Suche
+  konnte ihren schon gefundenen Zug verlieren und ohne Zug enden. Der Gegner
+  gab dann still auf, und die Partie ging nicht weiter.
+- **Analyse nach „Neues Spiel“** (#226): Eine noch laufende Analyse schreibt
+  nichts mehr in das bereits ausgeblendete Feld.
+
+### Removed
+
+- **Einstellungs-Tab „Lernen“** (#227): Der Massenlauf aus KI-Partien wirkte
+  nie auf den Solo-Gegner. „Automatisch“ lernt weiter aus seinen eigenen
+  Partien; andere gespeicherte Einstellungen bleiben erhalten.
+- Ungenutzter NNUE-Code (#225).
+
+### Changed
+
+- `main.ts` in Module aufgeteilt (Puzzle-Modus, Replay-Steuerung, Statistik und
+  Feedback, Eröffnungsbuch-Tab; #220–#224), 4849 → 2569 Zeilen.
+- Wacklige Tests stabilisiert: Engine-Test ohne Zeitabhängigkeit, UI-Tests mit
+  echter Uhr, Offline-Test liest die Chunk-Namen aus dem Build.
+- Dependabot-Gruppierung repariert (#218), Dev-Pakete aktualisiert.
+
 ## [1.10.0] - 2026-12-10
 
 ### Added
