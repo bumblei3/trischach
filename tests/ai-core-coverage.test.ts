@@ -662,17 +662,17 @@ describe("ai-core: evaluateBoard pawn / 2v1 terms", () => {
   });
 
   test("an advanced enemy pawn evaluates lower from our perspective", () => {
-    const mk = (q: number) =>
+    const mk = (r: number) =>
       evaluateBoard(
         customGame([
           piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
           piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
           piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
-          piece(PIECE_TYPE.PAWN, FACTION.NATURE, q, 2 - q),
+          piece(PIECE_TYPE.PAWN, FACTION.NATURE, 1, r),
         ]),
         FACTION.FIRE,
       );
-    expect(mk(3)).toBeLessThan(mk(-2));
+    expect(mk(5)).toBeLessThan(mk(-1));
   });
 
   test("2v1: RPS-advantaged opponent pair evaluates higher than disadvantaged", () => {

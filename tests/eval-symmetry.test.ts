@@ -10,7 +10,7 @@ import {
 import { FACTION, generateBoard } from "../js/board.ts";
 import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
-import { Piece, PIECE_TYPE } from "../js/pieces.ts";
+import { isPromotionCell, Piece, PIECE_TYPE } from "../js/pieces.ts";
 import type { Faction, PieceType } from "../js/types.ts";
 
 /** Turns the board by a third: Fire's side becomes Water's, then Nature's. */
@@ -37,6 +37,23 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
         hexDistFromCenter(c.hex),
       );
     }
+  });
+
+  test("alle Fraktionen wandeln auf gedrehten Feldern um, acht Schritte entfernt", () => {
+    const pawn = (f: Faction, h: Hex) => new Piece(PIECE_TYPE.PAWN, f, h);
+    const goals: string[] = [];
+    for (const { hex } of cells.values()) {
+      const fire = isPromotionCell(pawn(FACTION.FIRE, hex), hex);
+      const w = turn(hex);
+      const n = turn(w);
+      expect(isPromotionCell(pawn(FACTION.WATER, w), w)).toBe(fire);
+      expect(isPromotionCell(pawn(FACTION.NATURE, n), n)).toBe(fire);
+      if (fire) {
+        goals.push(hex.key);
+        expect(pawnAdvance(pawn(FACTION.FIRE, hex))).toBe(8);
+      }
+    }
+    expect(goals).toHaveLength(2);
   });
 
   test("jede Figur ist auf jedem gedrehten Feld gleich viel wert", () => {

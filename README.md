@@ -218,7 +218,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
-- [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (169 Puzzles: 82 Mate-in-1, 87 Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (166 Puzzles: 82 Mate-in-1, 84 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Opening Book Expansion** – 12 Styles, Weighted Learning aus Engine-Selbstpartien
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)

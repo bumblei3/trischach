@@ -112,10 +112,10 @@ describe("isPromotion", () => {
     expect(game.isPromotion(start, new Hex(1, 0))).toBe(false);
   });
 
-  test("NATURE pawn promotes only on its last rank (q === 2), not earlier", () => {
-    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 0));
-    expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(true); // last rank
-    expect(game.isPromotion(pawn, new Hex(1, 1))).toBe(false); // not yet
+  test("NATURE pawn promotes only on its last rank (q + r === 7), not earlier", () => {
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
+    expect(game.isPromotion(pawn, new Hex(2, 5))).toBe(true); // last rank
+    expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(false); // side edge
     // NATURE starting pawns must NOT promote early
     const start = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(-1, 0));
     expect(game.isPromotion(start, new Hex(-1, 0))).toBe(false);

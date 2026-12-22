@@ -46,9 +46,10 @@ describe("Pawn Promotion", () => {
     const waterStart = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(1, 0));
     expect(game.isPromotion(waterStart, new Hex(1, 0))).toBe(false);
 
-    // NATURE last rank = q === 2 (a NATURE pawn at r<=0 must NOT promote)
-    const nature = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 0));
-    expect(game.isPromotion(nature, new Hex(2, 0))).toBe(true);
+    // NATURE last rank = q + r === 7 (reaching the side edge q === 2 is not enough)
+    const nature = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
+    expect(game.isPromotion(nature, new Hex(2, 5))).toBe(true);
+    expect(game.isPromotion(nature, new Hex(2, 0))).toBe(false);
     const natureStart = new Piece(
       PIECE_TYPE.PAWN,
       FACTION.NATURE,
