@@ -2338,11 +2338,13 @@ export function iterativeDeepening(
       );
     }
 
-    if (!result.timeout) {
+    if (result.timeout) break;
+    // An iteration can end without a move, e.g. when a bound stored by the
+    // failed aspiration search answers the re-search. Keep the move found so
+    // far: returning null makes the solo opponent stop playing.
+    if (result.action) {
       bestResult = result;
       prevScore = result.score;
-    } else {
-      break;
     }
   }
 
