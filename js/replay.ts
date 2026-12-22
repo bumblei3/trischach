@@ -84,6 +84,8 @@ export interface GameLike {
   rpsEnabled?: boolean;
   legacyRules?: boolean;
   startingFaction?: Faction | string;
+  graceMoves?: number;
+  graceLeft?: number;
   eliminatedFactions?: Set<unknown> | Faction[] | string[];
   capturedPieces?: {
     fire: unknown[];
@@ -95,7 +97,7 @@ export interface GameLike {
   getLegalMoves?(p: ReplayPiece): { moves: Hex[]; attacks: Hex[] };
   handleCellClick?(target: { q: number; r: number } | Hex): unknown;
   completePromotion?(type?: string): void;
-  init?(cells: unknown, startingFaction?: Faction): void;
+  init?(cells: unknown, startingFaction?: Faction, graceMoves?: number): void;
   _rebuildOccupiedMap?(): void;
 }
 
@@ -115,6 +117,7 @@ export interface ReplayStateSnapshot {
   state: GameState | string;
   eliminatedFactions: (Faction | string)[];
   capturedPieces: { fire: string[]; water: string[]; nature: string[] };
+  graceLeft?: number;
   moveHistory: MoveHistoryEntry[];
 }
 
@@ -165,6 +168,10 @@ export function serializeGame(
     ["Result", result],
     ["RPS", rpsEnabled ? "on" : "off"],
     ["Start", game.startingFaction ?? "fire"],
+    // Without this header a file is from before the grace period.
+    ...(game.graceMoves
+      ? [["Grace", String(game.graceMoves)] as [string, string]]
+      : []),
     ["Variant", "TriSchach"],
     ["Version", game.legacyRules ? LEGACY_REPLAY_VERSION : REPLAY_VERSION],
   ];
@@ -950,6 +957,7 @@ export function cloneGameState(game: GameLike): ReplayStateSnapshot {
           : (p as string),
       ),
     },
+    graceLeft: game.graceLeft ?? 0,
     moveHistory: game.moveHistory ?? [],
   };
 }
@@ -980,6 +988,7 @@ export function reconstructGameFromTSPN(
   game.init?.(
     boardCells,
     start === "water" || start === "nature" ? start : "fire",
+    Number.parseInt(parsedTSPN.headers?.Grace ?? "", 10) || 0,
   );
 
   // Apply RPS setting from headers

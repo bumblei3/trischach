@@ -52,6 +52,14 @@ export function rpsCaptureTitleFromPieces(
   return rpsCaptureTitle(attacker.faction, defender.faction, rps);
 }
 
+/** Prompt to pick a piece; at the start with the moves left without check. */
+function graceText(left: number): string {
+  if (left <= 0) return t("coachSelectFigure");
+  return left === 1
+    ? t("coachGraceLast")
+    : t("coachGrace", { n: String(left) });
+}
+
 /**
  * Coach line for the current game state (solo human or AI turn).
  * @param game Minimal game surface used by the UI
@@ -66,6 +74,7 @@ export function getCoachMessage(game: {
   isKingInCheck: (_f: Faction) => boolean;
   getPieceAt: (_h: Hex) => Piece | null | undefined;
   isAIFaction?: (_f: Faction) => boolean;
+  graceLeft?: number;
 }): CoachMessage {
   const f = game.currentFaction;
   const name = t(`faction-${f}`);
@@ -87,7 +96,7 @@ export function getCoachMessage(game: {
 
   if (game.state === "select_piece" || game.state === "SELECT_PIECE") {
     return {
-      text: t("coachSelectFigure"),
+      text: graceText(game.graceLeft ?? 0),
       tone: "info",
     };
   }

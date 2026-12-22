@@ -379,6 +379,18 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Wähle eine Figur",
     en: "Select a piece",
   },
+  coachGrace: {
+    de: "Wähle eine Figur · noch {n} Züge ohne Schach",
+    en: "Select a piece · no check for {n} more moves",
+  },
+  coachGraceLast: {
+    de: "Wähle eine Figur · letzter Zug ohne Schach",
+    en: "Select a piece · last move without check",
+  },
+  graceBlocked: {
+    de: "In den ersten zwei Runden darf niemand Schach geben.",
+    en: "Nobody may give check in the first two rounds.",
+  },
   coachOnlyBadAttacks: {
     de: "Ziel wählen — ⚠️ Rot: deine Figur verliert den Kampf",
     en: "Choose a target — ⚠️ Red: your piece loses the fight",
@@ -740,6 +752,10 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   tutorialVictory1: {
     de: "Fällt ein König (Matt oder Patt), scheidet die ganze Fraktion aus",
     en: "If a king falls (mate or stalemate), the whole faction is out",
+  },
+  tutorialVictoryGrace: {
+    de: "In den ersten zwei Runden darf niemand Schach geben",
+    en: "Nobody may give check in the first two rounds",
   },
   tutorialVictory2: {
     de: "Die verbleibenden Figuren dieser Fraktion verschwinden vom Brett",

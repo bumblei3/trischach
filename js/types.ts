@@ -135,6 +135,7 @@ export interface Snapshot {
     nature: string[];
   };
   moveHistoryLength: number;
+  graceLeft?: number;
   // AI simulation extras (used by game-check.ts and game.ts simulateMove)
   prevFactionIdx?: number;
   wasAttack?: boolean;
@@ -168,6 +169,7 @@ export interface AISnapshot {
   promotionSymbol?: string;
   promoted?: boolean;
   prevFactionIdx: number;
+  prevGraceLeft?: number;
   prevZobristHash?: bigint;
 }
 
@@ -192,6 +194,8 @@ export interface IGame {
   pendingPromotion: Piece | null;
   currentFaction: Faction;
   currentFactionName: string;
+  /** Half-moves left in which nobody may give check. */
+  graceLeft?: number;
   _positionHistory: Map<string, number>;
   _halfmoveClock: number;
   _occupiedMap: Map<string, Piece> | null;

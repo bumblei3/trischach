@@ -50,10 +50,27 @@ export function isKingdomCheck(game: IGame, faction: Faction): boolean {
   return false;
 }
 
+/** True if any living faction other than `mover` stands in check. */
+export function anyRivalInCheck(game: IGame, mover: Faction): boolean {
+  return (["fire", "water", "nature"] as Faction[]).some(
+    (f) =>
+      f !== mover && !game.eliminatedFactions.has(f) && isKingdomCheck(game, f),
+  );
+}
+
+/** True if the move would put a rival king in check. */
+export function givesCheck(game: IGame, piece: Piece, target: Hex): boolean {
+  const undo = game.simulateMove(piece, target);
+  const check = anyRivalInCheck(game, piece.faction);
+  game.undoMove(undo);
+  return check;
+}
+
 /**
  * Check if a move is legal for `faction`: it must not leave its king in check,
  * and the king must not die by attacking a stronger piece (RPS counter). With
  * the king gone there is no check left to find, so that case is tested first.
+ * During the grace period at the start (`graceLeft`) it may not give check.
  */
 export function legalMoveCheck(
   game: IGame,
@@ -62,17 +79,21 @@ export function legalMoveCheck(
   faction: Faction,
 ): boolean {
   const savedIdx = game.currentFactionIdx;
+  const grace = (game.graceLeft ?? 0) > 0;
   const undo = game.simulateMove(piece, target);
   game.currentFactionIdx = undo.prevFactionIdx ?? savedIdx;
   game._rebuildOccupiedMap();
   const kingDied = undo.attackerDied && piece.type === PIECE_TYPE.KING;
-  const inCheck = kingDied || isKingdomCheck(game, faction);
+  const illegal =
+    kingDied ||
+    isKingdomCheck(game, faction) ||
+    (grace && anyRivalInCheck(game, faction));
   game.currentFactionIdx = savedIdx;
   game._rebuildOccupiedMap();
   game.undoMove(undo);
   game.currentFactionIdx = savedIdx;
   game._rebuildOccupiedMap();
-  return !inCheck;
+  return !illegal;
 }
 
 /**
