@@ -68,6 +68,9 @@ export class Game {
   /** Replay from before v1.13: old water setup and nature promotion edge. */
   public legacyRules = false;
   public startingFaction: Faction = FACTION.FIRE;
+  /** Length of the grace period without check; 0 for puzzles and old files. */
+  public graceMoves = 0;
+  public graceLeft?: number = 0;
   public capturedPieces: Record<Faction, Piece[]> = {
     [FACTION.FIRE]: [] as Piece[],
     [FACTION.WATER]: [] as Piece[],
@@ -91,11 +94,14 @@ export class Game {
   init(
     boardCells: Map<string, Cell>,
     startingFaction: Faction = FACTION.FIRE,
+    graceMoves = 0,
   ): void {
     this.boardCells = boardCells;
     this.pieces = createInitialPieces();
     this.legacyRules = false;
     this.startingFaction = startingFaction;
+    this.graceMoves = graceMoves;
+    this.graceLeft = graceMoves;
     this.currentFactionIdx = TURN_ORDER.indexOf(startingFaction);
     this.currentFaction = startingFaction;
     this.state = GAME_STATE.SELECT_PIECE;
@@ -359,6 +365,7 @@ export class Game {
     }
 
     this.moveHistory.push(result);
+    if (this.graceLeft) this.graceLeft--;
     this._rebuildOccupiedMap();
 
     // Check for pawn promotion
@@ -655,6 +662,7 @@ export class Game {
         nature: this.capturedPieces[FACTION.NATURE].map((p) => p.id),
       },
       moveHistoryLength: this.moveHistory.length,
+      graceLeft: this.graceLeft,
     };
   }
 
@@ -691,6 +699,7 @@ export class Game {
     }
     // truncate moveHistory
     this.moveHistory.length = snap.moveHistoryLength;
+    this.graceLeft = snap.graceLeft ?? 0;
     this._rebuildOccupiedMap();
     // clear selection
     this.selectedPiece = null;

@@ -52,6 +52,7 @@ Das Herzstück von TriSchach:
 
 ### Schach und Matt
 
+- **Schonfrist:** In den ersten zwei Runden (sechs Zügen) darf niemand Schach geben. So scheidet keiner aus, bevor er ins Spiel gefunden hat.
 - **Jede** gegnerische Figur gibt Schach, auch eine, die beim Schlagen des Königs selbst fallen würde.
 - Der König darf keine überlegene Figur angreifen, denn dabei würde er selbst fallen.
 - Wer im Schach steht und keinen erlaubten Zug hat, ist matt und scheidet aus. Auch Patt scheidet aus.

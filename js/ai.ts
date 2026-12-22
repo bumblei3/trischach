@@ -41,6 +41,7 @@ export interface SerializedGameState {
   rpsEnabled: boolean;
   capturedPieces: Record<string, unknown[]> | unknown[];
   _halfmoveClock?: number;
+  graceLeft?: number;
   /** Visits per position and past moves, so the engine avoids repetitions. */
   positionHistory?: [string, number][];
   moveHistory?: { action: string; pieceId: string; from: string; to: string }[];
@@ -71,6 +72,7 @@ export function serializeGameForWorker(game: IGame): SerializedGameState {
       nature: ids("nature"),
     },
     _halfmoveClock: game._halfmoveClock || 0,
+    graceLeft: game.graceLeft ?? 0,
     positionHistory: [...game._positionHistory],
     moveHistory: game.moveHistory.flatMap((m) => {
       const from = resultHexKey(m.from);
@@ -117,6 +119,7 @@ export function deserializeGame(state: SerializedGameState): IGame {
     })),
     _positionHistory: new Map(state.positionHistory ?? []),
     _halfmoveClock: state._halfmoveClock || 0,
+    graceLeft: state.graceLeft ?? 0,
     // Rebuild the static board geometry. The serialized state omits
     // boardCells (it's constant), but move generation needs it to know
     // which target hexes are on the board.

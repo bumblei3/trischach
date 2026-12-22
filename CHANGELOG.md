@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Schonfrist am Anfang:** In den ersten zwei Runden darf niemand Schach geben. Vorher
+  schied oft schon im fünften Zug eine Fraktion aus, und wer als Zweiter zog, gewann
+  72 % der Partien. Ältere gespeicherte Partien und Puzzles laufen unverändert.
 - **Spielstart auf einen Blick:** Unter „Gegen die KI spielen“ wählst du ganz oben
   direkt Feuer, Natur oder Wasser. Vorher steckte das in einem Auswahlfeld.
 - **Klarere Hinweise:** Zieht die KI, steht dort „KI denkt…“ statt „Wähle eine Figur“.

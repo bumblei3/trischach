@@ -42,6 +42,7 @@ export function getTutorialSteps(): TutorialStep[] {
       icon: "👑",
       body: t("tutorialVictoryBody"),
       bullets: [
+        t("tutorialVictoryGrace"),
         t("tutorialVictory1"),
         t("tutorialVictory2"),
         t("tutorialVictory3"),

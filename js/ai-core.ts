@@ -20,6 +20,7 @@ import {
   isKingdomCheck,
   isCheckmateInternal,
   isStalemateInternal,
+  anyRivalInCheck,
 } from "./game-check.ts";
 import type {
   IGame,
@@ -1464,16 +1465,21 @@ export function legalMoveCheck(
   faction: Faction,
 ): boolean {
   const savedIdx = game.currentFactionIdx;
+  const grace = (game.graceLeft ?? 0) > 0;
   const undo = simulateMove(game, piece, target);
   game.currentFactionIdx = undo.prevFactionIdx;
   rebuildOccupiedMap(game);
-  // Same rule as game-check.ts: the king may not die by attacking.
+  // Same rules as game-check.ts: the king may not die by attacking, and
+  // nobody may give check during the grace period.
   const kingDied = undo.attackerDied && piece.type === PIECE_TYPE.KING;
-  const inCheck = kingDied || isKingdomCheck(game, faction);
+  const illegal =
+    kingDied ||
+    isKingdomCheck(game, faction) ||
+    (grace && anyRivalInCheck(game, faction));
   game.currentFactionIdx = savedIdx;
   rebuildOccupiedMap(game);
   undoMove(game, undo);
-  return !inCheck;
+  return !illegal;
 }
 
 // ─── Game Simulation ───────────────────────────────────────────
@@ -1602,11 +1608,14 @@ export function simulateMove(
     attackerDied: false,
     eliminatedFaction: undefined,
     prevFactionIdx: game.currentFactionIdx,
+    prevGraceLeft: game.graceLeft,
     prevZobristHash:
       game._zobristHash !== undefined
         ? game._zobristHash
         : computeZobristHash(game),
   };
+
+  if (game.graceLeft) game.graceLeft--;
 
   const defender = game._occupiedMap!.get(target.key);
 
@@ -1709,6 +1718,7 @@ export function undoMove(game: IGame, undo: AISnapshot): void {
 
   piece.pos = from;
   piece.hasMoved = pieceHasMoved;
+  game.graceLeft = undo.prevGraceLeft;
 
   if (wasAttack) {
     if (defenderWasKilled) {

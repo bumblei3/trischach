@@ -29,7 +29,12 @@ import pkg from "../package.json";
 
 /** App version for feedback drafts, read from package.json at build time. */
 const APP_VERSION: string = pkg.version;
-import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
+import {
+  GAME_STATE,
+  GRACE_MOVES,
+  PROMOTION_CHOICES,
+} from "./game-constants.ts";
+import { givesCheck } from "./game-check.ts";
 import type { Game, GameResult } from "./game.ts";
 import { createGame } from "./game-loader.ts";
 import {
@@ -63,7 +68,7 @@ import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
 import { isSoloAiTurn, parseHumanFaction } from "./solo.ts";
-import { Piece, PIECE_TYPE } from "./pieces.ts";
+import { Piece, PIECE_TYPE, getValidMoves } from "./pieces.ts";
 import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
 import {
   getStoredPlayerName,
@@ -885,7 +890,7 @@ function applySettings(settings: GameSettings): void {
 
 function init(): void {
   renderer.render();
-  game.init(renderer.cells, loadNextStarter());
+  game.init(renderer.cells, loadNextStarter(), GRACE_MOVES);
   game.clearUndoStack();
 
   // Render initial pieces synchronously (board must be ready immediately)
@@ -943,6 +948,7 @@ function updateCoachStrip(flash = false): void {
     validAttacks: game.validAttacks,
     isKingInCheck: (fac) => game.isKingInCheck(fac),
     getPieceAt: (h) => game.getPieceAt(h),
+    graceLeft: game.graceLeft,
     isAIFaction: (fac) =>
       autoBattleActive ||
       (humanFaction != null && fac !== humanFaction && !soloGaveUp),
@@ -1186,6 +1192,19 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     const isAttack = game.validAttacks.some((a) => a.equals(hexObj));
     const isOwn = game.getPieceAt(hexObj)?.faction === game.currentFaction;
     if (!isMove && !isAttack && !isOwn) {
+      // Reachable, but refused: tell why instead of silently deselecting.
+      const reach = getValidMoves(
+        game.selectedPiece,
+        game.boardCells!,
+        game._occupiedMap!,
+      );
+      if (
+        game.graceLeft &&
+        [...reach.moves, ...reach.attacks].some((h) => h.equals(hexObj)) &&
+        givesCheck(game, game.selectedPiece, hexObj)
+      ) {
+        showHintToast(t("graceBlocked"));
+      }
       if (statusEl) statusEl.textContent = t("invalidField");
       if (coachStripEl) {
         coachStripEl.className =
@@ -1849,7 +1868,7 @@ function restartGame(): void {
   const boardGroup = document.getElementById("board-group");
   boardGroup?.querySelectorAll(".piece").forEach((el) => el.remove());
   renderer.pieceElements.clear();
-  game.init(renderer.cells, loadNextStarter());
+  game.init(renderer.cells, loadNextStarter(), GRACE_MOVES);
   game.clearUndoStack();
   const moveLogEl = document.getElementById("move-log") as HTMLElement;
   moveLogEl.innerHTML = "";

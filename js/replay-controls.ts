@@ -304,6 +304,7 @@ export function initReplayControls({
     game.currentFaction = state.currentFaction as Faction;
     game.currentFactionIdx = state.currentFactionIdx;
     game.state = state.state as GameState;
+    game.graceLeft = state.graceLeft ?? 0;
     game.eliminatedFactions = new Set(state.eliminatedFactions as Faction[]);
     game.capturedPieces = {
       fire: (state.capturedPieces.fire || [])

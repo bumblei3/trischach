@@ -28,6 +28,9 @@ export const GAME_STATE = {
   DRAW_50MOVE: "draw_50move",
 } as const satisfies Record<string, GameState>;
 
+/** Half-moves at the start of a game in which nobody may give check (2 rounds). */
+export const GRACE_MOVES = 6;
+
 // Promotion: piece types a pawn can promote to (excluding king and pawn)
 export const PROMOTION_CHOICES: readonly PieceType[] = [
   PIECE_TYPE.QUEEN,
