@@ -15,6 +15,11 @@ export async function loadCoachModule(): Promise<CoachModule> {
   return coachModule;
 }
 
+/** Für Code, der ohne geladenen Coach einfach nichts anzeigt. */
+export function isCoachLoaded(): boolean {
+  return coachModule !== null;
+}
+
 /** Synchroner Zugriff auf das bereits geladene Coach-Modul. */
 export function coachApi(): CoachModule {
   if (!coachModule) {

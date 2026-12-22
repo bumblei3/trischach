@@ -46,8 +46,12 @@ describe("Spiel-Leiste", () => {
     expect(DE).not.toContain("Kein Account nötig");
     expect(DE).toContain("← Zurück zur Statistik");
     expect(DE).not.toContain("Zurück zum Dashboard");
-    expect(main).toContain('t("feedbackIntro")');
-    expect(main).toContain('t("feedbackBackToStats")');
+    const feedback = fs.readFileSync(
+      path.join(root, "js/stats-feedback.ts"),
+      "utf8",
+    );
+    expect(feedback).toContain('t("feedbackIntro")');
+    expect(feedback).toContain('t("feedbackBackToStats")');
   });
 
   test("Positionsanalyse ist ohne geladene TSPN-Partie erreichbar", () => {

@@ -7,6 +7,15 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — main.ts aufteilen, Schritt 4: Statistik und Feedback
+
+- Statistik-Übersicht und Feedback-Formular liegen in `js/stats-feedback.ts`.
+- Die Kopie des Coach-Loaders in `main.ts` ist weg, genutzt wird
+  `js/coach-loader.ts`. Dazu 13 ungenutzte DOM-Abfragen und tote Importe
+  entfernt. Kein geändertes Verhalten.
+- Stand nach vier Schritten: `main.ts` rund 2700 statt 4849 Zeilen,
+  `initEventListeners()` unter 600 statt 2394. Weiteres Zerlegen lohnt nicht.
+
 ## 2026-12-22 — main.ts aufteilen, Schritt 3: Replay-Steuerung
 
 - Partie laden, Blättern, Abspielen, Export und Stellungsanalyse liegen in

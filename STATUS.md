@@ -58,6 +58,7 @@ Seit v1.10.0 auf `main`: nur Doku, Dev-Pakete, Dependabot-Fix und Aufräumen. ba
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Statistik und Feedback nach `js/stats-feedback.ts` gezogen.
 - 2026-12-22: Replay-Steuerung nach `js/replay-controls.ts` gezogen.
 - 2026-12-22: Lernlauf speichert nach jeder Partie, Fortsetzen ist wiederholbar.
 - 2026-12-22: Auto-Battle-Lernen (zwei Kopien → eine) und Buch-Tab ausgelagert.
