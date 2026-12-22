@@ -364,6 +364,7 @@ jobs:
     timeout-minutes: 15
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     permissions:
+      actions: read # Paketliste abfragen
       contents: read
       pages: write
       id-token: write
@@ -388,8 +389,32 @@ jobs:
       - name: Upload artifact for GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:
+          # Eigener Name je Versuch: Sonst findet ein Neustart zwei gleichnamige
+          # Pakete und bricht ab.
+          name: github-pages-${{ github.run_attempt }}
           path: dist
+
+      # GitHub listet ein frisches Paket teils erst Sekunden nach dem Upload.
+      # deploy-pages fragt nur einmal nach und scheitert dann.
+      - name: Wait until the artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 30); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT" --jq .total_count || echo 0)
+            if [ "$count" = "1" ]; then
+              echo "Gelistet nach $i Abfrage(n)"
+              sleep 5
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::$ARTIFACT wurde nach 2 Minuten nicht gelistet"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
