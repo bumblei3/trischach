@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { calculateBestMove, deserializeGame, setAIDepth } from "../js/ai.ts";
+import {
+  calculateBestMove,
+  deserializeGame,
+  serializeGameForWorker,
+  setAIDepth,
+} from "../js/ai.ts";
+import { getAllActions, isActionReversal } from "../js/ai-core.ts";
 import { FACTION, generateBoard } from "../js/board.ts";
 import { Game } from "../js/game.ts";
 import { isSoloAiTurn, parseHumanFaction } from "../js/solo.ts";
@@ -50,6 +56,29 @@ describe("isSoloAiTurn", () => {
 });
 
 describe("worker game state", () => {
+  test("keeps the history, so the engine sees repetitions", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    // One quiet move per faction, then fire could take its own move back.
+    for (let i = 0; i < 3; i++) {
+      const move = getAllActions(game, game.currentFaction).find(
+        (a) => a.piece.type !== "pawn" && a.type === "move",
+      )!;
+      game.handleCellClick(move.piece.pos);
+      game.handleCellClick(move.target);
+    }
+    expect(game.currentFaction).toBe(FACTION.FIRE);
+
+    const copy = deserializeGame(structuredClone(serializeGameForWorker(game)));
+    const takeBacks = (g: Parameters<typeof getAllActions>[0]) =>
+      getAllActions(g, FACTION.FIRE)
+        .filter((a) => isActionReversal(g, a))
+        .map((a) => a.piece.id + a.target.key);
+    expect(takeBacks(game)).toHaveLength(1);
+    expect(takeBacks(copy)).toEqual(takeBacks(game));
+    expect([...copy._positionHistory]).toEqual([...game._positionHistory]);
+  });
+
   test("calculateBestMove on a deserialized opening returns a move", () => {
     setAIDepth(1);
     const game = new Game();

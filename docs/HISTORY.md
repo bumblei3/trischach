@@ -7,6 +7,22 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Solo-Gegner kennt den Partieverlauf
+
+- **Fehler:** Der Worker bekam die Partie ohne Zug- und Stellungsverlauf. Der
+  Abzug für Rückzieher und Wiederholungen war im Solo-Spiel daher wirkungslos.
+- **Fix:** `serializeGameForWorker` (jetzt in `js/ai.ts`) schickt beides mit.
+- **Messung** auf denselben 1983 Stellungen: vermeidbare Rückzieher 89 → 28, bei
+  mehr als 24 Figuren 23 → 0. Der Rest entsteht in der tieferen Suche am Ende.
+- **Benchmarks messen einen anderen Gegner:** Der Worker lädt auch kein
+  Eröffnungsbuch, `scripts/engine-strength.ts` schon. Messungen zum Solo-Gegner
+  müssen über `serializeGameForWorker` und `deserializeGame` laufen.
+- **Matt-Schutz, zweiter Versuch, nicht gemergt:** Über diesen Weg gewann er
+  gegen zwei heutige Gegner 42 % (252 Partien, sechs Zufallszüge), nach ein bis
+  drei Zufallszügen aber nur 34 bis 39 % (je 84 bis 96), bei 33 % Gleichstand.
+  Aus der Grundstellung waren es 22 %, dort gibt es aber nur rund 20
+  verschiedene Partien. Zu wenig für eine Stufe „Schwer“.
+
 ## 2026-12-22 — Schwierigkeitsstufen: gemessen, nicht gebaut
 
 Ziel waren drei Stufen (Leicht, Mittel, Schwer), die ab dem ersten Zug wirken.

@@ -2793,9 +2793,10 @@ export function calculateBestMove(
   if (!_bookBuilt) {
     // The Game class is only available on the main thread. In the worker the
     // game arrives as a serialized plain object (no .init method), so skip
-    // building the hardcoded opening lines there — the compiled book is still
-    // used via pickBookMove(). On the main thread the dev lines only build
-    // when no compiled book is loaded, so they never dilute it.
+    // building the hardcoded opening lines there. Nothing loads the compiled
+    // book in the worker either, so the solo opponent plays without a book.
+    // On the main thread the dev lines only build when no compiled book is
+    // loaded, so they never dilute it.
     if (
       OPENING_BOOK.size === 0 &&
       typeof (game as { init?: unknown }).init === "function"

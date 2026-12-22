@@ -40,6 +40,7 @@ import {
   getLegalMoves,
   legalMoveCheck,
   rebuildOccupiedMap,
+  resultHexKey,
   simulateMove,
   undoMove,
   minimax,
@@ -84,6 +85,45 @@ export interface SerializedGameState {
   rpsEnabled: boolean;
   capturedPieces: Record<string, unknown[]> | unknown[];
   _halfmoveClock?: number;
+  /** Visits per position and past moves, so the engine avoids repetitions. */
+  positionHistory?: [string, number][];
+  moveHistory?: { action: string; pieceId: string; from: string; to: string }[];
+}
+
+/** The state of a live game as a plain object for the AI worker. */
+export function serializeGameForWorker(game: IGame): SerializedGameState {
+  const ids = (faction: Faction) =>
+    game.capturedPieces[faction].map((p) => p.id);
+  return {
+    pieces: game.getAlivePieces().map((p) => ({
+      id: p.id,
+      type: p.type,
+      faction: p.faction,
+      pos: { q: p.pos.q, r: p.pos.r },
+      symbol: p.symbol,
+      alive: p.alive,
+      hasMoved: p.hasMoved,
+    })),
+    currentFactionIdx: game.currentFactionIdx,
+    currentFaction: game.currentFaction,
+    state: game.state,
+    eliminatedFactions: Array.from(game.eliminatedFactions),
+    rpsEnabled: game.rpsEnabled,
+    capturedPieces: {
+      fire: ids("fire"),
+      water: ids("water"),
+      nature: ids("nature"),
+    },
+    _halfmoveClock: game._halfmoveClock || 0,
+    positionHistory: [...game._positionHistory],
+    moveHistory: game.moveHistory.flatMap((m) => {
+      const from = resultHexKey(m.from);
+      const to = resultHexKey(m.to);
+      return m.piece && from && to
+        ? [{ action: m.action, pieceId: m.piece.id, from, to }]
+        : [];
+    }),
+  };
 }
 
 /**
@@ -113,8 +153,13 @@ export function deserializeGame(state: SerializedGameState): IGame {
     rpsEnabled: state.rpsEnabled,
     _occupiedMap: new Map(),
     capturedPieces: state.capturedPieces,
-    moveHistory: [] as unknown[],
-    _positionHistory: new Map(),
+    moveHistory: (state.moveHistory ?? []).map((m) => ({
+      action: m.action,
+      piece: { id: m.pieceId },
+      from: m.from,
+      to: m.to,
+    })),
+    _positionHistory: new Map(state.positionHistory ?? []),
     _halfmoveClock: state._halfmoveClock || 0,
     // Rebuild the static board geometry. The serialized state omits
     // boardCells (it's constant), but move generation needs it to know
