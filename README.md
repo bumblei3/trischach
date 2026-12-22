@@ -51,6 +51,12 @@ Das Herzstück von TriSchach:
 - **Nachteil (z.B. Feuer → Wasser):** Konter-Schlag! Verteidiger bleibt, **Angreifer wird geschlagen**.
 - **Neutral (Gleiche Fraktion oder RPS deaktiviert):** Klassischer Schach-Schlag.
 
+### Schach und Matt
+
+- **Jede** gegnerische Figur gibt Schach, auch eine, die beim Schlagen des Königs selbst fallen würde.
+- Der König darf keine überlegene Figur angreifen, denn dabei würde er selbst fallen.
+- Wer im Schach steht und keinen erlaubten Zug hat, ist matt und scheidet aus. Auch Patt scheidet aus.
+
 ### Siegbedingung
 
 Fällt ein König, scheidet die gesamte Fraktion sofort aus. Wer als Letzter noch einen König auf dem Feld hat, gewinnt die Schlacht.
@@ -212,7 +218,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
-- [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (151 Puzzles: 73 Mate-in-1, 78 Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" Generator aus Opening Book (169 Puzzles: 82 Mate-in-1, 87 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Opening Book Expansion** – 12 Styles, Weighted Learning aus Engine-Selbstpartien
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
