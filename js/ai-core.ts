@@ -793,8 +793,40 @@ export const boardHash = computeZobristHash;
 
 // ─── Piece-Square Tables ────────────────────────────────────────
 
+// The board is a triangle with three identical sides. Its center lies between
+// cells, at q = -5/3, r = 10/3, and is equally far from all three factions.
 export function hexDistFromCenter(hex: Hex): number {
-  return Math.abs(hex.q) + Math.abs(hex.r - 2) + Math.abs(-hex.q - hex.r + 2);
+  return (
+    Math.abs(hex.q + 5 / 3) +
+    Math.abs(hex.r - 10 / 3) +
+    Math.abs(hex.q + hex.r - 5 / 3)
+  );
+}
+
+/** Steps a pawn has advanced from its starting row (0..8), for any faction. */
+export function pawnAdvance(piece: Piece): number {
+  const { q, r } = piece.pos;
+  switch (piece.faction) {
+    case FACTION.FIRE:
+      return 6 - r;
+    case FACTION.WATER:
+      return 1 - q;
+    default:
+      return q + r + 1;
+  }
+}
+
+/** The file a pawn stands on: 7 different ones per starting row. */
+export function pawnFile(piece: Piece): number {
+  const { q, r } = piece.pos;
+  switch (piece.faction) {
+    case FACTION.FIRE:
+      return q;
+    case FACTION.WATER:
+      return -q - r;
+    default:
+      return r;
+  }
 }
 
 export function buildPST(
@@ -815,20 +847,22 @@ const QUEEN_PST = buildPST((h, d) => (6 - d) * 5);
 const ROOK_PST = buildPST((h, d) => (5 - d) * 4);
 const BISHOP_PST = buildPST((h, d) => (5 - d) * 4);
 const KNIGHT_PST = buildPST((h, d) => (6 - d) * 8);
-const PAWN_PST = buildPST((h, d) => {
-  const advancement = Math.max(0, 5 - h.r);
-  const centerCol = Math.max(0, 3 - Math.abs(h.q));
-  return advancement * 6 + centerCol * 3;
-});
+const CENTER_PST = buildPST((h, d) => Math.max(0, 3 - d / 2) * 3);
 
 export function getPSTValue(piece: Piece): number {
-  const table: Record<PieceType, Map<string, number>> = {
+  if (piece.type === "pawn") {
+    // Counts from the second step on, as it always did for Fire.
+    return (
+      Math.max(0, pawnAdvance(piece) - 1) * 6 +
+      (CENTER_PST.get(piece.pos.key) ?? 0)
+    );
+  }
+  const table: Record<Exclude<PieceType, "pawn">, Map<string, number>> = {
     king: KING_PST,
     queen: QUEEN_PST,
     rook: ROOK_PST,
     bishop: BISHOP_PST,
     knight: KNIGHT_PST,
-    pawn: PAWN_PST,
   };
   return table[piece.type]?.get(piece.pos.key) ?? 0;
 }
@@ -880,11 +914,12 @@ export function evaluatePawnStructure(
   }
 
   const myColumnCounts: Record<number, number> = {};
-  const enemyColumnCounts: Record<number, number> = {};
+  const enemyColumnCounts: Record<string, number> = {};
   for (const p of myPawns)
-    myColumnCounts[p.pos.q] = (myColumnCounts[p.pos.q] ?? 0) + 1;
+    myColumnCounts[pawnFile(p)] = (myColumnCounts[pawnFile(p)] ?? 0) + 1;
   for (const p of enemyPawns)
-    enemyColumnCounts[p.pos.q] = (enemyColumnCounts[p.pos.q] ?? 0) + 1;
+    enemyColumnCounts[`${p.faction}${pawnFile(p)}`] =
+      (enemyColumnCounts[`${p.faction}${pawnFile(p)}`] ?? 0) + 1;
   for (const q in myColumnCounts) {
     const count = myColumnCounts[q] as number;
     if (count > 1) score -= (count - 1) * 10;
@@ -896,13 +931,19 @@ export function evaluatePawnStructure(
 
   for (const p of myPawns) {
     const hasNeighbor = myPawns.some(
-      (other) => other !== p && Math.abs(other.pos.q - p.pos.q) <= 1,
+      (other) =>
+        other !== p &&
+        other.faction === p.faction &&
+        Math.abs(pawnFile(other) - pawnFile(p)) <= 1,
     );
     if (!hasNeighbor) score -= 8;
   }
   for (const p of enemyPawns) {
     const hasNeighbor = enemyPawns.some(
-      (other) => other !== p && Math.abs(other.pos.q - p.pos.q) <= 1,
+      (other) =>
+        other !== p &&
+        other.faction === p.faction &&
+        Math.abs(pawnFile(other) - pawnFile(p)) <= 1,
     );
     if (!hasNeighbor) score += 8;
   }
@@ -911,8 +952,8 @@ export function evaluatePawnStructure(
     const hasConnected = myPawns.some(
       (other) =>
         other !== p &&
-        Math.abs(other.pos.q - p.pos.q) <= 1 &&
-        Math.abs(other.pos.r - p.pos.r) <= 1,
+        other.faction === p.faction &&
+        other.pos.distance(p.pos) <= 1,
     );
     if (hasConnected) score += 5;
   }
@@ -920,8 +961,8 @@ export function evaluatePawnStructure(
     const hasConnected = enemyPawns.some(
       (other) =>
         other !== p &&
-        Math.abs(other.pos.q - p.pos.q) <= 1 &&
-        Math.abs(other.pos.r - p.pos.r) <= 1,
+        other.faction === p.faction &&
+        other.pos.distance(p.pos) <= 1,
     );
     if (hasConnected) score -= 5;
   }
@@ -954,11 +995,7 @@ export function evaluateEndgame(
 
   // 1. KING ACTIVITY
   if (myKing) {
-    const kingDistFromCenter = Math.max(
-      Math.abs(myKing.pos.q),
-      Math.abs(myKing.pos.r),
-      Math.abs(-myKing.pos.q - myKing.pos.r),
-    );
+    const kingDistFromCenter = hexDistFromCenter(myKing.pos) / 2;
 
     if (isLateEndgame) {
       score -= kingDistFromCenter * 8;
@@ -1181,12 +1218,8 @@ export function evaluateBoard(game: IGame, faction: Faction): number {
       if (attacks.some((a) => a.equals(myKing.pos))) kingThreats++;
     }
     score -= kingThreats * 15 * W.kingSafety;
-    const kingDist = Math.max(
-      Math.abs(myKing.pos.q),
-      Math.abs(myKing.pos.r),
-      Math.abs(-myKing.pos.q - myKing.pos.r),
-    );
-    if (kingDist >= 6) score += 8 * W.kingSafety;
+    // Back row or corner
+    if (hexDistFromCenter(myKing.pos) >= 7) score += 8 * W.kingSafety;
   }
 
   // 4. King threats

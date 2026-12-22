@@ -1,0 +1,73 @@
+import { describe, test, expect } from "vitest";
+import {
+  evaluateBoard,
+  evaluatePawnStructure,
+  getPSTValue,
+  hexDistFromCenter,
+  pawnAdvance,
+  pawnFile,
+} from "../js/ai-core.ts";
+import { FACTION, generateBoard } from "../js/board.ts";
+import { Game } from "../js/game.ts";
+import { Hex } from "../js/hex.ts";
+import { Piece, PIECE_TYPE } from "../js/pieces.ts";
+import type { Faction, PieceType } from "../js/types.ts";
+
+/** Turns the board by a third: Fire's side becomes Water's, then Nature's. */
+const turn = (h: Hex): Hex => new Hex(h.r - 5, 5 - h.q - h.r);
+const NEXT = {
+  [FACTION.FIRE]: FACTION.WATER,
+  [FACTION.WATER]: FACTION.NATURE,
+  [FACTION.NATURE]: FACTION.FIRE,
+} as Record<Faction, Faction>;
+
+describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
+  const cells = generateBoard();
+
+  test("die Drehung bildet das Brett auf sich selbst ab", () => {
+    const keys = [...cells.keys()].sort();
+    expect([...cells.values()].map((c) => turn(c.hex).key).sort()).toEqual(
+      keys,
+    );
+    for (const c of cells.values()) {
+      if (c.faction) {
+        expect(cells.get(turn(c.hex).key)?.faction).toBe(NEXT[c.faction]);
+      }
+      expect(hexDistFromCenter(turn(c.hex))).toBeCloseTo(
+        hexDistFromCenter(c.hex),
+      );
+    }
+  });
+
+  test("jede Figur ist auf jedem gedrehten Feld gleich viel wert", () => {
+    for (const type of Object.values(PIECE_TYPE) as PieceType[]) {
+      for (const c of cells.values()) {
+        const fire = new Piece(type, FACTION.FIRE, c.hex);
+        const water = new Piece(type, FACTION.WATER, turn(c.hex));
+        const nature = new Piece(type, FACTION.NATURE, turn(turn(c.hex)));
+        expect(getPSTValue(water)).toBeCloseTo(getPSTValue(fire));
+        expect(getPSTValue(nature)).toBeCloseTo(getPSTValue(fire));
+      }
+    }
+  });
+
+  test("Grundstellung ist ausgeglichen, Bauern gelten nicht als doppelt", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    const [fire, water, nature] = [
+      FACTION.FIRE,
+      FACTION.WATER,
+      FACTION.NATURE,
+    ].map((f) => evaluateBoard(game, f));
+    expect(water).toBeCloseTo(fire!);
+    expect(nature).toBeCloseTo(fire!);
+    for (const f of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
+      const pawns = game.pieces.filter(
+        (p) => p.faction === f && p.type === "pawn",
+      );
+      expect(pawns.map(pawnAdvance)).toEqual(Array(7).fill(0));
+      expect(new Set(pawns.map(pawnFile)).size).toBe(7);
+      expect(evaluatePawnStructure(pawns, f)).toBe(35); // 7 verbundene Bauern
+    }
+  });
+});
