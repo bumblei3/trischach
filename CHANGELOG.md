@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-22
+
 ### Changed
 
 - **KI und Bauern:** Die KI erkennt, wie nah ein Bauer am nächsten Rand ist, und wandelt
