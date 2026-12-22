@@ -4,6 +4,7 @@
 import { expect, test, describe, beforeEach } from "vitest";
 import {
   analyzePosition,
+  relativeScore,
   formatEngineMove,
   formatEvalScore,
   renderAnalysisToHTML,
@@ -64,6 +65,36 @@ describe("formatEngineMove", () => {
 describe("analyzePosition", () => {
   beforeEach(() => {
     setAIDepth(3);
+  });
+
+  test("a living opponent more or less does not read as mate", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    expect(analyzePosition(game, 1).scoreLabel).not.toContain("Matt");
+
+    game.eliminatedFactions.add(FACTION.NATURE);
+    for (const p of game.pieces) {
+      if (p.faction === FACTION.NATURE) p.alive = false;
+    }
+    game._rebuildOccupiedMap();
+    expect(analyzePosition(game, 1).scoreLabel).not.toContain("Matt");
+  });
+
+  test("losing the queen lowers the score, taking one raises it", () => {
+    const game = new Game();
+    game.init(generateBoard());
+    const base = relativeScore(game, FACTION.FIRE);
+    const without = (faction: string): number => {
+      const queen = game.pieces.find(
+        (p) => p.faction === faction && p.type === "queen",
+      )!;
+      queen.alive = false;
+      const score = relativeScore(game, FACTION.FIRE);
+      queen.alive = true;
+      return score;
+    };
+    expect(without(FACTION.FIRE)).toBeLessThan(base);
+    expect(without(FACTION.WATER)).toBeGreaterThan(base);
   });
 
   test("game-over positions short-circuit: zero score, no move, gameOver flag", () => {

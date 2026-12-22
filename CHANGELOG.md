@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Alles auf einen Blick:** Brett und Knöpfe passen am PC ohne Scrollen ins
+  Fenster. Die Knöpfe stehen links, Fraktionen und Verlauf rechts, und das Brett
+  nutzt die ganze Höhe.
+- **Ein Hinweis statt zwei:** „Am Zug“ und der Tipp stehen in einer Leiste.
+
 ### Fixed
 
+- **Verlauf:** Beim Schlagen stehen jetzt Start- und Zielfeld da, nicht zweimal
+  das Zielfeld. Die Überschrift ist auch auf Englisch übersetzt.
+- **Analyse:** Sie meldet nicht mehr „Matt−“, solange noch beide Gegner leben.
+- **Einstellungen:** Die Schalter haben wieder ihre richtige Form.
+- **Handy:** Die Seite ist nicht mehr breiter als der Bildschirm.
 - **Bewertungsbalken ist am Start ausgeglichen:** Die Bewertung maß die Brettmitte
   und den Fortschritt der Bauern falsch und bevorzugte Wasser. Jetzt gilt für alle
   drei Fraktionen dasselbe Maß. Die Gegner spielen dadurch gleich stark wie zuvor.

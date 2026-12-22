@@ -293,6 +293,7 @@ export class Game {
     };
 
     if (isAttack) {
+      const from = this.selectedPiece!.pos; // pos zeigt nach dem Schlagen aufs Ziel
       const defender = this.getPieceAt(hex)!;
       const rps = this.rpsEnabled
         ? getRPSResult(this.selectedPiece!.faction, defender.faction)
@@ -309,7 +310,7 @@ export class Game {
         this.capturedPieces[this.selectedPiece!.faction].push(defender);
         result.winner = this.selectedPiece!;
         result.loser = defender;
-        result.notation = `${this.selectedPiece!.pos.q},${this.selectedPiece!.pos.r} ⚔️ ${defender.symbol} ${hex.q},${hex.r}`;
+        result.notation = `${from.q},${from.r} ⚔️ ${defender.symbol} ${hex.q},${hex.r}`;
       } else {
         // Disadvantage – attacker dies!
         this.selectedPiece!.alive = false;
