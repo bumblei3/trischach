@@ -467,6 +467,8 @@ export class Game {
       }
       // Pass the turn on if it was the eliminated faction's.
       if (this.legacyMate || this.currentFaction === lost) this._nextTurn();
+      // Up to v1.15.0 a move could eliminate only one faction this way.
+      if (this.legacyMate) break;
     }
 
     result.inCheck = this.isKingInCheck(this.currentFaction);
