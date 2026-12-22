@@ -48,6 +48,29 @@ Gegner" = kein Vorteil.
 
 - `bench-current.log` (v1.5.0, n=40, 62,5 % gegen random — reproduziert sich nicht)
 - `engine-strength-baseline-depth3-n20-random.txt` (40,0 %, Einzellauf)
-- `cr-vs-*-n40.log`, `km-vs-*-n40.log`, `mgd2-*`, `maxn-*`, `pe-*`, `zobrist-*`,
+- `maxn-*`, `pe-*`,
   `eval-experiment.log`, `middlegame-search-2026-10-19.log` — Einzelläufe früherer
   Sessions; als „geparkte Negative" weiterhin nützlich, aber nicht als Stärkebeweis.
+
+## Ergebnisse entfernter Protokolle
+
+Die Dateien liegen weiter im Tag `v1.11.0`. Alles Einzelläufe (Tiefe 3, Seed 12345),
+wenn nichts anderes dabeisteht. S–N–R: Siege, Niederlagen, Remis der Engine.
+
+| Versuch                        | Gegner   | Partien | S–N–R   | Punkte |
+| ------------------------------ | -------- | ------- | ------- | ------ |
+| `anti_pendulum`                | depth1   | 40      | 13–27–0 | 32,5 % |
+| `anti_pendulum`                | material | 40      | 13–27–0 | 32,5 % |
+| `anti_pendulum`                | random   | 40      | 7–29–4  | 22,5 % |
+| `cr` (Schlagantwort)           | depth1   | 40      | 13–27–0 | 32,5 % |
+| `cr` (Schlagantwort)           | material | 40      | 13–27–0 | 32,5 % |
+| `cr` (Schlagantwort)           | random   | 40      | 12–26–2 | 32,5 % |
+| `km` und `zobrist-fix`, gleich | depth1   | 40      | 14–26–0 | 35,0 % |
+| `km` und `zobrist-fix`, gleich | material | 40      | 14–25–1 | 36,3 % |
+| `km` und `zobrist-fix`, gleich | random   | 40      | 25–15–0 | 62,5 % |
+| `mgd2` (Tiefe 2)               | depth1   | 40      | 12–27–1 | 31,3 % |
+| `mgd2` (Tiefe 2)               | random   | 40      | 7–29–4  | 22,5 % |
+| paranoide Suche, ohne Buch     | depth1   | 20      | 0–13–7  | 17,5 % |
+| paranoide Suche, ohne Buch     | random   | 20      | 1–16–3  | 12,5 % |
+| paranoide Suche, mit Buch, 5×  | depth1   | 5 × 20  | 0–100–0 | 0,0 %  |
+| ausgeliefert, mit Buch, 5×     | depth1   | 5 × 20  | 37–63–0 | 37,0 % |

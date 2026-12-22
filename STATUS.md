@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1116/1116** (71 Files)                     | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1107/1107** (71 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **55/55**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,7 KB                        | gzip, 2026-12-22  |

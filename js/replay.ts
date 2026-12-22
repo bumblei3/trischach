@@ -1029,12 +1029,5 @@ export function loadGameFromFile(file: File): Promise<ParsedTSPN> {
   });
 }
 
-/**
- * Load game from TSPN string.
- */
-export function loadGameFromString(tspnString: string): ParsedTSPN {
-  return parseTSPN(tspnString);
-}
-
 // Re-export ParsedTSPN type alias for callers expecting it
 export type { ParsedTSPN };

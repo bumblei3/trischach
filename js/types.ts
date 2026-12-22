@@ -28,53 +28,7 @@ export const Hex = HexClass;
 
 export type Faction = "fire" | "water" | "nature";
 
-export const FACTIONS: Faction[] = ["fire", "water", "nature"];
-
-export const FACTION_COLORS: Record<
-  Faction,
-  {
-    primary: string;
-    secondary: string;
-    glow: string;
-    name: string;
-  }
-> &
-  Record<
-    string,
-    { primary: string; secondary: string; glow: string; name: string }
-  > = {
-  fire: {
-    primary: "#FF4500",
-    secondary: "#FF6B35",
-    glow: "#FF6B3566",
-    name: "Feuer 🔥",
-  },
-  water: {
-    primary: "#0099FF",
-    secondary: "#00BFFF",
-    glow: "#00BFFF66",
-    name: "Wasser 🌊",
-  },
-  nature: {
-    primary: "#22CC44",
-    secondary: "#32CD32",
-    glow: "#32CD3266",
-    name: "Natur 🌿",
-  },
-};
-
 export type RPSResult = "advantage" | "neutral" | "disadvantage";
-
-export const RPS: Record<Faction, Faction> = {
-  fire: "nature",
-  nature: "water",
-  water: "fire",
-};
-
-export function getRPSResult(attacker: Faction, defender: Faction): RPSResult {
-  if (attacker === defender) return "neutral";
-  return RPS[attacker] === defender ? "advantage" : "disadvantage";
-}
 
 // ─── Piece Types ──────────────────────────────────────────────────
 
@@ -119,16 +73,6 @@ export type GameState =
   | "draw_repetition"
   | "draw_50move";
 
-export const GAME_STATE = {
-  SELECT_PIECE: "select_piece" as GameState,
-  SELECT_TARGET: "select_target" as GameState,
-  GAME_OVER: "game_over" as GameState,
-  COMBAT: "combat" as GameState,
-  PROMOTION: "promotion" as GameState,
-  DRAW_REPETITION: "draw_repetition" as GameState,
-  DRAW_50MOVE: "draw_50move" as GameState,
-};
-
 export interface Cell {
   hex: Hex;
   zone: "triangle" | "start_fire" | "start_water" | "start_nature";
@@ -141,25 +85,6 @@ export interface Zone {
   START_WATER: "start_water";
   START_NATURE: "start_nature";
 }
-
-export const ZONE: Zone = {
-  TRIANGLE: "triangle",
-  START_FIRE: "start_fire",
-  START_WATER: "start_water",
-  START_NATURE: "start_nature",
-};
-
-export interface TurnOrder {
-  FIRE: "fire";
-  WATER: "water";
-  NATURE: "nature";
-}
-
-export const TURN_ORDER: TurnOrder = {
-  FIRE: "fire",
-  WATER: "water",
-  NATURE: "nature",
-};
 
 export interface GameResult {
   action: "move" | "combat" | "promotion" | "select" | "deselect";
@@ -320,70 +245,6 @@ export interface PersonalityConfig {
   aggression: number;
 }
 
-export const AI_PERSONALITIES: Record<AIPersonality, PersonalityConfig> = {
-  balanced: {
-    name: "Ausgewogen",
-    description: "Standard-Spielweise, ausgewogene Bewertung",
-    weights: {
-      material: 1.0,
-      positional: 1.0,
-      kingSafety: 1.0,
-      kingThreats: 1.0,
-      pawnStructure: 1.0,
-      endgame: 1.0,
-      mobility: 1.0,
-      oppAware: 1.0,
-    },
-    aggression: 0.0,
-  },
-  aggressive: {
-    name: "Aggressiv",
-    description:
-      "Angreifend, sucht taktische Komplikationen, opfert Material für Initiative",
-    weights: {
-      material: 0.8,
-      positional: 1.3,
-      kingSafety: 0.7,
-      kingThreats: 1.5,
-      pawnStructure: 0.7,
-      endgame: 1.2,
-      mobility: 1.4,
-      oppAware: 1.0,
-    },
-    aggression: 0.3,
-  },
-  defensive: {
-    name: "Defensiv",
-    description: "Solid, minimiert Risiken, wartet auf Fehler des Gegners",
-    weights: {
-      material: 1.2,
-      positional: 0.8,
-      kingSafety: 1.5,
-      kingThreats: 0.7,
-      pawnStructure: 1.3,
-      endgame: 0.9,
-      mobility: 0.8,
-      oppAware: 1.0,
-    },
-    aggression: -0.3,
-  },
-  tactical: {
-    name: "Taktisch",
-    description: "Fokus auf Taktik, Opfersuchend, scharfes Spiel",
-    weights: {
-      material: 0.7,
-      positional: 1.4,
-      kingSafety: 0.6,
-      kingThreats: 1.6,
-      pawnStructure: 0.5,
-      endgame: 1.1,
-      mobility: 1.5,
-      oppAware: 1.0,
-    },
-    aggression: 0.5,
-  },
-};
-
 export interface AIAction {
   piece: Piece;
   target: Hex;
@@ -395,103 +256,4 @@ export interface SearchResult {
   score: number;
   action?: AIAction | null;
   timeout?: boolean;
-}
-
-// ─── Opening Book ─────────────────────────────────────────────────
-
-export interface BookMoveBase {
-  from: [number, number];
-  to: [number, number];
-  pieceType: PieceType;
-  weight?: number;
-}
-
-export interface BookVariation {
-  moves: BookMoveBase[];
-  weight: number;
-}
-
-export interface BookPosition {
-  hash: string;
-  variations: BookVariation[];
-}
-
-// ─── Replay / TSPN ────────────────────────────────────────────────
-
-export interface TSPNMove {
-  turn: number;
-  faction: Faction;
-  pieceId: string;
-  pieceType: PieceType;
-  from: [number, number];
-  to: [number, number];
-  action: "move" | "combat" | "promotion";
-  rpsResult?: RPSResult;
-  promotionTo?: PieceType;
-  san?: string; // Standard Algebraic Notation for display
-}
-
-export interface TSPNState {
-  pieces: Array<{
-    id: string;
-    type: PieceType;
-    faction: Faction;
-    pos: [number, number];
-    symbol: string;
-    alive: boolean;
-    hasMoved: boolean;
-  }>;
-  moveHistory: TSPNMove[];
-  capturedPieces: {
-    fire: string[];
-    water: string[];
-    nature: string[];
-  };
-  eliminatedFactions: Faction[];
-  currentFactionIdx: number;
-  rpsEnabled: boolean;
-  halfmoveClock: number;
-  winner?: Faction | null;
-}
-
-// ─── Settings ─────────────────────────────────────────────────────
-
-export interface GameSettings {
-  rpsEnabled: boolean;
-  soundEnabled: boolean;
-  aiDepth: 1 | 2 | 3 | 4;
-  boardRotation: 0 | 120 | 240;
-  autoBattle: boolean;
-  aiPersonality: AIPersonality;
-}
-
-export const DEFAULT_SETTINGS: GameSettings = {
-  rpsEnabled: true,
-  soundEnabled: true,
-  aiDepth: 3,
-  boardRotation: 0,
-  autoBattle: false,
-  aiPersonality: "balanced",
-};
-
-// ─── Utility Types ────────────────────────────────────────────────
-
-export type DeepReadonly<T> = {
-  readonly [P in keyof T]: DeepReadonly<T[P]>;
-};
-
-export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-
-// ─── Board Renderer ───────────────────────────────────────────────
-
-export interface HexElement {
-  hex: Hex;
-  polygon: SVGPolygonElement;
-  label: SVGTextElement;
-  cell: Cell;
-}
-
-export interface PieceElement {
-  id: string;
-  element: SVGGElement;
 }

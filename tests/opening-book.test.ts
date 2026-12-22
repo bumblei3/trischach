@@ -36,7 +36,6 @@ import {
   parseMove,
   learnFromGame,
   getLearnedData,
-  saveLearnedData,
   loadLearnedData,
   loadOpeningBook,
   saveLearnedDataToStorage,
@@ -897,53 +896,6 @@ describe("Opening Book: getLearnedData", () => {
   });
 });
 
-describe("Opening Book: saveLearnedData", () => {
-  beforeEach(() => {
-    OPENING_BOOK.clear();
-    buildOpeningBook(MockGame);
-  });
-
-  test("function exists", () => {
-    expect(typeof saveLearnedData).toBe("function");
-  });
-
-  test("returns data object with version, updated, positions", async () => {
-    // Add learning data
-    const game = createStartingGame();
-    const hash = boardHash(game);
-    const variations = APP_BOOK.get(hash)!;
-    learnFromGame(
-      [{ hash, faction: FACTION.FIRE, move: variations[0]!.move }]!,
-      FACTION.FIRE,
-    );
-
-    const data = await saveLearnedData();
-
-    expect(data).toHaveProperty("version", 1);
-    expect(data).toHaveProperty("updated");
-    expect(data).toHaveProperty("positions");
-    expect(typeof data.updated).toBe("string");
-    expect(new Date(data.updated).toString()).not.toBe("Invalid Date");
-  });
-
-  test("includes learned positions in saved data", async () => {
-    const game = createStartingGame();
-    const hash = boardHash(game);
-    const variations = APP_BOOK.get(hash)!;
-    learnFromGame(
-      [{ hash, faction: FACTION.FIRE, move: variations[0]!.move }]!,
-      FACTION.FIRE,
-    );
-
-    const savedData = await saveLearnedData();
-    const learnedData = getLearnedData();
-
-    expect(Object.keys(savedData.positions).length).toBe(
-      Object.keys(learnedData).length,
-    );
-  });
-});
-
 describe("Opening Book: loadLearnedData", () => {
   beforeEach(() => {
     OPENING_BOOK.clear();
@@ -1234,54 +1186,6 @@ describe("Opening Book: saveLearnedDataToStorage / loadLearnedDataFromStorage", 
     localStorage.setItem("trischach-opening-book-learned", "invalid json");
     const result = loadLearnedDataFromStorage();
     expect(result).toBe(false);
-  });
-});
-
-describe("Opening Book: saveLearnedData (file)", () => {
-  beforeEach(() => {
-    OPENING_BOOK.clear();
-    buildOpeningBook(MockGame);
-  });
-
-  test("returns data object with version, updated, positions", async () => {
-    const game = createStartingGame();
-    const hash = boardHash(game);
-    const variations = APP_BOOK.get(hash)!;
-    learnFromGame(
-      [{ hash, faction: FACTION.FIRE, move: variations[0]!.move }]!,
-      FACTION.FIRE,
-    );
-
-    const data = await saveLearnedData();
-
-    expect(data).toHaveProperty("version", 1);
-    expect(data).toHaveProperty("updated");
-    expect(data).toHaveProperty("positions");
-    expect(typeof data.updated).toBe("string");
-    expect(new Date(data.updated).toString()).not.toBe("Invalid Date");
-  });
-
-  test("includes learned positions in saved data", async () => {
-    const game = createStartingGame();
-    const hash = boardHash(game);
-    const variations = APP_BOOK.get(hash)!;
-    learnFromGame(
-      [{ hash, faction: FACTION.FIRE, move: variations[0]!.move }]!,
-      FACTION.FIRE,
-    );
-
-    const savedData = await saveLearnedData();
-    const learnedData = getLearnedData();
-
-    expect(Object.keys(savedData.positions).length).toBe(
-      Object.keys(learnedData).length,
-    );
-  });
-
-  test("handles empty book", async () => {
-    OPENING_BOOK.clear();
-    const data = await saveLearnedData();
-    expect(data.positions).toEqual({});
   });
 });
 

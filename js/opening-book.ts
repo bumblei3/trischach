@@ -621,22 +621,6 @@ export function getLearnedData(): Record<string, LearnedVariation[]> {
   return learned;
 }
 
-/** Save learned data to JSON file */
-export async function saveLearnedData(
-  filePath: string | null = null,
-): Promise<LearnedData & { version: number; updated: string }> {
-  void (filePath || "opening-book.learned.json");
-  const data = {
-    version: 1,
-    updated: new Date().toISOString(),
-    positions: getLearnedData(),
-  };
-
-  // In browser/Node, we'd write to file
-  // For now, return the data for external saving
-  return data;
-}
-
 /** Load learned data from JSON */
 export function loadLearnedData(
   data:

@@ -391,14 +391,6 @@ export function setAIPersonality(personality: AIPersonality): boolean {
   return setPersonality(personality);
 }
 
-export function getAIPersonalities(): Array<{
-  key: AIPersonality;
-  name: string;
-  description: string;
-}> {
-  return getPersonalities();
-}
-
 // ─── Zobrist Transposition Table ────────────────────────────────
 
 // Zobrist Keys: [PIECE_TYPE][FACTION][SQUARE_INDEX] -> 64-bit random number

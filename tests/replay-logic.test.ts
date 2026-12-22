@@ -26,7 +26,6 @@ import {
   reconstructGameFromTSPN,
   downloadGame,
   copyGameToClipboard,
-  loadGameFromString,
   loadGameFromFile,
   parseMoveToken,
   resolveSourcePiece,
@@ -376,7 +375,7 @@ describe("ReplayController TSPN export", () => {
   });
 });
 
-describe("downloadGame / copyGameToClipboard / loadGameFromString / loadGameFromFile", () => {
+describe("downloadGame / copyGameToClipboard / loadGameFromFile", () => {
   let clickSpy: ReturnType<typeof vi.fn>;
   let writeTextSpy: ReturnType<typeof vi.fn>;
   let urlMock: {
@@ -422,14 +421,6 @@ describe("downloadGame / copyGameToClipboard / loadGameFromString / loadGameFrom
     expect(writeTextSpy).toHaveBeenCalledOnce();
     const written = writeTextSpy.mock.calls[0]![0];
     expect(written).toContain('[Variant "TriSchach"]');
-  });
-
-  test("loadGameFromString round-trips a serialized game", () => {
-    const game = makeEmptyGame();
-    game.moveHistory = makeMoves();
-    const tspn = serializeGame(game);
-    const parsed = loadGameFromString(tspn);
-    expect(parsed.moves.length).toBe(2);
   });
 
   test("loadGameFromFile resolves parsed TSPN via FileReader", async () => {

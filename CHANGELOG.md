@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   und den Fortschritt der Bauern falsch und bevorzugte Wasser. Jetzt gilt für alle
   drei Fraktionen dasselbe Maß. Die Gegner spielen dadurch gleich stark wie zuvor.
 
+### Removed
+
+- Alte Messprotokolle, zwei Messskripte und ungenutzter Code.
+
 ## [1.11.0] - 2026-12-22
 
 ### Changed

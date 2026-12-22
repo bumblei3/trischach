@@ -25,7 +25,6 @@ import {
   setTieBreakMode,
   getTieBreakMode,
   getPersonalities,
-  getAIPersonalities,
   setPersonality,
   getPersonality,
   ttClear,
@@ -162,10 +161,6 @@ describe("ai-core: personality getters", () => {
       expect(p.description.length).toBeGreaterThan(0);
     }
     expect(keys).toContain("balanced");
-  });
-
-  test("getAIPersonalities is the same view as getPersonalities", () => {
-    expect(getAIPersonalities()).toEqual(getPersonalities());
   });
 
   test("every listed key is accepted by setPersonality", () => {
