@@ -135,6 +135,8 @@ Die Codebase ist modular aufgebaut (31 Module in `js/`):
 - `js/sounds.ts`: Audio Engine (Web Audio API, synthetisch)
 - `js/pwa.ts`: Service-Worker-Registrierung, Install-Prompt-Flow
 - `js/main.ts`: Einstiegspunkt, UI-Integration, Event-Handling
+- `js/auto-battle-learning.ts`: Auto-Battle-Lernen (Start, Fortsetzen, Fortschritt)
+- `js/opening-book-tab.ts`: Einstellungs-Tab Eröffnungsbuch
 - `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
 
 **Build Pipeline (Production):** Vite bundelt ES Modules → `dist/` + `scripts/copy-assets.mjs` kopiert PWA-Assets.

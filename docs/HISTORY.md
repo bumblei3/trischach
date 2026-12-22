@@ -7,6 +7,21 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — main.ts aufteilen, Schritt 2: Auto-Battle-Lernen
+
+- „Starten“ und „Fortsetzen“ waren zwei Kopien mit je 223 Zeilen, 181 davon
+  identisch. Beide nutzen jetzt `runLearning()` in
+  `js/auto-battle-learning.ts`. Die lokale `boardHash`-Kopie ist weg, genutzt
+  wird die aus `opening-book.ts`.
+- Der Eröffnungsbuch-Tab liegt unverändert in `js/opening-book-tab.ts`.
+- Drei neue Tests halten das Verhalten fest: Fortsetzen mit schon gespielten
+  Partien und ein Engine-Fehler bei Start und Fortsetzen. Sie liefen zuerst
+  gegen den alten Code grün.
+- **Bekannt, nicht geändert:** (1) Gelernte Gewichte werden erst am Ende des
+  Laufs gespeichert. Nach einem Neuladen zählt „Fortsetzen“ die alten Partien
+  mit, ihr Lerneffekt ist aber verloren. (2) Scheitert das Fortsetzen, bleiben
+  beide Knöpfe bis zum Neuladen unsichtbar.
+
 ## 2026-12-22 — main.ts aufteilen, Schritt 1: Puzzle-Modus
 
 - `initEventListeners()` war 2394 Zeilen lang. Der Puzzle-Modus (rund 680

@@ -14,7 +14,10 @@ describe("Einstellungen", () => {
     // eslint-disable-next-line no-undef
     const root = path.resolve(__dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    const main = fs.readFileSync(path.join(root, "js/main.ts"), "utf8");
+    // Lernen und Eröffnungsbuch liegen in eigenen Modulen neben main.ts.
+    const main = ["main", "auto-battle-learning", "opening-book-tab"]
+      .map((f) => fs.readFileSync(path.join(root, `js/${f}.ts`), "utf8"))
+      .join("\n");
     const settings = html.slice(
       html.indexOf('id="settings-overlay"'),
       html.indexOf('src="js/main.ts"'),
@@ -108,8 +111,8 @@ describe("Einstellungen", () => {
 
   test("Lernergebnis bricht mit echten Zeilen um", () => {
     // eslint-disable-next-line no-undef
-    const main = fs.readFileSync(
-      path.resolve(__dirname, "../js/main.ts"),
+    const learning = fs.readFileSync(
+      path.resolve(__dirname, "../js/auto-battle-learning.ts"),
       "utf8",
     );
     const css = fs.readFileSync(
@@ -122,13 +125,8 @@ describe("Einstellungen", () => {
     expect(DYNAMIC_UI_TEXTS.learnResumedDone!.de).toContain(
       "Spiele insgesamt.",
     );
-    expect(main).toContain(
-      't("learnDone", { games: String(games) }) +\n          "\\n" +',
-    );
-    expect(main).toContain(
-      't("learnResumedDone", { games: String(games) }) +\n          "\\n" +',
-    );
-    expect(main).not.toContain('"\\\\n"');
+    expect(learning).toContain('.join("\\n")');
+    expect(learning).not.toContain('"\\\\n"');
     expect(css).toContain("white-space: pre-wrap");
   });
 });
