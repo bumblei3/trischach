@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Puzzles:** 30 Puzzles hatten mehr als eine Lösung und sind entfernt. Wer dort ein
+  anderes richtiges Matt fand, bekam „falsch“ angezeigt. 132 bleiben.
+
+### Fixed
+
+- **Hängende Partien:** Stand eine Fraktion im Schach und eine andere war gleichzeitig
+  matt, übersah das Spiel das Matt, und die Partie blieb stehen.
+- **Übersprungener Zug:** Nach einem Matt verlor oft die nächste Fraktion ihren Zug.
+  Ältere gespeicherte Partien laufen wie damals.
+
 ## [1.15.0] - 2026-12-22
 
 ### Changed

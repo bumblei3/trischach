@@ -14,7 +14,9 @@
  * match the original JS semantics and keep the migration mechanical.
  */
 
-export const REPLAY_VERSION = "1.2";
+export const REPLAY_VERSION = "1.3";
+/** v1.15.0: a mate could be missed or skip a turn (`Game.legacyMate`). */
+const SKIPPED_MATE_REPLAY_VERSION = "1.2";
 /** v1.13 and v1.14: pawns promoted on the two far corners only. */
 const CORNER_REPLAY_VERSION = "1.1";
 /** Before v1.13: water's back row mirrored, nature promoted on q === 2. */
@@ -86,6 +88,7 @@ export interface GameLike {
   rpsEnabled?: boolean;
   legacyRules?: boolean;
   cornerPromotion?: boolean;
+  legacyMate?: boolean;
   startingFaction?: Faction | string;
   graceMoves?: number;
   graceLeft?: number;
@@ -182,7 +185,9 @@ export function serializeGame(
         ? LEGACY_REPLAY_VERSION
         : game.cornerPromotion
           ? CORNER_REPLAY_VERSION
-          : REPLAY_VERSION,
+          : game.legacyMate
+            ? SKIPPED_MATE_REPLAY_VERSION
+            : REPLAY_VERSION,
     ],
   ];
 
@@ -1005,11 +1010,13 @@ export function reconstructGameFromTSPN(
   // Apply RPS setting from headers
   const rpsHeader = parsedTSPN.headers?.RPS?.toLowerCase();
   game.rpsEnabled = rpsHeader !== "off";
-  if (parsedTSPN.headers?.Version === LEGACY_REPLAY_VERSION) {
-    applyLegacyRules(game);
-  } else if (parsedTSPN.headers?.Version === CORNER_REPLAY_VERSION) {
-    game.cornerPromotion = true;
-  }
+  const version = parsedTSPN.headers?.Version;
+  if (version === LEGACY_REPLAY_VERSION) applyLegacyRules(game);
+  if (version === CORNER_REPLAY_VERSION) game.cornerPromotion = true;
+  game.legacyMate =
+    version === LEGACY_REPLAY_VERSION ||
+    version === CORNER_REPLAY_VERSION ||
+    version === SKIPPED_MATE_REPLAY_VERSION;
 
   const controller = new ReplayController(game, parsedTSPN.moves);
 

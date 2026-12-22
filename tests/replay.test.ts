@@ -104,7 +104,7 @@ function createMoveHistory() {
 
 describe("Replay: Constants", () => {
   test("REPLAY_VERSION is defined", () => {
-    expect(REPLAY_VERSION).toBe("1.2");
+    expect(REPLAY_VERSION).toBe("1.3");
   });
 });
 
@@ -442,7 +442,7 @@ describe("Replay: serializeGame", () => {
     expect(tspn).toContain('[Result "*"]');
     expect(tspn).toContain('[RPS "on"]');
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.2"]');
+    expect(tspn).toContain('[Version "1.3"]');
   });
 
   test("includes move list", () => {
@@ -1101,8 +1101,8 @@ describe("Replay: Dateien vor v1.13", () => {
     expect(serializeGame(old as never)).toContain('[Version "1.0"]');
     old.init(generateBoard());
     expect(old.legacyRules).toBe(false);
-    expect(old.cornerPromotion).toBe(false);
-    expect(serializeGame(old as never)).toContain('[Version "1.2"]');
+    expect([old.cornerPromotion, old.legacyMate]).toEqual([false, false]);
+    expect(serializeGame(old as never)).toContain('[Version "1.3"]');
   });
 
   test("Version 1.1 startet mit der heutigen Aufstellung", () => {
@@ -1127,7 +1127,11 @@ describe("Replay: Dateien vor v1.13", () => {
       true,
       true,
     ]);
-    expect(serializeGame(load("1.1") as never)).toContain('[Version "1.1"]');
+    for (const version of ["1.1", "1.2"]) {
+      const game = load(version);
+      expect(game.legacyMate).toBe(true);
+      expect(serializeGame(game as never)).toContain(`[Version "${version}"]`);
+    }
   });
 });
 
