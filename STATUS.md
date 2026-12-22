@@ -58,6 +58,7 @@ Seit v1.10.0 auf `main`: nur Doku, Dev-Pakete, Dependabot-Fix und Aufräumen. ba
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Puzzle-Modus aus `main.ts` nach `js/puzzle-mode.ts` gezogen.
 - 2026-12-22: Dependabot-Konfiguration repariert (#218), Altlasten entfernt.
 - 2026-12-10: v1.10.0 getaggt; base3 nachgezogen. STATUS auf eine Seite,
   Historie nach `docs/HISTORY.md`.

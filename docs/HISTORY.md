@@ -7,6 +7,19 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — main.ts aufteilen, Schritt 1: Puzzle-Modus
+
+- `initEventListeners()` war 2394 Zeilen lang. Der Puzzle-Modus (rund 680
+  Zeilen) liegt jetzt in `js/puzzle-mode.ts` hinter
+  `createPuzzleMode({ puzzleOverlay, addToLog })`. `escapeHtml` und
+  `showHintToast` haben eigene Module, weil beide Seiten sie brauchen.
+- Reine Verschiebung ohne Verhaltensänderung. Die doppelte Kopie des
+  RPS-Puzzle-Loaders in `main.ts` ist weg, genutzt wird
+  `js/rps-puzzle-loader.ts`.
+- `main.ts` hat 4128 statt 4849 Zeilen, `main.js` bleibt bei 24,0 KB gzip.
+- **Verifikation:** Node 24, Unit 1116/1116, E2E 49/49, Typecheck, Lint und
+  Build grün.
+
 ## 2026-12-22 — Dependabot repariert, aufgeräumt
 
 - **Dependabot (#218):** `update-type` unter `allow` ist kein gültiger

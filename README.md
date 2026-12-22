@@ -135,6 +135,7 @@ Die Codebase ist modular aufgebaut (31 Module in `js/`):
 - `js/sounds.ts`: Audio Engine (Web Audio API, synthetisch)
 - `js/pwa.ts`: Service-Worker-Registrierung, Install-Prompt-Flow
 - `js/main.ts`: Einstiegspunkt, UI-Integration, Event-Handling
+- `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
 
 **Build Pipeline (Production):** Vite bundelt ES Modules → `dist/` + `scripts/copy-assets.mjs` kopiert PWA-Assets.
 
@@ -161,7 +162,7 @@ npm run lint
 - **Coverage Gates:** 80% Thresholds
   - Overall: **99.8%** Statements / **92.7%** Branches / **100%** Functions / **99.9%** Lines
   - `ai-core.ts`: 99.7% Lines · `game.ts`: 100% Lines (99.7% Statements, 100% Functions) · `game-check.ts`: 100% · `board.ts`: 100% Lines/Statements/Functions
-  - `js/main.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
+  - `js/main.ts`, `js/puzzle-mode.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
     Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
   - `js/sounds.ts` ist mit Mock-AudioContext-Tests jetzt in der Coverage (100% Statements/Functions).
   - Opening Book Learning: integriert (auto-battle self-play)
