@@ -34,6 +34,16 @@ describe("Game logic", () => {
     expect(firePawn.hasMoved).toBe(true);
   });
 
+  test("capture notation names the start and the target cell", () => {
+    const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 5));
+    const prey = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(0, 4));
+    game.pieces = [pawn, prey];
+    game._rebuildOccupiedMap();
+    game.handleCellClick(pawn.pos);
+    const result = game.handleCellClick(prey.pos)!;
+    expect(result.notation).toBe("0,5 ⚔️ ♟ 0,4");
+  });
+
   test("reselects another own piece correctly", () => {
     const firePieces = game
       .getAlivePieces()

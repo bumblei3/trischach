@@ -52,42 +52,13 @@
       </header>
 
       <main id="main">
-        <aside id="sidebar-left" class="sidebar">
-          <div id="panel-nature" class="faction-panel nature">
-            <div class="faction-header">
-              <h2 id="faction-panel-nature-name">🌿 Natur</h2>
-              <div class="rps-hint" id="rps-hint-nature">schlägt 🌊</div>
-            </div>
-            <div id="captures-nature" class="captured-pieces"></div>
-          </div>
-          <div id="rps-info" class="rps-diagram">
-            <div class="rps-cycle">
-              <span class="rps-item fire">🔥</span>
-              <span class="rps-arrow">→</span>
-              <span class="rps-item nature">🌿</span>
-              <span class="rps-arrow">→</span>
-              <span class="rps-item water">🌊</span>
-              <span class="rps-arrow">→</span>
-              <span class="rps-item fire">🔥</span>
-            </div>
-          </div>
-        </aside>
-
         <section id="board-container">
-          <div id="turn-bar">
+          <!-- Wer ist am Zug und was jetzt? Der Coach färbt die Leiste. -->
+          <div id="turn-bar" class="coach-strip coach-strip--info">
             <span id="turn-label">Am Zug: </span>
             <span id="turn-indicator" aria-live="polite">Feuer 🔥</span>
             <span> · </span>
             <span id="status" aria-live="polite">Wähle eine Figur</span>
-          </div>
-          <!-- Solo coach: one “what now?” line (RPS / check / selection) -->
-          <div
-            id="coach-strip"
-            class="coach-strip coach-strip--info"
-            role="status"
-            aria-live="polite"
-          >
-            Wähle eine Figur
           </div>
           <div id="eval-bar-container">
             <div id="eval-bar">
@@ -107,6 +78,91 @@
             role="group"
             aria-label="Spielbrett"
           ></svg>
+          <div
+            id="replay-controls"
+            class="controls replay-controls"
+            style="display: none; margin-top: 0.5rem"
+          >
+            <div class="rps-toggle-container replay-btn-group">
+              <button
+                id="replay-first"
+                title="Zum Anfang"
+                aria-label="Zum Anfang"
+              >
+                ⏮
+              </button>
+              <button id="replay-prev" title="Zurück" aria-label="Zurück">
+                ⏪
+              </button>
+              <button id="replay-play" title="Abspielen" aria-label="Abspielen">
+                ▶️
+              </button>
+              <button
+                id="replay-pause"
+                title="Pause"
+                style="display: none"
+                aria-label="Pause"
+              >
+                ⏸️
+              </button>
+              <button id="replay-next" title="Vorwärts" aria-label="Vorwärts">
+                ⏩
+              </button>
+              <button id="replay-last" title="Zum Ende" aria-label="Zum Ende">
+                ⏭
+              </button>
+              <button
+                id="replay-export"
+                title="Aktuelle Position als .tspn exportieren"
+                aria-label="Aktuelle Position als .tspn exportieren"
+              >
+                📤 TSPN
+              </button>
+              <button
+                id="replay-export-full"
+                title="Gesamte Partie als .tspn exportieren"
+                aria-label="Gesamte Partie als .tspn exportieren"
+              >
+                💾 Ganze Partie
+              </button>
+              <button
+                id="replay-analyze"
+                title="Position analysieren (Engine)"
+                aria-label="Position analysieren (Engine)"
+              >
+                🔍 Analysieren
+              </button>
+            </div>
+            <div class="rps-toggle-container replay-info">
+              <span id="replay-move-info">Zug 0 / 0</span>
+              <input
+                type="range"
+                id="replay-speed"
+                min="0.5"
+                max="3"
+                step="0.25"
+                value="1"
+                style="width: 80px"
+              />
+            </div>
+          </div>
+          <div id="replay-analysis" class="replay-analysis" hidden>
+            <span id="replay-analysis-text">–</span>
+          </div>
+        </section>
+
+        <aside id="sidebar-left" class="sidebar">
+          <div id="rps-info" class="rps-diagram">
+            <div class="rps-cycle">
+              <span class="rps-item fire">🔥</span>
+              <span class="rps-arrow">→</span>
+              <span class="rps-item nature">🌿</span>
+              <span class="rps-arrow">→</span>
+              <span class="rps-item water">🌊</span>
+              <span class="rps-arrow">→</span>
+              <span class="rps-item fire">🔥</span>
+            </div>
+          </div>
           <div class="controls">
             <div
               class="btn-group"
@@ -267,80 +323,16 @@
               </button>
             </div>
           </div>
-          <div
-            id="replay-controls"
-            class="controls replay-controls"
-            style="display: none; margin-top: 0.5rem"
-          >
-            <div class="rps-toggle-container replay-btn-group">
-              <button
-                id="replay-first"
-                title="Zum Anfang"
-                aria-label="Zum Anfang"
-              >
-                ⏮
-              </button>
-              <button id="replay-prev" title="Zurück" aria-label="Zurück">
-                ⏪
-              </button>
-              <button id="replay-play" title="Abspielen" aria-label="Abspielen">
-                ▶️
-              </button>
-              <button
-                id="replay-pause"
-                title="Pause"
-                style="display: none"
-                aria-label="Pause"
-              >
-                ⏸️
-              </button>
-              <button id="replay-next" title="Vorwärts" aria-label="Vorwärts">
-                ⏩
-              </button>
-              <button id="replay-last" title="Zum Ende" aria-label="Zum Ende">
-                ⏭
-              </button>
-              <button
-                id="replay-export"
-                title="Aktuelle Position als .tspn exportieren"
-                aria-label="Aktuelle Position als .tspn exportieren"
-              >
-                📤 TSPN
-              </button>
-              <button
-                id="replay-export-full"
-                title="Gesamte Partie als .tspn exportieren"
-                aria-label="Gesamte Partie als .tspn exportieren"
-              >
-                💾 Ganze Partie
-              </button>
-              <button
-                id="replay-analyze"
-                title="Position analysieren (Engine)"
-                aria-label="Position analysieren (Engine)"
-              >
-                🔍 Analysieren
-              </button>
-            </div>
-            <div class="rps-toggle-container replay-info">
-              <span id="replay-move-info">Zug 0 / 0</span>
-              <input
-                type="range"
-                id="replay-speed"
-                min="0.5"
-                max="3"
-                step="0.25"
-                value="1"
-                style="width: 80px"
-              />
-            </div>
-          </div>
-          <div id="replay-analysis" class="replay-analysis" hidden>
-            <span id="replay-analysis-text">–</span>
-          </div>
-        </section>
+        </aside>
 
         <aside id="sidebar-right" class="sidebar">
+          <div id="panel-nature" class="faction-panel nature">
+            <div class="faction-header">
+              <h2 id="faction-panel-nature-name">🌿 Natur</h2>
+              <div class="rps-hint" id="rps-hint-nature">schlägt 🌊</div>
+            </div>
+            <div id="captures-nature" class="captured-pieces"></div>
+          </div>
           <div id="panel-water" class="faction-panel water">
             <div class="faction-header">
               <h2 id="faction-panel-water-name">🌊 Wasser</h2>
@@ -361,7 +353,7 @@
             class="history-panel"
             aria-label="Zughistorie"
           >
-            <h3>📜 Verlauf</h3>
+            <h3 id="move-history-heading">📜 Verlauf</h3>
             <div id="move-log"></div>
           </div>
         </aside>

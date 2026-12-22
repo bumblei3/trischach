@@ -212,9 +212,7 @@ function saveSettings(settings: GameSettings): void {
 
 const svg = document.getElementById("board-svg") as unknown as SVGSVGElement;
 const statusEl = document.getElementById("status") as HTMLElement;
-const coachStripEl = document.getElementById(
-  "coach-strip",
-) as HTMLElement | null;
+const coachStripEl = document.getElementById("turn-bar") as HTMLElement | null;
 
 /** Last select's RPS buckets — used for disadvantage confirm + hex titles */
 let lastRpsAttacks: RpsBuckets | null = null;
@@ -952,7 +950,6 @@ function init(): void {
 function updateCoachStrip(flash = false): void {
   if (aiMoveInFlight && humanFaction) {
     if (coachStripEl) {
-      coachStripEl.textContent = t("thinking");
       coachStripEl.className = "coach-strip coach-strip--info";
     }
     if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
@@ -978,14 +975,12 @@ function updateCoachStrip(flash = false): void {
     isKingInCheck: (fac) => game.isKingInCheck(fac),
     getPieceAt: (h) => game.getPieceAt(h),
   });
-  coachStripEl.textContent = msg.text;
   coachStripEl.className = `coach-strip coach-strip--${msg.tone}`;
   if (flash) {
     coachStripEl.classList.remove("coach-strip--flash");
     void coachStripEl.offsetWidth;
     coachStripEl.classList.add("coach-strip--flash");
   }
-  // Keep compact status in sync for accessibility
   if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
     statusEl.textContent = msg.text;
     statusEl.style.color =
@@ -1227,8 +1222,8 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     const isAttack = game.validAttacks.some((a) => a.equals(hexObj));
     const isOwn = game.getPieceAt(hexObj)?.faction === game.currentFaction;
     if (!isMove && !isAttack && !isOwn) {
+      if (statusEl) statusEl.textContent = t("invalidField");
       if (coachStripEl) {
-        coachStripEl.textContent = t("invalidField");
         coachStripEl.className =
           "coach-strip coach-strip--warn coach-strip--flash";
       }

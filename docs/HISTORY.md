@@ -7,6 +7,20 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Brett passt ins Fenster
+
+- Ab 901 px Breite stehen die Knöpfe links, Fraktionen und Verlauf rechts. Die
+  Brettbreite folgt aus der Fensterhöhe (`--board-ratio` setzt `_calcBounds`).
+  Bei 1280×720 lag die Grundreihe von Feuer vorher unter dem Bildrand.
+- Zugleiste und Coach-Hinweis zeigten denselben Text und sind jetzt eine Leiste.
+- Verlauf: Beim Schlagen stand zweimal das Zielfeld, weil die Figur vor dem
+  Aufschreiben schon gezogen war.
+- Analyse: `evaluateBoard` zieht jeden gegnerischen König ab, bei zwei lebenden
+  Gegnern stand deshalb immer „Matt−“ da. `relativeScore` zeigt den Vorsprung vor
+  dem Schnitt der Gegner.
+- `tests-e2e/layout.spec.ts` prüft vier Fenstergrößen, das gedrehte Brett und das
+  Handy.
+
 ## 2026-12-22 — Bewertung behandelt alle Fraktionen gleich
 
 - **Fehler:** `evaluateBoard` rechnete mit der falschen Brettmitte (0,2 statt

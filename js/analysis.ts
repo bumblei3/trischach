@@ -9,7 +9,7 @@ import {
   getAIDepth,
   setAIDepth,
 } from "./ai.ts";
-import { getRPSResult } from "./board.ts";
+import { FACTION, getRPSResult } from "./board.ts";
 import { t, factionName } from "./i18n.ts";
 import { simulateMove, undoMove, rebuildOccupiedMap } from "./ai-core.ts";
 import type { AIAction, Faction, IGame, Piece } from "./types.ts";
@@ -56,6 +56,19 @@ export function formatEngineMove(action: AIAction): string {
 }
 
 /**
+ * Lead over the average of the living opponents. `evaluateBoard` alone also
+ * subtracts every enemy king, so with two opponents it always read as lost.
+ */
+export function relativeScore(game: IGame, faction: Faction): number {
+  const others = [FACTION.FIRE, FACTION.WATER, FACTION.NATURE].filter(
+    (f) => f !== faction && !game.eliminatedFactions.has(f),
+  );
+  const average =
+    others.reduce((sum, f) => sum + evaluateBoard(game, f), 0) / others.length;
+  return (evaluateBoard(game, faction) - average) / 2;
+}
+
+/**
  * Analyze the current position: static eval + best move at the given depth.
  * Restores the previous AI depth afterwards.
  */
@@ -83,7 +96,7 @@ export function analyzePosition(
     };
   }
 
-  const staticScore = evaluateBoard(game, faction);
+  const staticScore = relativeScore(game, faction);
   const prevDepth = getAIDepth();
   let bestMove: AIAction | null = null;
   let pv: string[] = [];

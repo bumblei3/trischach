@@ -115,6 +115,7 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "opt-play-as-water": { de: "Ich spiele Wasser", en: "I play Water" },
   "opt-play-as-nature": { de: "Ich spiele Natur", en: "I play Nature" },
   status: { de: "Wähle eine Figur", en: "Select a piece" },
+  "move-history-heading": { de: "📜 Verlauf", en: "📜 History" },
   "faction-panel-fire-name": { de: "🔥 Feuer", en: "🔥 Fire" },
   "faction-panel-water-name": { de: "🌊 Wasser", en: "🌊 Water" },
   "faction-panel-nature-name": { de: "🌿 Natur", en: "🌿 Nature" },

@@ -62,11 +62,12 @@ describe("Spiel-Leiste", () => {
       path.join(root, "js/replay-controls.ts"),
       "utf8",
     );
-    // Eigener Button in der Spiele-Leiste (vor dem Replay-Container) …
-    expect(html).toContain('id="analyze-btn"');
-    expect(html.indexOf('id="analyze-btn"')).toBeLessThan(
-      html.indexOf('id="replay-controls"'),
+    // Eigener Button in der Spiele-Leiste …
+    const gameGroup = html.slice(
+      html.indexOf('id="game-btn-group"'),
+      html.indexOf('id="file-btn-group"'),
     );
+    expect(gameGroup).toContain('id="analyze-btn"');
     // … und das Analyse-Panel außerhalb der Replay-Controls (hinter dem
     // letzten Control darin), sonst bleibt es ohne geladene Partie unsichtbar.
     expect(html.indexOf('id="replay-analysis"')).toBeGreaterThan(

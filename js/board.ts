@@ -315,12 +315,14 @@ export class BoardRenderer {
         maxY = Math.max(maxY, cr.y);
       }
     }
-    const pad = this.hexSize * 1.5;
+    const pad = this.hexSize * 0.3;
     this._ox = -minX + pad;
     this._oy = -minY + pad;
     const w = maxX - minX + pad * 2,
       h = maxY - minY + pad * 2;
     this.svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    // Damit das CSS die Breite aus der freien Fensterhöhe ableiten kann.
+    this.svg.style.setProperty("--board-ratio", String(w / h));
 
     const cx = this._ox;
     const cy = 5 * this.hexSize + this._oy;
