@@ -1,4 +1,4 @@
-# trischach — Status (Stand: 2026-12-10)
+# trischach — Status (Stand: 2026-12-22)
 
 Kurze Ist-Seite des Repos `bumblei3/trischach`. Wie es dazu kam (Ursachen,
 Messungen, Verifikation jeder Runde): [`docs/HISTORY.md`](docs/HISTORY.md).
@@ -11,10 +11,10 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate       | Befehl                        | Ergebnis                                     | Gemessen           |
 | ---------- | ----------------------------- | -------------------------------------------- | ------------------ |
-| Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-10  |
-| Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-10  |
-| Unit-Tests | `npm test`                    | **1116/1116** (67 Files)                     | lokal, 2026-12-10  |
-| E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-10  |
+| Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22  |
+| Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22  |
+| Unit-Tests | `npm test`                    | **1116/1116** (67 Files)                     | lokal, 2026-12-22  |
+| E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22  |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10  |
 | Build      | `npm run build`               | grün; main.js 24,0 KB, Start-JS 50,7 KB      | gzip, 2026-12-10   |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | `8394b4b`, v1.10.0 |
@@ -31,7 +31,7 @@ kein `localStorage` bereit, 90 Unit-Tests werden fälschlich rot. Ohne nvm:
 | v1.9.1      | Matt-Puzzles spielbar, Neustart beendet Replay                | 2026-12-08              |
 | **v1.10.0** | „Zweisprachig“: i18n-Stufen 1–4, Matt-Brett per Tastatur/Maus | **2026-12-10, aktuell** |
 
-Seit v1.10.0 auf `main`: nichts außer dieser Doku. base3 zeigt v1.10.0.
+Seit v1.10.0 auf `main`: nur Doku, Dev-Pakete, Dependabot-Fix und Aufräumen. base3 zeigt v1.10.0.
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ Seit v1.10.0 auf `main`: nichts außer dieser Doku. base3 zeigt v1.10.0.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Dependabot-Konfiguration repariert (#218), Altlasten entfernt.
 - 2026-12-10: v1.10.0 getaggt; base3 nachgezogen. STATUS auf eine Seite,
   Historie nach `docs/HISTORY.md`.
 - 2026-12-10: i18n Stufe 4 — Menüs, Tutorial, Puzzles, Analyse und

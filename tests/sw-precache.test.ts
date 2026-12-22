@@ -70,7 +70,7 @@ describe("buildPrecacheList", () => {
   test("ignores source maps and non-SVG icon files, dedupes", () => {
     const list = buildPrecacheList(
       ["main.js", "main.js", "main.js.map"],
-      ["icon-192.svg", "generate-icons.js"],
+      ["icon-192.svg", "generate-icons.cjs"],
     );
     expect(list.filter((e) => e === "./main.js")).toHaveLength(1);
     expect(list.some((e) => e.includes(".map"))).toBe(false);

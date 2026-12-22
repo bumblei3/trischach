@@ -7,6 +7,25 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Dependabot repariert, aufgeräumt
+
+- **Dependabot (#218):** `update-type` unter `allow` ist kein gültiger
+  Schlüssel. GitHub verwarf deshalb seit dem 2026-06-14 jede neue Fassung der
+  `dependabot.yml` und nutzte die letzte gültige weiter. Major-Sperre und
+  Gruppierung (#211) waren nie aktiv. Beleg: Das Job-Log vom 2026-12-21 kennt
+  nur die alte Gruppe `major-updates`. Die fehlenden Labels `dependencies` und
+  `npm` sind angelegt.
+- **Entfernt:** `icons/generate-icons.js` (identisch mit der `.cjs`, unter
+  `"type": "module"` nicht lauffähig), `.eslintrc.json` (aktiv ist
+  `eslint.config.js`), `tournament-results.json` (Turnier vom 2026-06-13, ohne
+  Verweis), `vite-node` (unbenutzt).
+- **CI:** `npm audit` erzeugt bei Funden jetzt eine sichtbare Warnung, statt
+  still zu bestehen. Es blockiert weiterhin nicht.
+- **Behalten:** `opening-book.json`, laut Metadaten die Quelle von
+  `opening-book.compiled.json`.
+- **Verifikation:** Node 24, Unit 1116/1116, E2E 49/49, Typecheck, Lint und
+  Build grün.
+
 ## Bis 2026-12-10 (ehemals STATUS.md)
 
 `main` enthält seit `v1.6.0` (2026-08-24) **182 Commits** und ist als `v1.10.0` auf GitHub
