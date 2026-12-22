@@ -59,7 +59,6 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "settings-title": { de: "⚙️ Einstellungen", en: "⚙️ Settings" },
   "tutorial-replay-btn": { de: "❓ Nochmal anzeigen", en: "❓ Show again" },
   "tab-general": { de: "Allgemein", en: "General" },
-  "tab-learning": { de: "Lernen", en: "Learning" },
   "tab-opening-book": { de: "Eröffnungsbuch", en: "Opening book" },
   "group-game-heading": { de: "Spiel", en: "Game" },
   "rps-setting-label": {
@@ -90,26 +89,6 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Automatische Damen-Umwandlung",
     en: "Automatic queen promotion",
   },
-  "group-learning-heading": { de: "Lernen", en: "Learning" },
-  "learning-desc": {
-    de: "Führt viele KI-Selbstspiele durch, um das Eröffnungsbuch durch Erfahrung zu verbessern. Die gelernten Gewichte bleiben in diesem Browser und werden beim nächsten Spielstart geladen.",
-    en: "Runs many AI self-play games to improve the opening book through experience. The learned weights stay in this browser and are loaded on the next game start.",
-  },
-  "ab-games-setting-label": { de: "Anzahl Spiele", en: "Number of games" },
-  "ab-depth-setting-label": { de: "KI-Tiefe", en: "AI depth" },
-  "ab-max-moves-setting-label": {
-    de: "Max. Züge pro Spiel",
-    en: "Max. moves per game",
-  },
-  "ab-personalities-setting-label": {
-    de: "Persönlichkeiten (Mehrfachauswahl)",
-    en: "Personalities (multiple choice)",
-  },
-  "run-auto-battle-learning": {
-    de: "🚀 Lernen starten",
-    en: "🚀 Start learning",
-  },
-  "resume-auto-battle-learning": { de: "▶️ Fortsetzen", en: "▶️ Resume" },
   "group-opening-book-heading": { de: "Eröffnungsbuch", en: "Opening book" },
   "ob-desc": {
     de: "Zeigt das geladene Eröffnungsbuch und die Gewichte aus den Selbstspielen.",
@@ -717,57 +696,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Hits a {faction} piece that you beat in the rock-paper-scissors cycle (advantage).",
   },
 
-  // Learning (settings) and opening book
-  learnPickPersonality: {
-    de: "⚠️ Bitte mindestens eine Persönlichkeit wählen!",
-    en: "⚠️ Please select at least one personality!",
-  },
-  learnInitializing: { de: "Initialisiere...", en: "Initializing..." },
-  learnProgress: {
-    de: "Spiel {n} / {total} ({pct}%)",
-    en: "Game {n} / {total} ({pct}%)",
-  },
-  learnDone: {
-    de: "✅ Fertig! {games} Spiele gespielt.",
-    en: "✅ Done! {games} games played.",
-  },
-  learnResumedDone: {
-    de: "✅ Fortgesetzt & abgeschlossen! {games} Spiele insgesamt.",
-    en: "✅ Resumed & finished! {games} games in total.",
-  },
-  learnStatsLine: {
-    de: "🔥 Feuer: {fire} | 🌊 Wasser: {water} | 🌿 Natur: {nature} | 🤝 Unentschieden: {draws}",
-    en: "🔥 Fire: {fire} | 🌊 Water: {water} | 🌿 Nature: {nature} | 🤝 Draws: {draws}",
-  },
-  learnPositions: {
-    de: "📚 Gelernte Positionen: {n}",
-    en: "📚 Learned positions: {n}",
-  },
-  learnSaved: {
-    de: "💾 In diesem Browser gespeichert. Beim nächsten Spielstart aktiv.",
-    en: "💾 Saved in this browser. Active from the next game start.",
-  },
-  learnToastDone: {
-    de: "✅ Lernen abgeschlossen ({games} Spiele)",
-    en: "✅ Learning finished ({games} games)",
-  },
-  learnToastResumed: {
-    de: "✅ Lernen fortgesetzt und abgeschlossen ({games} Spiele)",
-    en: "✅ Learning resumed and finished ({games} games)",
-  },
-  learnFailed: { de: "❌ Lernen fehlgeschlagen", en: "❌ Learning failed" },
-  learnResumeFailed: {
-    de: "❌ Fortsetzen fehlgeschlagen",
-    en: "❌ Resume failed",
-  },
-  learnNothingToResume: {
-    de: "⚠️ Nichts zum Fortsetzen gefunden",
-    en: "⚠️ Nothing to resume",
-  },
-  learnNoPersonalities: {
-    de: "⚠️ Keine Persönlichkeiten konfiguriert!",
-    en: "⚠️ No personalities configured!",
-  },
+  // Opening book
   bookLoading: {
     de: "🔄 Lade das Eröffnungsbuch…",
     en: "🔄 Loading the opening book…",

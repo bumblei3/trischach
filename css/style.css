@@ -2112,34 +2112,6 @@ input:checked + .slider:before {
   color: var(--water);
 }
 
-.personality-checkboxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.checkbox-label:hover {
-  border-color: var(--water);
-  background: var(--surface);
-}
-.checkbox-label input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--water);
-}
-
 .btn-primary {
   width: 100%;
   padding: 0.875rem 1.5rem;
@@ -2160,44 +2132,6 @@ input:checked + .slider:before {
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.progress-container {
-  width: 100%;
-  margin-top: 0.5rem;
-}
-.progress-bar {
-  height: 8px;
-  background: var(--bg);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--water), var(--nature));
-  border-radius: 4px;
-  transition: width 0.3s ease;
-}
-#ab-progress-text {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text-dim);
-  text-align: center;
-}
-
-.result-text {
-  width: 100%;
-  padding: 1rem;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 0.85rem;
-  color: var(--text);
-  white-space: pre-wrap;
-  font-family: monospace;
-  min-height: 60px;
 }
 
 /* Opening Book Stats */
@@ -2327,14 +2261,6 @@ input:checked + .slider:before {
   .slider-with-value {
     width: 100%;
     max-width: none;
-  }
-  .personality-checkboxes {
-    gap: 0.5rem;
-  }
-  .checkbox-label {
-    flex: 1;
-    min-width: 140px;
-    justify-content: center;
   }
 }
 

@@ -62,7 +62,6 @@ import {
 } from "./tutorial.ts";
 import { loadRpsPuzzleModule } from "./rps-puzzle-loader.ts";
 import { createPuzzleMode } from "./puzzle-mode.ts";
-import { initAutoBattleLearning } from "./auto-battle-learning.ts";
 import { initOpeningBookTab } from "./opening-book-tab.ts";
 import { initReplayControls } from "./replay-controls.ts";
 import { createStatsFeedback } from "./stats-feedback.ts";
@@ -108,11 +107,6 @@ interface GameSettings {
   animationsEnabled?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
-  // Auto-Battle Learning settings
-  abGames?: number;
-  abDepth?: number;
-  abMaxMoves?: number;
-  abPersonalities?: string[];
 }
 
 const DEFAULT_SETTINGS: GameSettings = {
@@ -124,10 +118,6 @@ const DEFAULT_SETTINGS: GameSettings = {
   aiPersonality: "balanced",
   autoQueen: false,
   animationsEnabled: true,
-  abGames: 100,
-  abDepth: 4,
-  abMaxMoves: 300,
-  abPersonalities: ["balanced", "aggressive", "defensive", "tactical"],
 };
 
 function depthName(depth: number): string {
@@ -192,20 +182,6 @@ function sanitizeSettings(raw: Partial<GameSettings>): GameSettings {
   }
   if (typeof merged.animationsEnabled !== "boolean") {
     merged.animationsEnabled = DEFAULT_SETTINGS.animationsEnabled;
-  }
-
-  for (const key of ["abGames", "abDepth", "abMaxMoves"] as const) {
-    const n = Number(merged[key]);
-    merged[key] = Number.isFinite(n) && n > 0 ? n : DEFAULT_SETTINGS[key];
-  }
-  if (Array.isArray(merged.abPersonalities)) {
-    const valid = merged.abPersonalities.filter((p) =>
-      (PERSONALITY_KEYS as string[]).includes(p),
-    );
-    merged.abPersonalities =
-      valid.length > 0 ? valid : [...DEFAULT_SETTINGS.abPersonalities!];
-  } else {
-    merged.abPersonalities = [...DEFAULT_SETTINGS.abPersonalities!];
   }
 
   return merged;
@@ -2284,48 +2260,6 @@ function initEventListeners(): void {
     ) as HTMLInputElement;
     if (autoQueenCheckbox)
       autoQueenCheckbox.checked = settings.autoQueen ?? false;
-    const abGames = document.getElementById("ab-games") as HTMLInputElement;
-    const abGamesValue = document.getElementById(
-      "ab-games-value",
-    ) as HTMLElement;
-    if (abGames) {
-      abGames.value = String(settings.abGames ?? 100);
-      if (abGamesValue)
-        abGamesValue.textContent = String(settings.abGames ?? 100);
-    }
-    const abDepth = document.getElementById("ab-depth") as HTMLInputElement;
-    const abDepthValue = document.getElementById(
-      "ab-depth-value",
-    ) as HTMLElement;
-    if (abDepth) {
-      abDepth.value = String(settings.abDepth ?? 4);
-      if (abDepthValue)
-        abDepthValue.textContent = String(settings.abDepth ?? 4);
-    }
-    const abMaxMoves = document.getElementById(
-      "ab-max-moves",
-    ) as HTMLInputElement;
-    const abMaxMovesValue = document.getElementById(
-      "ab-max-moves-value",
-    ) as HTMLElement;
-    if (abMaxMoves) {
-      abMaxMoves.value = String(settings.abMaxMoves ?? 300);
-      if (abMaxMovesValue)
-        abMaxMovesValue.textContent = String(settings.abMaxMoves ?? 300);
-    }
-    // Personality checkboxes
-    const personalities = settings.abPersonalities ?? [
-      "balanced",
-      "aggressive",
-      "defensive",
-      "tactical",
-    ];
-    document
-      .querySelectorAll(".personality-checkboxes input[type=checkbox]")
-      .forEach((cb) => {
-        const checkbox = cb as HTMLInputElement;
-        checkbox.checked = personalities.includes(checkbox.value);
-      });
   });
 
   settingsCloseBtn?.addEventListener("click", () => {
@@ -2362,49 +2296,6 @@ function initEventListeners(): void {
     });
   });
 
-  // Slider value displays
-  const abGames = document.getElementById("ab-games") as HTMLInputElement;
-  const abGamesValue = document.getElementById("ab-games-value") as HTMLElement;
-  abGames?.addEventListener("input", (e: Event) => {
-    const val = (e.target as HTMLInputElement).value;
-    if (abGamesValue) abGamesValue.textContent = val;
-    saveSettings({ ...loadSettings(), abGames: parseInt(val) });
-  });
-
-  const abDepth = document.getElementById("ab-depth") as HTMLInputElement;
-  const abDepthValue = document.getElementById("ab-depth-value") as HTMLElement;
-  abDepth?.addEventListener("input", (e: Event) => {
-    const val = (e.target as HTMLInputElement).value;
-    if (abDepthValue) abDepthValue.textContent = val;
-    saveSettings({ ...loadSettings(), abDepth: parseInt(val) });
-  });
-
-  const abMaxMoves = document.getElementById(
-    "ab-max-moves",
-  ) as HTMLInputElement;
-  const abMaxMovesValue = document.getElementById(
-    "ab-max-moves-value",
-  ) as HTMLElement;
-  abMaxMoves?.addEventListener("input", (e: Event) => {
-    const val = (e.target as HTMLInputElement).value;
-    if (abMaxMovesValue) abMaxMovesValue.textContent = val;
-    saveSettings({ ...loadSettings(), abMaxMoves: parseInt(val) });
-  });
-
-  // Personality checkboxes
-  document
-    .querySelectorAll(".personality-checkboxes input[type=checkbox]")
-    .forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const selected = Array.from(
-          document.querySelectorAll(
-            ".personality-checkboxes input[type=checkbox]:checked",
-          ),
-        ).map((c) => (c as HTMLInputElement).value);
-        saveSettings({ ...loadSettings(), abPersonalities: selected });
-      });
-    });
-
   // Global keyboard shortcuts (when not in input/select)
   document.addEventListener("keydown", (e: KeyboardEvent) => {
     if (
@@ -2436,7 +2327,6 @@ function initEventListeners(): void {
     }
   });
 
-  initAutoBattleLearning(loadSettings);
   const { loadOpeningBookStats } = initOpeningBookTab();
 
   // Dark Mode Toggle — storage access is guarded like everywhere else in
