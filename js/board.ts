@@ -549,12 +549,40 @@ export class BoardRenderer {
       const e = this.hexElements.get(key);
       if (e) e.polygon.classList.add("highlight-last-move");
     }
+    this._drawMoveTrail(from, to);
+  }
+
+  /** Line from the start to the target hex of the last move, below the pieces. */
+  private _drawMoveTrail(
+    from: Hex | string | undefined,
+    to: Hex | string | undefined,
+  ): void {
+    const center = (h: Hex | string | undefined) => {
+      const key = typeof h === "string" ? h : h?.key;
+      const cell = key ? this.hexElements.get(key)?.cell : undefined;
+      return cell ? hexToPixel(cell.hex, this.hexSize) : null;
+    };
+    const a = center(from);
+    const b = center(to);
+    if (!a || !b || !this.boardGroup) return;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.classList.add("last-move-trail");
+    line.setAttribute("x1", String(a.x));
+    line.setAttribute("y1", String(a.y));
+    line.setAttribute("x2", String(b.x));
+    line.setAttribute("y2", String(b.y));
+    line.setAttribute("aria-hidden", "true");
+    const firstPiece = this.boardGroup.querySelector(".piece");
+    this.boardGroup.insertBefore(line, firstPiece);
   }
 
   public clearLastMove(): void {
     for (const [, e] of this.hexElements) {
       e.polygon.classList.remove("highlight-last-move");
     }
+    this.boardGroup
+      ?.querySelectorAll(".last-move-trail")
+      .forEach((line) => line.remove());
   }
 
   /**
@@ -583,7 +611,32 @@ export class BoardRenderer {
     }
   }
 
+  /** Lets a piece group glide between two hexes (CSS animation). */
+  private _slide(element: SVGElement, from: Hex, to: Hex): void {
+    const a = hexToPixel(from, this.hexSize);
+    const b = hexToPixel(to, this.hexSize);
+    element.style.setProperty("--from-x", `${a.x}px`);
+    element.style.setProperty("--from-y", `${a.y}px`);
+    element.style.setProperty("--to-x", `${b.x}px`);
+    element.style.setProperty("--to-y", `${b.y}px`);
+    element.classList.add("piece-slide");
+  }
+
+  /**
+   * Shows an attacker moving onto its target before the combat is resolved.
+   * Only the drawing moves; the next renderPiece puts everything right.
+   */
+  public slideAttacker(id: string, to: Hex): void {
+    const entry = this.pieceElements.get(id);
+    const from = entry && this.hexElements.get(entry.hexKey)?.cell.hex;
+    if (!entry || !from) return;
+    this.boardGroup?.appendChild(entry.element); // draw above the defender
+    this._slide(entry.element, from, to);
+  }
+
   public renderPiece(piece: Piece): void {
+    const oldKey = this.pieceElements.get(piece.id)?.hexKey;
+    const oldHex = oldKey ? this.hexElements.get(oldKey)?.cell.hex : undefined;
     this.removePiece(piece.id);
     const px = hexToPixel(piece.pos, this.hexSize);
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -593,6 +646,9 @@ export class BoardRenderer {
     g.setAttribute("aria-hidden", "true");
     g.dataset.pieceId = piece.id;
     g.setAttribute("transform", `translate(${px.x},${px.y})`);
+    if (oldHex && !oldHex.equals(piece.pos)) {
+      this._slide(g, oldHex, piece.pos);
+    }
     const circ = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "circle",

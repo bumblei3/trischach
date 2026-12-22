@@ -751,6 +751,9 @@ async function playSoloMove(): Promise<void> {
     const faction = game.currentFaction;
     const historyBefore = game.moveHistory.length;
     const move = await requestEngineMove(game, faction);
+    // Two engine moves in a row would overlap: let the last slide finish.
+    const wait = lastSoloMoveAt + MOVE_PAUSE_MS - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     if (gen !== soloGeneration) return;
     if (
       autoBattleActive ||
@@ -779,6 +782,7 @@ async function playSoloMove(): Promise<void> {
       return;
     }
     soloGaveUp = false;
+    lastSoloMoveAt = Date.now();
     const played = result.piece;
     if (result.action === "combat") {
       addToLog(result);
@@ -813,6 +817,8 @@ let autoBattleActive = false;
 let humanFaction: Faction | null = null;
 let soloGeneration = 0;
 let aiMoveInFlight = false;
+/** When the solo opponent last moved, to space out two engine moves. */
+let lastSoloMoveAt = 0;
 /** Stops a failed engine search from immediately scheduling itself again. */
 let soloGaveUp = false;
 
@@ -1468,7 +1474,12 @@ function hideContextMenu(): void {
 
 // ─── Auto-Battle ────────────────────────────────────────────────────
 
-function triggerAutoMove(): void {
+/** Pause after an engine move, so that the slide (0.6 s) can be followed. */
+const MOVE_PAUSE_MS = 1000;
+/** The combat box appears after the attacker's slide (delay in style.css). */
+const COMBAT_REVEAL_MS = 700;
+
+function triggerAutoMove(delay = 400): void {
   if (autoBattleTimer) clearTimeout(autoBattleTimer);
   autoBattleTimer = setTimeout(async () => {
     if (!autoBattleActive || game.state === "game_over") return;
@@ -1552,11 +1563,11 @@ function triggerAutoMove(): void {
           }
           updateUI();
 
-          triggerAutoMove();
+          triggerAutoMove(MOVE_PAUSE_MS);
         } else {
           updateUI();
 
-          triggerAutoMove();
+          triggerAutoMove(MOVE_PAUSE_MS);
         }
       } else if (result && result.action === "combat") {
         addToLog(result);
@@ -1593,7 +1604,7 @@ function triggerAutoMove(): void {
         triggerAutoMove();
       }
     }
-  }, 400);
+  }, delay);
 }
 
 // ─── Combat Overlay ─────────────────────────────────────────────────
@@ -1611,6 +1622,10 @@ function showCombat(result: GameResult): void {
   const rps = result.rpsResult;
 
   sounds.playCombat();
+  if (result.to instanceof Hex) {
+    renderer.slideAttacker(piece.id, result.to);
+    renderer.highlightLastMove(result.from, result.to);
+  }
 
   if (!combatOverlay) return; // Overlay missing (e.g. headless) — nothing to render
   combatOverlay.innerHTML = `
@@ -1647,7 +1662,12 @@ function showCombat(result: GameResult): void {
       ${autoBattleActive && !result.gameOver ? `<button id="stop-auto-combat" class="combat-stop-btn">${t("autoBattleStop")}</button>` : ""}
     </div>
   `;
-  if (combatOverlay) combatOverlay.classList.add("visible");
+  // Auto-battle captures a lot: keep the board in view, except for the result.
+  combatOverlay.classList.toggle(
+    "compact",
+    autoBattleActive && !result.gameOver,
+  );
+  combatOverlay.classList.add("visible");
 
   const stopBtn = document.getElementById("stop-auto-combat");
   if (stopBtn) {
@@ -1717,7 +1737,7 @@ function showCombat(result: GameResult): void {
     } else if (autoBattleActive) {
       triggerAutoMove();
     }
-  }, 2200);
+  }, COMBAT_REVEAL_MS + 2200);
 }
 
 // ─── Promotion Overlay ──────────────────────────────────────────────

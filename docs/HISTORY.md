@@ -21,6 +21,19 @@ Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
   seine Beute ausschaltet, steht danach immer seinem Jäger gegenüber; der erste
   Königsfang wäre praktisch eine Niederlage.
 
+## 2026-12-22 — Züge sichtbar gemacht
+
+Rückmeldung aus dem Spiel: Bei „Automatisch“ war nicht zu sehen, wie sich die
+Figuren bewegen. Sie sprangen, der nächste Zug kam nach 0,4 s, und beim Schlagen
+lag das Kampffenster sofort über dem Brett.
+
+- `renderPiece` lässt eine Figur vom alten Feld gleiten (CSS, 0,6 s).
+  `slideAttacker` zeigt den Angriff, bevor der Kampf aufgelöst wird.
+- Letzter Zug mit Verbindungslinie und kräftigerer Markierung.
+- 1 s Pause nach KI-Zügen, auch zwischen den beiden Gegnern im Solo-Spiel.
+- Kampffenster nach 0,7 s, bei „Automatisch“ als Leiste unten.
+- „Animationen aus“ und reduzierte Bewegung schalten das Gleiten ab.
+
 ## 2026-12-22 — Solo-Gegner kennt den Partieverlauf
 
 - **Fehler:** Der Worker bekam die Partie ohne Zug- und Stellungsverlauf. Der
