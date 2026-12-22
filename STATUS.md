@@ -13,11 +13,11 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1020/1020** (71 Files)                     | lokal, 2026-12-22 |
-| E2E        | `npm run test:e2e`            | **62/62**                                    | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1022/1022** (71 Files)                     | lokal, 2026-12-22 |
+| E2E        | `npm run test:e2e`            | **64/64**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.15.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.16.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
@@ -27,8 +27,8 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 | Version     | Inhalt                                                   | Stand                   |
 | ----------- | -------------------------------------------------------- | ----------------------- |
-| v1.14.0     | Schonfrist ohne Schach, Spielstart gegen die KI sichtbar | 2026-12-22              |
-| **v1.15.0** | Umwandlung am ganzen Rand, ruhigeres Brett, heller Modus | **2026-12-22, aktuell** |
+| v1.15.0     | Umwandlung am ganzen Rand, ruhigeres Brett, heller Modus | 2026-12-22              |
+| **v1.16.0** | Keine hängenden Partien nach Matt, eindeutige Puzzles    | **2026-12-22, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: v1.16.0 veröffentlicht.
 - 2026-12-22: Toter Code entfernt, der Compiler meldet jetzt Ungenutztes.
 - 2026-12-22: Übersehenes Matt behoben, KI zählt Bauern bis zum nächsten Rand.
 - 2026-12-22: v1.15.0 veröffentlicht.
