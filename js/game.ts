@@ -67,6 +67,7 @@ export class Game {
   public rpsEnabled = true;
   /** Replay from before v1.13: old water setup and nature promotion edge. */
   public legacyRules = false;
+  public startingFaction: Faction = FACTION.FIRE;
   public capturedPieces: Record<Faction, Piece[]> = {
     [FACTION.FIRE]: [] as Piece[],
     [FACTION.WATER]: [] as Piece[],
@@ -87,12 +88,16 @@ export class Game {
     return FACTION_COLORS[this.currentFaction].name;
   }
 
-  init(boardCells: Map<string, Cell>): void {
+  init(
+    boardCells: Map<string, Cell>,
+    startingFaction: Faction = FACTION.FIRE,
+  ): void {
     this.boardCells = boardCells;
     this.pieces = createInitialPieces();
     this.legacyRules = false;
-    this.currentFactionIdx = 0;
-    this.currentFaction = TURN_ORDER[0] as Faction;
+    this.startingFaction = startingFaction;
+    this.currentFactionIdx = TURN_ORDER.indexOf(startingFaction);
+    this.currentFaction = startingFaction;
     this.state = GAME_STATE.SELECT_PIECE;
     this.eliminatedFactions.clear();
     this.moveHistory = [];

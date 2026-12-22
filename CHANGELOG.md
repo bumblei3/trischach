@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Startspieler wechselt:** Jede neue Partie beginnt die nächste Fraktion, erst Feuer,
+  dann Wasser, dann Natur. Wer als Zweiter zieht, hat einen kleinen Vorteil, und den
+  bekommt so jeder gleich oft.
 - **Faire Aufstellung:** Bei Wasser standen König und Dame spiegelverkehrt. Jetzt
   stehen alle drei gleich. Zwischen gleich starken Gegnern gewinnt Feuer dadurch rund
   ein Drittel der Partien statt 21 %. Ältere gespeicherte Partien starten weiter mit

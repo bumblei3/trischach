@@ -135,6 +135,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/game-stats.ts`: Lokale Spielstatistiken (localStorage)
 - `js/game-feedback.ts`: Feedback-Kanal (vorgefülltes GitHub-Issue)
 - `js/tutorial.ts`: Erst-Run-Tutorial
+- `js/starting-faction.ts`: Startspieler wechselt mit jeder Partie
 - `js/skins.ts`: Brett-Skins
 - `js/sounds.ts`: Audio Engine (Web Audio API, synthetisch)
 - `js/pwa.ts`: Service-Worker-Registrierung, Install-Prompt-Flow

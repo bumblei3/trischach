@@ -122,6 +122,6 @@ test.describe("Move-log jump to replay", () => {
     // soloUiBlocked while visible).
     await page.click("#restart-btn");
     await expect(page.locator("#replay-controls")).toBeHidden();
-    await expect(page.locator("#turn-indicator")).toContainText("Feuer");
+    await expect(page.locator("#turn-indicator")).toContainText("Wasser");
   });
 });

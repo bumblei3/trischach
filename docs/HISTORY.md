@@ -7,6 +7,14 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Startspieler wechselt
+
+Mit der fairen Aufstellung bleibt die Zugfolge: Der Zweite gewinnt 38 % der Partien, der
+Erste 30 %, der Dritte 31 % (1025 Partien, ±3). Bei festem Start mit Feuer war das immer
+Wasser. `js/starting-faction.ts` merkt sich den nächsten Starter im Browser, sobald eine
+Partie läuft; ein Neustart ohne Zug ändert nichts. Partien speichern ihn als `[Start]`,
+ohne Angabe beginnt Feuer.
+
 ## 2026-12-22 — Wiedergabe exakt, Balken gedrittelt
 
 Die Partienotation nannte nur das Zielfeld. Beim Laden und bei jedem Klick in den
