@@ -17,7 +17,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | E2E        | `npm run test:e2e`            | **55/55**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.11.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.12.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
@@ -25,10 +25,10 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Release-Linie
 
-| Version     | Inhalt                                                         | Stand                   |
-| ----------- | -------------------------------------------------------------- | ----------------------- |
-| v1.10.1     | Solo-Gegner bleibt im Endspiel nicht stehen, Lernlauf entfernt | 2026-12-22              |
-| **v1.11.0** | Züge gleiten, Matt-Regel korrigiert, 169 Puzzles               | **2026-12-22, aktuell** |
+| Version     | Inhalt                                                          | Stand                   |
+| ----------- | --------------------------------------------------------------- | ----------------------- |
+| v1.11.0     | Züge gleiten, Matt-Regel korrigiert, 169 Puzzles                | 2026-12-22              |
+| **v1.12.0** | Alles auf einen Blick, gleiche Umwandlung für alle, 166 Puzzles | **2026-12-22, aktuell** |
 
 ## Engine — geparkt
 
@@ -59,8 +59,10 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 ## Erledigt (jüngste Runden)
 
 - 2026-12-22: Wiedergabe zeigt exakt die gespielte Partie, Balken gedrittelt.
-- 2026-12-22: Aufstellung und Umwandlung für alle gleich, Eröffnungsbuch entfernt.
-- 2026-12-22: Brett und Knöpfe passen ohne Scrollen ins Fenster.
+- 2026-12-22: Aufstellung für alle gleich, Eröffnungsbuch entfernt.
+- 2026-12-22: v1.12.0 veröffentlicht.
+- 2026-12-22: Brett und Knöpfe passen ohne Scrollen, Umwandlung für alle gleich.
+- 2026-12-22: CI installiert den Browser in Sekunden statt Minuten, Cache verkleinert.
 - 2026-12-22: v1.11.0 veröffentlicht.
 - 2026-12-22: Toten Code und Push-Attrappen entfernt.
 - 2026-12-22: Matt-Regel geklärt, der König darf nicht mehr in den eigenen Tod ziehen.

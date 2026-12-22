@@ -15,7 +15,7 @@
  */
 
 export const REPLAY_VERSION = "1.1";
-/** Before v1.12: water's back row mirrored, nature promoted on q === 2. */
+/** Before v1.13: water's back row mirrored, nature promoted on q === 2. */
 const LEGACY_REPLAY_VERSION = "1.0";
 
 import { Hex } from "./hex.ts";

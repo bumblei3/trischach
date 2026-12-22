@@ -65,7 +65,7 @@ export class Game {
 
   public boardCells: Map<string, Cell> | null = null;
   public rpsEnabled = true;
-  /** Replay from before v1.12: old water setup and nature promotion edge. */
+  /** Replay from before v1.13: old water setup and nature promotion edge. */
   public legacyRules = false;
   public capturedPieces: Record<Faction, Piece[]> = {
     [FACTION.FIRE]: [] as Piece[],
