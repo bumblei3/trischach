@@ -20,12 +20,13 @@ Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 - **Messung:** gleich stark. Neu gegen alt, Weg wie im Browser (serialisiert, ohne
   Buch), 3 bis 9 Zufallszüge, Tiefe 3, 250 ms:
 
-| Besetzung            | entschiedene Partien | gewinnt |
-| -------------------- | -------------------- | ------- |
-| 1× neu gegen 2× alt  | 648                  | 33,2 %  |
-| 1× alt gegen 2× neu  | 648                  | 33,2 %  |
+| Besetzung           | entschiedene Partien | gewinnt |
+| ------------------- | -------------------- | ------- |
+| 1× neu gegen 2× alt | 648                  | 33,2 %  |
+| 1× alt gegen 2× neu | 648                  | 33,2 %  |
 
-  Gleich stark wären 33,3 %, die Unsicherheit liegt bei rund ±3,6 Punkten.
+Gleich stark wären 33,3 %, die Unsicherheit liegt bei rund ±3,6 Punkten.
+
 - **Feuer gewinnt seltener,** mit alter wie neuer Bewertung: Spielen drei gleiche
   Gegner, holt Feuer rund ein Sechstel der entschiedenen Partien. Ursache offen.
 - **Nicht geändert:** Naturbauern wandeln schon auf `q === 2` um und brauchen dafür
