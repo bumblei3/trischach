@@ -17,17 +17,17 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | E2E        | `npm run test:e2e`            | **65/65**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.16.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.17.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                                   | Stand                   |
-| ----------- | -------------------------------------------------------- | ----------------------- |
-| v1.15.0     | Umwandlung am ganzen Rand, ruhigeres Brett, heller Modus | 2026-12-22              |
-| **v1.16.0** | Keine hängenden Partien nach Matt, eindeutige Puzzles    | **2026-12-22, aktuell** |
+| Version     | Inhalt                                                | Stand                   |
+| ----------- | ----------------------------------------------------- | ----------------------- |
+| v1.16.0     | Keine hängenden Partien nach Matt, eindeutige Puzzles | 2026-12-22              |
+| **v1.17.0** | Matt-Warnung: gefährliche Zielfelder sind gestrichelt | **2026-12-22, aktuell** |
 
 ## Engine — geparkt
 
@@ -57,6 +57,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: v1.17.0 veröffentlicht.
 - 2026-12-22: Matt-Warnung, gefährliche Zielfelder sind gestrichelt.
 - 2026-12-22: v1.16.0 veröffentlicht.
 - 2026-12-22: Toter Code entfernt, der Compiler meldet jetzt Ungenutztes.
