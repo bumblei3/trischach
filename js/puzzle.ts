@@ -6,15 +6,7 @@
 import { Game, GAME_STATE, GameState } from "./game.ts";
 import { Hex } from "./hex.ts";
 import { generateBoard } from "./board.ts";
-import type { IGame, Piece, Faction, PieceType, Cell } from "./types.ts";
-import {
-  calculateBestMove,
-  getAIDepth,
-  getPersonality,
-  setAIDepth,
-  setAIPersonality,
-} from "./ai.ts";
-import { isKingdomCheck } from "./game-check.ts";
+import type { Piece, Faction, PieceType, Cell } from "./types.ts";
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -292,7 +284,7 @@ export function loadPuzzle(puzzle: Puzzle): void {
 }
 
 export function makePuzzleMove(
-  game: Game,
+  _game: Game,
   pieceId: string,
   target: Hex,
 ): { correct: boolean; expectedMove?: PuzzleMove; gameOver: boolean } {

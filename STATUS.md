@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1021/1021** (70 Files)                     | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1020/1020** (71 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **62/62**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
@@ -58,6 +58,8 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Toter Code entfernt, der Compiler meldet jetzt Ungenutztes.
+- 2026-12-22: Übersehenes Matt behoben, KI zählt Bauern bis zum nächsten Rand.
 - 2026-12-22: v1.15.0 veröffentlicht.
 - 2026-12-22: Bauern wandeln sich am ganzen Brettrand um.
 - 2026-12-22: Ruhigeres Brett, heller Modus, Partieende richtig angezeigt.

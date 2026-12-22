@@ -46,7 +46,6 @@ import {
   PROBCUT_MARGIN,
   setAIDepth,
   quickSee,
-  see,
   getSeeValue,
   evaluateBoard,
   getAllActions,
@@ -411,28 +410,9 @@ describe("ai-core: calculateTimeBudget", () => {
   });
 });
 
-// ─── SEE / quickSee ────────────────────────────────────────────────
+// ─── quickSee ──────────────────────────────────────────────────────
 
-describe("ai-core: SEE edges", () => {
-  test("unknown attacker type stops the recapture loop at the victim value", () => {
-    const g = startGame();
-    const victim = piece(PIECE_TYPE.PAWN, FACTION.WATER, 1, 0);
-    const ghost = { type: "bogus-type" } as unknown as Piece;
-    // score = pawn value * 10; recapture value of the ghost type is 0 -> break.
-    expect(
-      see(g, ghost, victim, FACTION.FIRE, FACTION.WATER, "advantage"),
-    ).toBe(getSeeValue("pawn") * 10);
-  });
-
-  test("RPS-disadvantaged SEE is minus ten times the attacker value", () => {
-    const g = startGame();
-    const attacker = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, 0);
-    const victim = piece(PIECE_TYPE.QUEEN, FACTION.WATER, 1, 0);
-    expect(
-      see(g, attacker, victim, FACTION.FIRE, FACTION.WATER, "disadvantage"),
-    ).toBe(-getSeeValue("pawn") * 10);
-  });
-
+describe("ai-core: quickSee edges", () => {
   test("quickSee: neutral same-faction, disadvantage, advantage, non-attack", () => {
     const g = startGame(); // rpsEnabled defaults to true
     const firePawn = g.pieces.find(

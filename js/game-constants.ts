@@ -1,4 +1,4 @@
-import type { GameState, GameResult } from "./types.ts";
+import type { GameState } from "./types.ts";
 import {
   isKingdomCheck,
   legalMoveCheck,

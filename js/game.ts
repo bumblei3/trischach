@@ -24,7 +24,7 @@ import type {
   AISnapshot,
   IGame,
 } from "./types.ts";
-import { GAME_STATE, PROMOTION_CHOICES } from "./game-constants.ts";
+import { GAME_STATE } from "./game-constants.ts";
 
 // Re-export for backwards compatibility
 export {

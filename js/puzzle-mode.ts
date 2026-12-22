@@ -30,7 +30,6 @@ export function createPuzzleMode({ puzzleOverlay, addToLog }: PuzzleModeDeps): {
 } {
   let puzzleGame: Game | null = null;
   let puzzleRenderer: BoardRenderer | null = null;
-  let puzzleBoardGroup: SVGGElement | null = null;
   let puzzleTimerInterval: ReturnType<typeof setInterval> | null = null;
   let puzzleStartTime: number = 0;
 
@@ -398,9 +397,6 @@ export function createPuzzleMode({ puzzleOverlay, addToLog }: PuzzleModeDeps): {
       activatePuzzleHex(testGame, hex);
     };
     puzzleRenderer.render();
-    puzzleBoardGroup = puzzleRenderer.pieceElements.size
-      ? puzzleSvg.querySelector("#board-group")
-      : null;
 
     // Render pieces
     for (const p of puzzleGame.getAlivePieces()) {
@@ -651,7 +647,6 @@ export function createPuzzleMode({ puzzleOverlay, addToLog }: PuzzleModeDeps): {
     }
     puzzleGame = null;
     puzzleRenderer = null;
-    puzzleBoardGroup = null;
   }
 
   async function deserializePuzzleFEN(fen: string): Promise<Game | null> {

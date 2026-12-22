@@ -105,7 +105,7 @@ export function analyzePosition(
     setAIDepth(Math.max(1, Math.min(4, depth)));
     bestMove = calculateBestMove(game, faction);
     if (bestMove) {
-      pv = buildPrincipalVariation(game, faction, depth, bestMove);
+      pv = buildPrincipalVariation(game, bestMove);
       rpsExplanation = explainRPS(game, bestMove);
     }
   } finally {
@@ -175,8 +175,6 @@ function escapeHtml(s: string): string {
  */
 function buildPrincipalVariation(
   game: IGame,
-  faction: Faction,
-  depth: number,
   firstMove: AIAction,
   plies: number = 4,
 ): string[] {

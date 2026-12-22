@@ -7,10 +7,7 @@
  *   - Worker -> Main: { type: 'result', move } or { type: 'progress', depth, score, nodes }
  */
 
-import { getValidMoves, PIECE_STRENGTH, PIECE_TYPE } from "./pieces.ts";
-import { getRPSResult, FACTION } from "./board.ts";
 import { Hex } from "./hex.ts";
-import { isKingdomCheck } from "./game-check.ts";
 
 // Import all core AI logic from shared module
 import {
@@ -44,13 +41,11 @@ import {
   greedyBestMove,
   calculateBestMove,
   searchRootSubset,
-  calculateBestMoveParallel,
   setAIDepth,
   getAIDepth,
-  // SEE (Static Exchange Evaluation)
+  // Capture ordering
   SEE_PIECE_VALUES,
   getSeeValue,
-  see,
   quickSee,
 } from "./ai-core.ts";
 import { deserializeGame } from "./ai.ts";
@@ -104,10 +99,9 @@ export {
   calculateBestMove,
   setAIDepth,
   deserializeGame,
-  // SEE (Static Exchange Evaluation)
+  // Capture ordering
   SEE_PIECE_VALUES,
   getSeeValue,
-  see,
   quickSee,
 };
 
