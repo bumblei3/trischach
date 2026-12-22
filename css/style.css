@@ -1880,11 +1880,23 @@ input:checked + .slider:before {
 }
 
 /* In the menu it is plain information, not something to press. */
+#puzzle-menu-info {
+  align-items: baseline;
+  gap: 0.5rem;
+}
+#puzzle-menu-info .puzzle-info-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+}
 #puzzle-daily-difficulty {
   padding: 0;
   border: 0;
   background: none;
   font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .puzzle-difficulty.easy {
