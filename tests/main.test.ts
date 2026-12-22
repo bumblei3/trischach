@@ -487,7 +487,7 @@ describe("Main UI & Events", () => {
       if (stopBtn) stopBtn.click(); // Stop auto battle during combat
 
       // Fast forward past combat animation
-      vi.advanceTimersByTime(2500);
+      vi.advanceTimersByTime(3200);
       expect(combatOverlay.classList.contains("visible")).toBe(false);
     }
   });
@@ -533,9 +533,9 @@ describe("Main UI & Events", () => {
     click(firePawn.pos);
     click(waterPawn.pos);
 
-    // showCombat timeout is 2200ms — must resolve without throwing even though
+    // showCombat timeout is 2900ms — must resolve without throwing even though
     // the combat-overlay element exists in the injected DOM.
-    expect(() => vi.advanceTimersByTime(2500)).not.toThrow();
+    expect(() => vi.advanceTimersByTime(3200)).not.toThrow();
 
     autoBattleBtn.click(); // stop auto battle
   });
@@ -622,8 +622,8 @@ describe("Main UI & Events", () => {
     click(fireQueen.pos);
     click(waterKing.pos);
 
-    // Fast-forward showCombat timeout (2200ms)
-    vi.advanceTimersByTime(2500);
+    // Fast-forward showCombat timeout (2900ms)
+    vi.advanceTimersByTime(3200);
 
     expect(statusEl.textContent).toContain("gewonnen!");
 
@@ -702,8 +702,8 @@ describe("Main UI & Events", () => {
     click(firePawn.pos);
     click(waterPawn.pos);
 
-    // showCombat timeout is 2200ms
-    vi.advanceTimersByTime(2500);
+    // showCombat timeout is 2900ms
+    vi.advanceTimersByTime(3200);
 
     autoBattleBtn.click(); // stop auto battle
   });

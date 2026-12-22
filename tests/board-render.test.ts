@@ -100,6 +100,54 @@ describe("BoardRenderer — rendering & state", () => {
     expect(groups.length).toBe(1);
   });
 
+  test("a moved piece glides from its old hex, an unmoved one does not", () => {
+    const p = makePiece("p7", FACTION.FIRE, 0, 0, "♙");
+    renderer.renderPiece(p);
+    const element = () => renderer.pieceElements.get(p.id)!.element;
+    expect(element().classList.contains("piece-slide")).toBe(false);
+
+    const from = element().getAttribute("transform");
+    p.pos = new Hex(0, 1);
+    renderer.renderPiece(p);
+    const style = element().style;
+    const at = (end: "from" | "to") =>
+      `translate(${parseFloat(style.getPropertyValue(`--${end}-x`))},${parseFloat(style.getPropertyValue(`--${end}-y`))})`;
+    expect(element().classList.contains("piece-slide")).toBe(true);
+    expect(at("from")).toBe(from);
+    expect(at("to")).toBe(element().getAttribute("transform"));
+
+    renderer.renderPiece(p);
+    expect(element().classList.contains("piece-slide")).toBe(false);
+  });
+
+  test("slideAttacker moves only the drawing, above the other pieces", () => {
+    const attacker = makePiece("p8", FACTION.FIRE, 0, 0, "♙");
+    const defender = makePiece("p9", FACTION.NATURE, 0, 1, "♟");
+    renderer.renderPiece(attacker);
+    renderer.renderPiece(defender);
+    renderer.slideAttacker(attacker.id, defender.pos);
+    const { element, hexKey } = renderer.pieceElements.get(attacker.id)!;
+    expect(element.classList.contains("piece-slide")).toBe(true);
+    expect(element.parentElement!.lastElementChild).toBe(element);
+    expect(hexKey).toBe("0,0");
+    expect(() => renderer.slideAttacker("none", defender.pos)).not.toThrow();
+  });
+
+  test("the last move gets one line below the pieces", () => {
+    renderer.renderPiece(makePiece("p10", FACTION.FIRE, 0, 1, "♙"));
+    const lines = () => svgContainer.querySelectorAll(".last-move-trail");
+    renderer.highlightLastMove(new Hex(0, 0), new Hex(0, 1));
+    renderer.highlightLastMove(new Hex(0, 0), new Hex(0, 1));
+    expect(lines()).toHaveLength(1);
+    const piece = svgContainer.querySelector(".piece")!;
+    expect(
+      lines()[0]!.compareDocumentPosition(piece) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    renderer.clearLastMove();
+    expect(lines()).toHaveLength(0);
+  });
+
   test("setRotation counter-rotates piece symbols so they stay upright", () => {
     const p = makePiece("p5", FACTION.FIRE, 0, 0, "♙");
     renderer.renderPiece(p);

@@ -868,11 +868,18 @@ input:checked + .slider:before {
   filter: url(#glow);
 }
 
-/* Last played move: subtle persistent from/to marker */
+/* Last played move: persistent from/to marker with a connecting line */
 .highlight-last-move {
-  fill: rgba(255, 220, 120, 0.12) !important;
-  stroke: rgba(255, 210, 110, 0.45) !important;
+  fill: rgba(255, 220, 120, 0.22) !important;
+  stroke: rgba(255, 210, 110, 0.85) !important;
   stroke-width: 2 !important;
+}
+
+.last-move-trail {
+  stroke: rgba(255, 210, 110, 0.7);
+  stroke-width: 5;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 
 /* Hover preview (before selection): very subtle move/attack hints */
@@ -919,6 +926,18 @@ input:checked + .slider:before {
 .piece {
   pointer-events: none;
 }
+/* A moved piece glides from its old hex (coordinates set in board.ts). */
+.piece-slide {
+  animation: piece-slide 0.6s ease-in-out both;
+}
+@keyframes piece-slide {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+  }
+  to {
+    transform: translate(var(--to-x), var(--to-y));
+  }
+}
 .piece-bg {
   fill: var(--bg);
   stroke-width: 2;
@@ -958,9 +977,51 @@ input:checked + .slider:before {
 #combat-overlay.visible {
   opacity: 1;
   pointer-events: none;
+  /* Show the attacker's slide first (COMBAT_REVEAL_MS in main.ts). */
+  transition-delay: 0.7s;
 }
 #combat-overlay.visible .combat-box {
   pointer-events: auto;
+  animation-delay: 0.7s;
+  animation-fill-mode: backwards;
+}
+
+/* Auto-battle: a slim bar at the bottom instead of a box over the board. */
+#combat-overlay.compact {
+  background: none;
+  backdrop-filter: none;
+  align-items: flex-end;
+  padding: 0.75rem;
+}
+#combat-overlay.compact .combat-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  max-width: 100%;
+  padding: 0.6rem 1rem;
+}
+#combat-overlay.compact .combat-fighters {
+  gap: 0.6rem;
+  margin: 0;
+}
+#combat-overlay.compact .fighter-symbol {
+  font-size: 1.6rem;
+}
+#combat-overlay.compact .fighter-name {
+  display: none;
+}
+#combat-overlay.compact .combat-vs {
+  font-size: 1.2rem;
+}
+#combat-overlay.compact .combat-result {
+  font-size: 0.95rem;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+}
+#combat-overlay.compact .combat-stop-btn {
+  margin: 0;
 }
 
 .combat-box {
