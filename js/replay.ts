@@ -49,6 +49,7 @@ export interface ReplayPiece {
  * resolved at replay time, see resolveSourcePiece).
  */
 export interface MoveHistoryEntry {
+  from?: { q: number; r: number } | Hex | string;
   piece?: ReplayPiece | null;
   to?: { q: number; r: number } | Hex | string | null;
   target?: { q: number; r: number } | Hex | string | null;
@@ -226,7 +227,7 @@ function coordToString(coord: { q: number; r: number } | Hex | string): string {
  */
 export function formatMove(
   move: MoveHistoryEntry,
-  _game?: GameLike,
+  game?: GameLike,
   moveIndex?: number,
 ): string {
   // Use 'to' for target position (move history uses 'to', not 'target')
@@ -261,8 +262,10 @@ export function formatMove(
   const faction = piece.faction;
   const pieceName = piece.type.charAt(0).toUpperCase() + piece.type.slice(1);
 
-  // Coordinate notation: q,r
-  const coord = coordToString(target);
+  // Coordinate notation: "q,r:q,r" (from:to). Without the source square two
+  // pieces of one type that reach the same square cannot be told apart.
+  const from = toHexOrNull(move.from);
+  const coord = `${from ? `${from.key}:` : ""}${coordToString(target)}`;
 
   let notation = `${faction}_${pieceName}_${coord}`;
 
@@ -282,8 +285,10 @@ export function formatMove(
     notation = notation.replace(`_${coord}`, `_x_${coord}`);
   }
 
-  // Add promotion
-  if (move.promotion) {
+  // Add promotion, unless the chosen piece follows as its own entry
+  const next =
+    moveIndex === undefined ? undefined : game?.moveHistory?.[moveIndex + 1];
+  if (move.promotion && next?.action !== "promotion") {
     notation += "=Q";
   }
 
@@ -369,6 +374,7 @@ interface ParsedMove {
   raw?: string;
   faction?: string;
   pieceName?: string;
+  from?: { q: number; r: number };
   target?: { q: number; r: number } | null;
   rpsResult?: string | null;
   promotion?: boolean;
@@ -441,42 +447,19 @@ export function parseMoveText(text: string): ParsedMove[] {
     // Strip the leading move number ("1.", "12.").
     const withoutNumber = seg.replace(/^\d+\.\s*/, "");
 
-    // Extract a trailing "[...]" elimination annotation as a single unit
-    // (it may contain spaces, e.g. "[nature eliminated]") so it is NOT split
-    // into separate tokens. parseMoveToken already strips trailing "[...]"
-    // comments, so we save the faction and re-attach it below.
-    let elimination: string | null = null;
-    const annoMatch = withoutNumber.match(/\[([a-z]+)\s+eliminated\]\s*$/i);
-    let movePart = withoutNumber;
-    if (annoMatch) {
-      elimination = annoMatch[1]!.toLowerCase();
-      movePart = withoutNumber
-        .replace(/\[([a-z]+)\s+eliminated\]\s*$/i, "")
-        .trim();
-    }
-
-    const tokens = movePart.split(/\s+/).filter((t) => t);
-    let i = 0;
-    while (i < tokens.length) {
-      const token = tokens[i]!;
-      // Skip standalone comment annotations (already handled above, but be safe).
-      if (token.startsWith("[") && token.endsWith("]")) {
-        i++;
-        continue;
-      }
-      // Append a standalone RPS symbol (>, <, =) to the move token.
-      let fullToken = token;
-      if (i + 1 < tokens.length) {
-        const nextToken = tokens[i + 1]!;
-        if (nextToken === ">" || nextToken === "<" || nextToken === "=") {
-          fullToken = token + " " + nextToken;
-          i++;
-        }
-      }
-      const parsed = parseMoveToken(fullToken);
-      if (elimination) parsed.elimination = elimination;
+    // One move: notation, then optionally the RPS symbol with a check or mate
+    // sign (">", "<#") and "[nature eliminated]". Other annotations are skipped.
+    const pattern =
+      /([^\s[\]]+)(?:\s+([<>=](?:=[QRBN])?[#+]?)(?=\s|$))?(?:\s+\[([a-z]+)\s+eliminated\])?|\[[^\]]*\]/gi;
+    for (const [, notation, suffix, elimination] of withoutNumber.matchAll(
+      pattern,
+    )) {
+      if (!notation) continue;
+      const parsed = parseMoveToken(
+        suffix ? `${notation} ${suffix}` : notation,
+      );
+      if (elimination) parsed.elimination = elimination.toLowerCase();
       moves.push(parsed);
-      i++;
     }
   }
 
@@ -485,9 +468,10 @@ export function parseMoveText(text: string): ParsedMove[] {
 
 /**
  * Parse a single move token.
- * Format: faction_PieceName[_x]_q,r [><=] [=Q] [#+] [comments]
+ * Format: faction_PieceName[_x]_[q,r:]q,r [><=] [=Q] [#+] [comments]
+ * The source square is missing in files before version 1.1.
  * Examples:
- *   fire_Pawn_-4,5
+ *   fire_Pawn_-4,6:-4,5
  *   water_Pawn_x_-6,7 >
  *   nature_Pawn_-1,1 =
  *   fire_Pawn_0,0 =Q+
@@ -553,7 +537,7 @@ export function parseMoveToken(token: string): ParsedMove {
   // Note: spaces before optional symbols are allowed
   // faction is letters only (not including _), pieceName can have _
   const match = cleanToken.match(
-    /^([a-zA-Z]+)_(.+?)(?:_x)?_([+-]?\d+,[+-]?\d+)\s*([<=>=])?(=(Q|R|B|N))?([#+]?)?$/,
+    /^([a-zA-Z]+)_(.+?)(?:_x)?_(?:([+-]?\d+,[+-]?\d+):)?([+-]?\d+,[+-]?\d+)\s*([<=>=])?(=(Q|R|B|N))?([#+]?)?$/,
   );
 
   if (!match) {
@@ -563,11 +547,12 @@ export function parseMoveToken(token: string): ParsedMove {
 
   const faction = match[1]!;
   const pieceName = match[2]!;
-  const coord = match[3]!;
-  const rpsSymbol = match[4];
-  const promotion = match[5];
-  const promotionType = match[5] ? match[6]!.toLowerCase() : null;
-  const check = match[7];
+  const from = toHexOrNull(match[3]);
+  const coord = match[4]!;
+  const rpsSymbol = match[5];
+  const promotion = match[6];
+  const promotionType = match[6] ? match[7]!.toLowerCase() : null;
+  const check = match[8];
   const rpsResult =
     rpsSymbol === ">"
       ? "advantage"
@@ -589,6 +574,7 @@ export function parseMoveToken(token: string): ParsedMove {
     raw: token,
     faction,
     pieceName: pieceName.toLowerCase(),
+    ...(from ? { from: { q: from.q, r: from.r } } : {}),
     target: { q, r },
     rpsResult,
     promotion: !!promotion,
@@ -605,11 +591,9 @@ export function parseMoveToken(token: string): ParsedMove {
  * Resolve the source piece for a replay move.
  *
  * In-memory move history entries carry a live `piece` object (with `pos`), but
- * moves loaded from a TSPN file via parseTSPN only have `faction`, `pieceName`
- * and `target` — the source square is NOT stored in the TSPN notation. To make
- * replaying saved games possible we resolve the source here: find the living
- * piece of the right faction/type whose legal moves include the target. If a
- * live `piece` is already present (in-memory path), it is used as-is.
+ * moves loaded from a TSPN file name only squares: the piece is the living one
+ * on `from`. Files before version 1.1 lack `from`; for those we guess the first
+ * living piece of the right faction/type whose legal moves include the target.
  */
 export function resolveSourcePiece(
   game: GameLike,
@@ -624,6 +608,11 @@ export function resolveSourcePiece(
     typeof game.getAlivePieces === "function"
       ? game.getAlivePieces()
       : (game.pieces ?? []).filter((p) => p.alive);
+  const from = toHexOrNull(move.from);
+  if (from) {
+    const source = alive.find((p) => toHexOrNull(p.pos)?.equals(from));
+    if (source) return source;
+  }
   const candidates = alive.filter(
     (p) => p.faction === move.faction && p.type === type,
   );

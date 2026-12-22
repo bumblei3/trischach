@@ -7,6 +7,18 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Wiedergabe exakt, Balken gedrittelt
+
+Die Partienotation nannte nur das Zielfeld. Beim Laden und bei jedem Klick in den
+Verlauf wurde die Figur geraten: von 218 Zufallspartien endete eine einzige richtig. Ab
+Version 1.1 steht das Startfeld dabei (`fire_Pawn_-4,6:-4,5`). Außerdem wurden `>#`,
+`<+` und `[… eliminated]` als eigene Züge gelesen und verschoben die Zählung, und eine
+Umwandlung in Turm, Läufer oder Springer wurde zur Dame. Dateien mit 1.0 bleiben
+ungenau, weil ihnen das Startfeld fehlt.
+
+Der Bewertungsbalken setzte die schwächste Fraktion immer auf null und war bei
+Gleichstand fast leer. Jetzt zeigt er Anteile: je ein Drittel am Start.
+
 ## 2026-12-22 — Faire Aufstellung, Eröffnungsbuch entfernt
 
 Wassers Grundreihe steht jetzt wie bei Feuer und Natur, nur gedreht: König auf `2,1`,
@@ -21,8 +33,7 @@ Browser, der nur aus dem Buch schöpfte. `--no-book` im Bench entfällt.
 
 Partien exportieren jetzt Version 1.1. Dateien mit 1.0 starten mit alter Aufstellung und
 alter Umwandlung (`Game.legacyRules`); 115 Zufallspartien aus v1.11.0 zeigen damit
-denselben Endstand wie in v1.11.0. Bekannt: Die Notation nennt kein Startfeld, daher
-weicht die Wiedergabe oft von der gespielten Partie ab. Das war schon vorher so.
+denselben Endstand wie in v1.11.0.
 
 ## 2026-12-22 — Umwandlung für alle gleich
 

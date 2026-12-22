@@ -1021,6 +1021,63 @@ describe("Replay: reconstructGameFromTSPN", () => {
   });
 });
 
+describe("Replay: gespeicherte Partien spielen exakt nach", () => {
+  const position = (pieces: readonly { alive: boolean; id: string }[]) =>
+    (pieces as Piece[])
+      .filter((p) => p.alive)
+      .map((p) => `${p.id} ${p.type} ${p.pos.q},${p.pos.r}`)
+      .sort();
+
+  test.each([1, 2, 3, 4])("Zufallspartie %i", (seed) => {
+    let x = seed * 7919;
+    const pick = <T>(list: T[]): T => {
+      x = (x * 48271) % 2147483647;
+      return list[x % list.length]!;
+    };
+    const game = new Game();
+    game.init(generateBoard());
+    const steps = [position(game.pieces)];
+    for (let i = 0; i < 45 && (game.state as string) !== "game_over"; i++) {
+      const moves = game
+        .getAlivePieces()
+        .filter((p) => p.faction === game.currentFaction)
+        .flatMap((p) => {
+          const legal = game.getLegalMoves(p);
+          return [...legal.attacks, ...legal.moves].map((to) => ({ p, to }));
+        });
+      if (moves.length === 0) break;
+      const { p, to } = pick(moves);
+      game.handleCellClick(p.pos);
+      game.handleCellClick(to);
+      if (game.pendingPromotion) {
+        steps.push(position(game.pieces));
+        game.completePromotion("rook");
+      }
+      steps.push(position(game.pieces));
+    }
+
+    const parsed = parseTSPN(serializeGame(game as never));
+    const { controller } = reconstructGameFromTSPN(
+      parsed,
+      Game as unknown as Parameters<typeof reconstructGameFromTSPN>[1],
+      generateBoard(),
+    );
+    expect(parsed.moves).toHaveLength(game.moveHistory.length);
+    expect(controller.states.map((s) => position(s.pieces))).toEqual(steps);
+  });
+
+  test("Schach beim Schlagen und Ausscheiden sind keine eigenen Züge", () => {
+    const { moves } = parseTSPN(
+      '[Version "1.1"]\n\n1. fire_Pawn_x_-4,6:-4,5 ># [water eliminated] nature_Rook_x_0,0:0,2 <+',
+    );
+    expect(moves.map((m) => [m.from, m.checkmate, m.check])).toEqual([
+      [{ q: -4, r: 6 }, true, false],
+      [{ q: 0, r: 0 }, false, true],
+    ]);
+    expect(moves.map((m) => m.elimination)).toEqual(["water", undefined]);
+  });
+});
+
 describe("Replay: Dateien vor v1.12", () => {
   const load = (version: string) => {
     const parsed = parseTSPN(`[Version "${version}"]\n\n`);

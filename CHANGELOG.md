@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Wiedergabe:** Gespeicherte Partien und Sprünge im Verlauf zeigen jetzt genau die
+  gespielte Partie. Vorher wurde die ziehende Figur geraten, oft falsch.
+- **Bewertungsbalken:** Bei Gleichstand ist er gedrittelt statt fast leer.
 - **Verlauf:** Beim Schlagen stehen jetzt Start- und Zielfeld da, nicht zweimal
   das Zielfeld. Die Überschrift ist auch auf Englisch übersetzt.
 - **Analyse:** Sie meldet nicht mehr „Matt−“, solange noch beide Gegner leben.
