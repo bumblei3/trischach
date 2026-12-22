@@ -9,13 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Faire Aufstellung:** Bei Wasser standen König und Dame spiegelverkehrt. Jetzt
+  stehen alle drei gleich. Zwischen gleich starken Gegnern gewinnt Feuer dadurch rund
+  ein Drittel der Partien statt 21 %. Ältere gespeicherte Partien starten weiter mit
+  der alten Aufstellung.
+
+### Fixed
+
+- **Wiedergabe:** Gespeicherte Partien und Sprünge im Verlauf zeigen jetzt genau die
+  gespielte Partie. Vorher wurde die ziehende Figur geraten, oft falsch.
+- **Bewertungsbalken:** Bei Gleichstand ist er gedrittelt statt fast leer.
+
+### Removed
+
+- **Eröffnungsbuch** samt Reiter in den Einstellungen und Lernfunktion. Es passte
+  nicht zur neuen Aufstellung, und der Solo-Gegner nutzte es nie.
+
+## [1.12.0] - 2026-12-22
+
+### Changed
+
 - **Alles auf einen Blick:** Brett und Knöpfe passen am PC ohne Scrollen ins
   Fenster. Die Knöpfe stehen links, Fraktionen und Verlauf rechts, und das Brett
   nutzt die ganze Höhe.
-- **Faire Aufstellung:** Bei Wasser standen König und Dame spiegelverkehrt. Jetzt
-  stehen alle drei gleich. Zwischen gleich starken Gegnern gewinnt jede Fraktion ein
-  Drittel der Partien; Feuer kam vorher nur auf 21 %. Ältere gespeicherte Partien
-  starten weiter mit der alten Aufstellung.
 - **Umwandlung ist für alle gleich weit:** Naturbauern wandeln erst auf der Reihe
   gegenüber um, nach acht Schritten wie Feuer und Wasser. Vorher reichte ihnen der
   Seitenrand, teils schon nach zwei Schritten. Drei Puzzles, die darauf beruhten,
@@ -24,9 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Wiedergabe:** Gespeicherte Partien und Sprünge im Verlauf zeigen jetzt genau die
-  gespielte Partie. Vorher wurde die ziehende Figur geraten, oft falsch.
-- **Bewertungsbalken:** Bei Gleichstand ist er gedrittelt statt fast leer.
 - **Verlauf:** Beim Schlagen stehen jetzt Start- und Zielfeld da, nicht zweimal
   das Zielfeld. Die Überschrift ist auch auf Englisch übersetzt.
 - **Analyse:** Sie meldet nicht mehr „Matt−“, solange noch beide Gegner leben.
@@ -38,8 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **Eröffnungsbuch** samt Reiter in den Einstellungen und Lernfunktion. Es passte
-  nicht zur neuen Aufstellung, und der Solo-Gegner nutzte es nie.
 - Alte Messprotokolle, zwei Messskripte und ungenutzter Code.
 
 ## [1.11.0] - 2026-12-22

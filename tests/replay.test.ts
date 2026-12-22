@@ -1078,7 +1078,7 @@ describe("Replay: gespeicherte Partien spielen exakt nach", () => {
   });
 });
 
-describe("Replay: Dateien vor v1.12", () => {
+describe("Replay: Dateien vor v1.13", () => {
   const load = (version: string) => {
     const parsed = parseTSPN(`[Version "${version}"]\n\n`);
     return reconstructGameFromTSPN(
