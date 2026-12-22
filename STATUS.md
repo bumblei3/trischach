@@ -13,11 +13,11 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1129/1129** (70 Files)                     | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1110/1110** (70 Files)                     | lokal, 2026-12-22 |
 | E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,7 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.10.1           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.11.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
@@ -27,8 +27,8 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 | Version     | Inhalt                                                         | Stand                   |
 | ----------- | -------------------------------------------------------------- | ----------------------- |
-| v1.10.0     | „Zweisprachig“: i18n-Stufen 1–4, Matt-Brett per Tastatur/Maus  | 2026-12-10              |
-| **v1.10.1** | Solo-Gegner bleibt im Endspiel nicht stehen, Lernlauf entfernt | **2026-12-22, aktuell** |
+| v1.10.1     | Solo-Gegner bleibt im Endspiel nicht stehen, Lernlauf entfernt | 2026-12-22              |
+| **v1.11.0** | Züge gleiten, Matt-Regel korrigiert, 169 Puzzles               | **2026-12-22, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,8 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: v1.11.0 veröffentlicht.
+- 2026-12-22: Toten Code und Push-Attrappen entfernt.
 - 2026-12-22: Matt-Regel geklärt, der König darf nicht mehr in den eigenen Tod ziehen.
 - 2026-12-22: Züge gleiten, Linie für den letzten Zug, Kampfleiste statt Fenster.
 - 2026-12-22: Solo-Gegner kennt den Partieverlauf, weniger Hin- und Herziehen.

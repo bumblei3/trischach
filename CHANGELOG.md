@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-22
+
 ### Changed
 
-- **Züge sind besser zu verfolgen:** Figuren gleiten zum Zielfeld, eine Linie
+- **Züge sind besser zu verfolgen** (#231): Figuren gleiten zum Zielfeld, eine Linie
   zeigt den letzten Zug, und zwischen KI-Zügen liegt rund eine Sekunde. Das
   Kampffenster erscheint erst nach der Bewegung. Bei „Automatisch“ ist es eine
   schmale Leiste und verdeckt das Brett nicht mehr.
@@ -18,16 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Solo-Gegner zieht seltener hin und her:** Er bekam den Partieverlauf nicht
   und konnte Wiederholungen deshalb nicht erkennen.
-
-### Fixed
-
-- **Matt wird zuverlässig erkannt:** Der König darf keine überlegene Figur mehr
+- **Matt wird zuverlässig erkannt** (#232): Der König darf keine überlegene Figur mehr
   angreifen, denn dabei fiele er selbst. Bisher galt das als Ausweg aus dem Matt.
 - **Puzzles erneuert:** 107 Puzzles beruhten auf dem alten Fehler und sind
   ersetzt. Jetzt sind es 169.
 - **Offline-Daten der Nachbarseiten bleiben erhalten**: Beim Aktualisieren
   löschte der Service Worker auch die Caches von Schach9x9, Mage Knight und
   base3, die auf derselben Adresse liegen.
+
+### Removed
+
+- Toter Code (#233): paranoide Suche, ungenutzte Hilfsfunktionen und Typen,
+  Attrappen für Push und Hintergrund-Sync im Service Worker.
 
 ## [1.10.1] - 2026-12-22
 
