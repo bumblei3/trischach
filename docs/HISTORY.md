@@ -23,6 +23,9 @@ Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
   sofort schlägt (Maximax) und das Ergebnis vom Rechnertempo abhing.
 - Nebenbei: Eine noch ladende Stellungsanalyse schreibt nach „Neues Spiel“
   nichts mehr ins ausgeblendete Feld (ließ einen E2E-Test wackeln).
+- `tests/main.test.ts` simuliert nur noch Timer, nicht mehr die Uhr. Mit
+  stehender Uhr hatte die Suche kein Zeitlimit, einzelne Tests liefen
+  minutenlang. Die Datei braucht jetzt 28 statt rund 90 Sekunden.
 
 ## 2026-12-22 — NNUE-Code entfernt
 
