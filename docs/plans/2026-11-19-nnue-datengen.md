@@ -1,5 +1,7 @@
 # Datengeneriertes NNUE (Distillation) — Implementierungsplan
 
+> **Beendet:** Der Code wurde am 2026-12-22 entfernt, siehe `docs/HISTORY.md`.
+
 > **Für Hermes:** Schrittweise umsetzen, jeder Schritt mit Beleg (Bench-Artefakt)
 > absichern. Kein Commit ohne Messung.
 

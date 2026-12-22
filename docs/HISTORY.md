@@ -7,6 +7,13 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — NNUE-Code entfernt
+
+- `js/nnue.ts` und `scripts/gen-nnue-data.ts`, `nnue-eval.ts`, `nnue-train.ts`
+  (703 Zeilen) gelöscht. Das Spiel hat sie nie geladen, und NNUE brachte in
+  den Messungen keinen Gewinn.
+- Zurückholen: `git checkout 99c23f0 -- js/nnue.ts scripts/gen-nnue-data.ts scripts/nnue-eval.ts scripts/nnue-train.ts`
+
 ## 2026-12-22 — main.ts aufteilen, Schritt 4: Statistik und Feedback
 
 - Statistik-Übersicht und Feedback-Formular liegen in `js/stats-feedback.ts`.

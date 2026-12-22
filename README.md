@@ -79,7 +79,7 @@ Fällt ein König, scheidet die gesamte Fraktion sofort aus. Wer als Letzter noc
    ```
 
 **Wichtig — der Build ist nicht optional.** `index.html` referenziert die Quellen als
-`js/main.ts` / `js/pwa.ts`. Im Repo liegen ausschließlich `.ts`-Dateien (22 Stück, keine
+`js/main.ts` / `js/pwa.ts`. Im Repo liegen ausschließlich `.ts`-Dateien (keine
 `.js`); erst der Vite-Build transformiert sie und schreibt die Referenzen in
 `dist/index.html` auf `./main.js` um. Ein statischer Server über das Repo-Root
 funktioniert deshalb **nicht**: `python3 -m http.server` liefert `js/main.ts` mit
@@ -231,7 +231,8 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 - **JS-NNUE Evaluation** – 660→128→32→1, TD-Training. Gemessen ohne Elo-Gewinn
   (depth 2: −26, depth 3: −17, CIs überlappen 0), deshalb radikal entfernt
   (~3500 Zeilen inkl. Gewichte, UI-Toggle, CI-Job). Die Suche ruft direkt
-  `evaluateBoard` auf.
+  `evaluateBoard` auf. Auch der Rest des zweiten Anlaufs (`js/nnue.ts`, drei
+  Skripte) ist seit 2026-12-22 weg.
 - **Endgame Tablebases** – 5 JSONs (~500 KB) + Probe-Hook. Die ≤4-Stein-Probe-Zone
   wird in echten Partien nie erreicht (erste Eliminierung bei 19–30 Steinen) —
   totes Bundle-Gewicht plus irreführende „perfect play"-Doku.
