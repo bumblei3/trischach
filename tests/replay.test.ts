@@ -104,7 +104,7 @@ function createMoveHistory() {
 
 describe("Replay: Constants", () => {
   test("REPLAY_VERSION is defined", () => {
-    expect(REPLAY_VERSION).toBe("1.1");
+    expect(REPLAY_VERSION).toBe("1.2");
   });
 });
 
@@ -442,7 +442,7 @@ describe("Replay: serializeGame", () => {
     expect(tspn).toContain('[Result "*"]');
     expect(tspn).toContain('[RPS "on"]');
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.1"]');
+    expect(tspn).toContain('[Version "1.2"]');
   });
 
   test("includes move list", () => {
@@ -1101,13 +1101,33 @@ describe("Replay: Dateien vor v1.13", () => {
     expect(serializeGame(old as never)).toContain('[Version "1.0"]');
     old.init(generateBoard());
     expect(old.legacyRules).toBe(false);
-    expect(serializeGame(old as never)).toContain('[Version "1.1"]');
+    expect(old.cornerPromotion).toBe(false);
+    expect(serializeGame(old as never)).toContain('[Version "1.2"]');
   });
 
   test("Version 1.1 startet mit der heutigen Aufstellung", () => {
     const now = load("1.1");
     expect([typeAt(now, 2, 1), typeAt(now, 2, 2)]).toEqual(["king", "queen"]);
     expect(now.legacyRules).toBe(false);
+  });
+
+  test("Version 1.1 wandelt nur an den fernen Ecken um, 1.2 am ganzen Rand", () => {
+    const promotes = (version: string, q: number, r: number) => {
+      const game = load(version);
+      const pawn = game.pieces.find(
+        (p) => p.faction === "fire" && p.type === "pawn",
+      )!;
+      return game.isPromotion(pawn, new Hex(q, r));
+    };
+    expect([promotes("1.1", 2, 3), promotes("1.1", 0, -2)]).toEqual([
+      false,
+      true,
+    ]);
+    expect([promotes("1.2", 2, 3), promotes("1.2", 0, -2)]).toEqual([
+      true,
+      true,
+    ]);
+    expect(serializeGame(load("1.1") as never)).toContain('[Version "1.1"]');
   });
 });
 

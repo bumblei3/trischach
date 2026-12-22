@@ -4,6 +4,7 @@ import {
   getValidMoves,
   createInitialPieces,
   PIECE_TYPE,
+  isCornerPromotionCell,
   isPromotionCell,
 } from "./pieces.ts";
 import {
@@ -67,6 +68,8 @@ export class Game {
   public rpsEnabled = true;
   /** Replay from before v1.13: old water setup and nature promotion edge. */
   public legacyRules = false;
+  /** Replay from before v1.15: pawns promoted on the two far corners only. */
+  public cornerPromotion = false;
   public startingFaction: Faction = FACTION.FIRE;
   /** Length of the grace period without check; 0 for puzzles and old files. */
   public graceMoves = 0;
@@ -99,6 +102,7 @@ export class Game {
     this.boardCells = boardCells;
     this.pieces = createInitialPieces();
     this.legacyRules = false;
+    this.cornerPromotion = false;
     this.startingFaction = startingFaction;
     this.graceMoves = graceMoves;
     this.graceLeft = graceMoves;
@@ -167,8 +171,7 @@ export class Game {
     return isStalemateInternal(this as IGame, faction);
   }
 
-  /** Check if a pawn move to target triggers promotion (reaches its faction's
-   * last rank along the forward axis). */
+  /** Check if a pawn move to target triggers promotion (end of the board). */
   isPromotion(piece: Piece, target: Hex): boolean {
     if (
       this.legacyRules &&
@@ -177,7 +180,9 @@ export class Game {
     ) {
       return target.q === 2;
     }
-    return isPromotionCell(piece, target);
+    return this.cornerPromotion
+      ? isCornerPromotionCell(piece, target)
+      : isPromotionCell(piece, target);
   }
 
   /** Complete a pending promotion by transforming the pawn into the chosen type. */
@@ -232,16 +237,17 @@ export class Game {
       return result;
     }
 
-    this._nextTurn();
-    this.selectedPiece = null;
-    this.state = GAME_STATE.SELECT_PIECE;
-    // Report whether the now-to-move faction is in check (mirrors the
-    // post-move `result.inCheck` set in _selectTarget). Without this, a
-    // promotion returned `inCheck: undefined` even when the following
-    // faction was in check — inconsistent with every other move result.
-    result.inCheck = this.isKingInCheck(this.currentFaction);
-    if (this.onUpdate) this.onUpdate();
-    return result;
+    if (this.cornerPromotion) {
+      // Before v1.15 a mate by the new piece only counted after the next move.
+      this._nextTurn();
+      this.selectedPiece = null;
+      this.state = GAME_STATE.SELECT_PIECE;
+      result.inCheck = this.isKingInCheck(this.currentFaction);
+      if (this.onUpdate) this.onUpdate();
+      return result;
+    }
+    // The new piece can mate, just like any other move.
+    return this._finishTurn(result);
   }
 
   handleCellClick(hex: Hex): GameResult | null {
@@ -406,6 +412,11 @@ export class Game {
       return result;
     }
 
+    return this._finishTurn(result);
+  }
+
+  /** Pass the turn on and eliminate whoever is now mated or stalemated. */
+  private _finishTurn(result: GameResult): GameResult {
     // Next turn. Remember the mover first: the checkmate/stalemate scan
     // below runs AFTER the advance, and eliminated pieces must be recorded
     // as captured BY THE MOVER — using this.currentFaction at the push

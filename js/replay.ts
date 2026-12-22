@@ -14,7 +14,9 @@
  * match the original JS semantics and keep the migration mechanical.
  */
 
-export const REPLAY_VERSION = "1.1";
+export const REPLAY_VERSION = "1.2";
+/** v1.13 and v1.14: pawns promoted on the two far corners only. */
+const CORNER_REPLAY_VERSION = "1.1";
 /** Before v1.13: water's back row mirrored, nature promoted on q === 2. */
 const LEGACY_REPLAY_VERSION = "1.0";
 
@@ -83,6 +85,7 @@ export interface GameLike {
   state?: GameState | string;
   rpsEnabled?: boolean;
   legacyRules?: boolean;
+  cornerPromotion?: boolean;
   startingFaction?: Faction | string;
   graceMoves?: number;
   graceLeft?: number;
@@ -173,7 +176,14 @@ export function serializeGame(
       ? [["Grace", String(game.graceMoves)] as [string, string]]
       : []),
     ["Variant", "TriSchach"],
-    ["Version", game.legacyRules ? LEGACY_REPLAY_VERSION : REPLAY_VERSION],
+    [
+      "Version",
+      game.legacyRules
+        ? LEGACY_REPLAY_VERSION
+        : game.cornerPromotion
+          ? CORNER_REPLAY_VERSION
+          : REPLAY_VERSION,
+    ],
   ];
 
   const known = new Set(headers.map(([k]) => k));
@@ -965,6 +975,7 @@ export function cloneGameState(game: GameLike): ReplayStateSnapshot {
 /** Restores the start position and rules that version 1.0 files were played with. */
 function applyLegacyRules(game: GameLike): void {
   game.legacyRules = true;
+  game.cornerPromotion = true;
   for (const p of game.pieces ?? []) {
     const pos = toHexOrNull(p.pos);
     if (p.faction === "water" && pos?.q === 2) {
@@ -996,6 +1007,8 @@ export function reconstructGameFromTSPN(
   game.rpsEnabled = rpsHeader !== "off";
   if (parsedTSPN.headers?.Version === LEGACY_REPLAY_VERSION) {
     applyLegacyRules(game);
+  } else if (parsedTSPN.headers?.Version === CORNER_REPLAY_VERSION) {
+    game.cornerPromotion = true;
   }
 
   const controller = new ReplayController(game, parsedTSPN.moves);

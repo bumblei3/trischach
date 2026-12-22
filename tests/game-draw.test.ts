@@ -94,17 +94,18 @@ describe("isPromotion", () => {
     game = makeGame();
   });
 
-  test("FIRE pawn promotes only on its last rank (r === -2), not earlier", () => {
+  test("FIRE pawn promotes at the end of the board, not earlier", () => {
     const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1));
     expect(game.isPromotion(pawn, new Hex(0, -2))).toBe(true); // last rank
-    expect(game.isPromotion(pawn, new Hex(-1, -1))).toBe(false); // still r=-1
+    expect(game.isPromotion(pawn, new Hex(-1, -1))).toBe(true); // left side
+    expect(game.isPromotion(pawn, new Hex(1, -1))).toBe(false); // one step short
     expect(game.isPromotion(pawn, new Hex(0, 0))).toBe(false); // apex, not last rank
     expect(game.isPromotion(pawn, new Hex(1, 0))).toBe(false);
   });
 
-  test("WATER pawn promotes only on its last rank (q === -7), not earlier", () => {
+  test("WATER pawn promotes at the end of the board, not earlier", () => {
     const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(-6, 6));
-    expect(game.isPromotion(pawn, new Hex(-7, 6))).toBe(true); // last rank
+    expect(game.isPromotion(pawn, new Hex(-7, 7))).toBe(true); // last rank
     expect(game.isPromotion(pawn, new Hex(-7, 5))).toBe(true); // other last-rank cell
     expect(game.isPromotion(pawn, new Hex(-6, 5))).toBe(false); // not yet
     // WATER starting pawns sit at r <= 0 but must NOT promote there
@@ -112,10 +113,10 @@ describe("isPromotion", () => {
     expect(game.isPromotion(start, new Hex(1, 0))).toBe(false);
   });
 
-  test("NATURE pawn promotes only on its last rank (q + r === 7), not earlier", () => {
+  test("NATURE pawn promotes at the end of the board, not earlier", () => {
     const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
     expect(game.isPromotion(pawn, new Hex(2, 5))).toBe(true); // last rank
-    expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(false); // side edge
+    expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(true); // side edge
     // NATURE starting pawns must NOT promote early
     const start = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(-1, 0));
     expect(game.isPromotion(start, new Hex(-1, 0))).toBe(false);

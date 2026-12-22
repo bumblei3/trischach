@@ -1,4 +1,4 @@
-import { PIECE_TYPE, getValidMoves } from "./pieces.ts";
+import { PIECE_TYPE, getValidMoves, isPromotionCell } from "./pieces.ts";
 import type { IGame, Faction, Piece, Hex, AIAction } from "./types.ts";
 
 /**
@@ -58,10 +58,30 @@ export function anyRivalInCheck(game: IGame, mover: Faction): boolean {
   );
 }
 
+/**
+ * True if `piece`, already moved, gives check. A promoting pawn may become any
+ * piece, so queen (covers rook and bishop) and knight are both tried.
+ */
+export function breaksGrace(
+  game: IGame,
+  piece: Piece,
+  promotes: boolean,
+): boolean {
+  if (!promotes || !piece.alive) return anyRivalInCheck(game, piece.faction);
+  const type = piece.type;
+  const check = ([PIECE_TYPE.QUEEN, PIECE_TYPE.KNIGHT] as const).some((t) => {
+    piece.type = t;
+    return anyRivalInCheck(game, piece.faction);
+  });
+  piece.type = type;
+  return check;
+}
+
 /** True if the move would put a rival king in check. */
 export function givesCheck(game: IGame, piece: Piece, target: Hex): boolean {
+  const promotes = isPromotionCell(piece, target);
   const undo = game.simulateMove(piece, target);
-  const check = anyRivalInCheck(game, piece.faction);
+  const check = breaksGrace(game, piece, promotes);
   game.undoMove(undo);
   return check;
 }
@@ -80,6 +100,7 @@ export function legalMoveCheck(
 ): boolean {
   const savedIdx = game.currentFactionIdx;
   const grace = (game.graceLeft ?? 0) > 0;
+  const promotes = grace && isPromotionCell(piece, target);
   const undo = game.simulateMove(piece, target);
   game.currentFactionIdx = undo.prevFactionIdx ?? savedIdx;
   game._rebuildOccupiedMap();
@@ -87,7 +108,7 @@ export function legalMoveCheck(
   const illegal =
     kingDied ||
     isKingdomCheck(game, faction) ||
-    (grace && anyRivalInCheck(game, faction));
+    (grace && breaksGrace(game, piece, promotes));
   game.currentFactionIdx = savedIdx;
   game._rebuildOccupiedMap();
   game.undoMove(undo);

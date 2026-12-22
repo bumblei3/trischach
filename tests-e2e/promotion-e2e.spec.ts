@@ -31,7 +31,7 @@ test.describe("TriSchach - Pawn Promotion", () => {
     await page.waitForTimeout(500);
 
     // Script a Fire pawn one step from the promotion edge (r=-1; FIRE
-    // promotes only on its last rank r === -2) plus the three kings, so the
+    // r === -2 is one of its last rows) plus the three kings, so the
     // game is in a valid state.
     await page.evaluate(() => {
       const g = window.game;

@@ -28,16 +28,16 @@ describe("Game rules: direct unit tests", () => {
       expect(game.isPromotion(pawn, new Hex(1, -1))).toBe(false);
     });
 
-    test("WATER pawn promotes only on last rank (q === -7)", () => {
+    test("WATER pawn promotes at the end of the board", () => {
       const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(-6, 6));
-      expect(game.isPromotion(pawn, new Hex(-7, 6))).toBe(true);
+      expect(game.isPromotion(pawn, new Hex(-7, 7))).toBe(true);
       expect(game.isPromotion(pawn, new Hex(-6, 5))).toBe(false);
     });
 
-    test("NATURE pawn promotes only on last rank (q + r === 7)", () => {
+    test("NATURE pawn promotes at the end of the board", () => {
       const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
       expect(game.isPromotion(pawn, new Hex(2, 5))).toBe(true);
-      expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(false);
+      expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(true);
     });
 
     test("non-pawn pieces never promote", () => {

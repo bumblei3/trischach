@@ -20,7 +20,7 @@ import {
   isKingdomCheck,
   isCheckmateInternal,
   isStalemateInternal,
-  anyRivalInCheck,
+  breaksGrace,
 } from "./game-check.ts";
 import type {
   IGame,
@@ -578,7 +578,8 @@ export function updateZobristHash(
   newSideIdx: number,
   attackerDied = false,
 ): bigint {
-  const ptIdx = ZOBRIST_PIECE_TYPES.indexOf(piece.type);
+  // simulateMove has already turned a promoting pawn into a queen.
+  const ptIdx = ZOBRIST_PIECE_TYPES.indexOf(isPromotion ? "pawn" : piece.type);
   const facIdx = ZOBRIST_FACTIONS.indexOf(piece.faction);
 
   // Remove piece from source square
@@ -800,7 +801,7 @@ export function pawnAdvance(piece: Pick<Piece, "faction" | "pos">): number {
   }
 }
 
-/** Way to the promotion row: 0 after the first step, 1 on the row itself. */
+/** How far a pawn has come: 0 after the first step, 1 on the far corner. */
 const promotionDepth = (pawn: Piece): number => (pawnAdvance(pawn) - 1) / 7;
 
 /** The file a pawn stands on: 7 different ones per starting row. */
@@ -1466,6 +1467,7 @@ export function legalMoveCheck(
 ): boolean {
   const savedIdx = game.currentFactionIdx;
   const grace = (game.graceLeft ?? 0) > 0;
+  const promotes = grace && isPromotionCell(piece, target);
   const undo = simulateMove(game, piece, target);
   game.currentFactionIdx = undo.prevFactionIdx;
   rebuildOccupiedMap(game);
@@ -1475,7 +1477,7 @@ export function legalMoveCheck(
   const illegal =
     kingDied ||
     isKingdomCheck(game, faction) ||
-    (grace && anyRivalInCheck(game, faction));
+    (grace && breaksGrace(game, piece, promotes));
   game.currentFactionIdx = savedIdx;
   rebuildOccupiedMap(game);
   undoMove(game, undo);
@@ -1656,7 +1658,8 @@ export function simulateMove(
     piece.hasMoved = true;
   }
 
-  const isPromotion = isPromotionCell(piece, target);
+  // A pawn that dies attacking a stronger piece never gets there.
+  const isPromotion = !undo.attackerDied && isPromotionCell(piece, target);
   if (isPromotion) {
     undo.promotion = piece.type;
     undo.promotionSymbol = piece.symbol;

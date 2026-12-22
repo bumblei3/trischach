@@ -34,7 +34,7 @@
 
 ## 🎲 Spielregeln
 
-Jede Fraktion startet mit 15 Figuren (1 König, 1 Königin, 2 Türme, 2 Läufer, 2 Springer, 7 Bauern) — 45 Figuren auf dem Brett. Die Bewegungsregeln basieren auf dem klassischen Schach, adaptiert auf das Hexagon-Raster.
+Jede Fraktion startet mit 15 Figuren (1 König, 1 Königin, 2 Türme, 2 Läufer, 2 Springer, 7 Bauern) — 45 Figuren auf dem Brett. Die Bewegungsregeln basieren auf dem klassischen Schach, adaptiert auf das Hexagon-Raster. Ein Bauer wandelt sich um, sobald er das Ende des Bretts erreicht, also die Grundreihe eines Gegners.
 
 ### Das RPS-Prinzip
 
@@ -216,7 +216,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
-- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (166 Puzzles: 82 Mate-in-1, 84 Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (162 Puzzles: 79 Mate-in-1, 83 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings
