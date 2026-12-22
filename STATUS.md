@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ------------------ |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22  |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22  |
-| Unit-Tests | `npm test`                    | **1116/1116** (67 Files)                     | lokal, 2026-12-22  |
+| Unit-Tests | `npm test`                    | **1119/1119** (67 Files)                     | lokal, 2026-12-22  |
 | E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22  |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10  |
 | Build      | `npm run build`               | grün; main.js 24,0 KB, Start-JS 50,7 KB      | gzip, 2026-12-10   |
@@ -58,6 +58,7 @@ Seit v1.10.0 auf `main`: nur Doku, Dev-Pakete, Dependabot-Fix und Aufräumen. ba
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Auto-Battle-Lernen (zwei Kopien → eine) und Buch-Tab ausgelagert.
 - 2026-12-22: Puzzle-Modus aus `main.ts` nach `js/puzzle-mode.ts` gezogen.
 - 2026-12-22: Dependabot-Konfiguration repariert (#218), Altlasten entfernt.
 - 2026-12-10: v1.10.0 getaggt; base3 nachgezogen. STATUS auf eine Seite,

@@ -64,6 +64,22 @@ function byId(id: string): HTMLElement {
   return document.getElementById(id) as HTMLElement;
 }
 
+const LEARN_STATE_KEY = "trischach-auto-battle-learn-state";
+
+/** Interrupted learning run: three short games, fire won the finished ones. */
+function learnState({ completedGames }: { completedGames: number }): string {
+  return JSON.stringify({
+    isRunning: true,
+    games: 3,
+    completedGames,
+    depth: 1,
+    maxMoves: 5,
+    personalities: ["balanced"],
+    personalitiesOrder: ["balanced", "balanced", "balanced"],
+    stats: { fire: completedGames, water: 0, nature: 0, draws: 0 },
+  });
+}
+
 // Async-init deterministisch abwarten: Die Init-Kette (Settings +
 // Opening-Book-Fetch) braucht reale Event-Loop-Turns; unter CI-Last
 // (parallele Runs desselben SHA) reichten 200 Fake-Timer-Schritte
@@ -302,6 +318,59 @@ describe("Main UI & Events", () => {
     );
     expect(byId("ab-result").textContent).toContain("Unentschieden: 1");
   });
+
+  test("resumed learning run keeps earlier results and plays only the rest", async () => {
+    localStorage.setItem(LEARN_STATE_KEY, learnState({ completedGames: 2 }));
+    await import("../js/main.ts");
+    byId("resume-auto-battle-learning").click();
+    await vi.advanceTimersByTimeAsync(60000);
+
+    const text = byId("ab-result").textContent;
+    expect(text).toContain("3 Spiele insgesamt");
+    // Two stored fire wins plus the one max-moves draw played now.
+    expect(text).toContain("Feuer: 2");
+    expect(text).toContain("Unentschieden: 1");
+    expect(byId("ab-progress-text").textContent).toContain("3");
+    expect(localStorage.getItem(LEARN_STATE_KEY)).toBeNull();
+    expect(byId("run-auto-battle-learning").style.display).toBe("inline-block");
+    expect(byId("resume-auto-battle-learning").style.display).toBe("none");
+  });
+
+  test.each([
+    { button: "run-auto-battle-learning", keepsState: false },
+    { button: "resume-auto-battle-learning", keepsState: true },
+  ])(
+    "engine failure during $button is reported, saved state kept: $keepsState",
+    async ({ button, keepsState }) => {
+      vi.doMock("../js/ai-core.ts", async (importOriginal) => ({
+        ...(await importOriginal<typeof import("../js/ai-core.ts")>()),
+        calculateBestMove: () => {
+          throw new Error("engine kaputt");
+        },
+      }));
+      const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        localStorage.setItem(
+          LEARN_STATE_KEY,
+          learnState({ completedGames: 2 }),
+        );
+        await import("../js/main.ts");
+        const btn = byId(button) as HTMLButtonElement;
+        btn.click();
+        await vi.advanceTimersByTimeAsync(1000);
+
+        expect(byId("ab-result").textContent).toContain("engine kaputt");
+        expect(byId("ab-progress").style.display).toBe("none");
+        expect(btn.disabled).toBe(false);
+        // A failed resume can be retried; a failed fresh run starts over.
+        expect(localStorage.getItem(LEARN_STATE_KEY) !== null).toBe(keepsState);
+      } finally {
+        errorLog.mockRestore();
+        vi.doUnmock("../js/ai-core.ts");
+        localStorage.removeItem(LEARN_STATE_KEY);
+      }
+    },
+  );
 
   test("persisted auto-battle resumes after reload instead of zombifying", async () => {
     localStorage.setItem(
