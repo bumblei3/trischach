@@ -65,6 +65,8 @@ export class Game {
 
   public boardCells: Map<string, Cell> | null = null;
   public rpsEnabled = true;
+  /** Replay from before v1.13: old water setup and nature promotion edge. */
+  public legacyRules = false;
   public capturedPieces: Record<Faction, Piece[]> = {
     [FACTION.FIRE]: [] as Piece[],
     [FACTION.WATER]: [] as Piece[],
@@ -88,6 +90,7 @@ export class Game {
   init(boardCells: Map<string, Cell>): void {
     this.boardCells = boardCells;
     this.pieces = createInitialPieces();
+    this.legacyRules = false;
     this.currentFactionIdx = 0;
     this.currentFaction = TURN_ORDER[0] as Faction;
     this.state = GAME_STATE.SELECT_PIECE;
@@ -156,6 +159,13 @@ export class Game {
   /** Check if a pawn move to target triggers promotion (reaches its faction's
    * last rank along the forward axis). */
   isPromotion(piece: Piece, target: Hex): boolean {
+    if (
+      this.legacyRules &&
+      piece.type === PIECE_TYPE.PAWN &&
+      piece.faction === FACTION.NATURE
+    ) {
+      return target.q === 2;
+    }
     return isPromotionCell(piece, target);
   }
 

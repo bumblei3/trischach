@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Faire Aufstellung:** Bei Wasser standen König und Dame spiegelverkehrt. Jetzt
+  stehen alle drei gleich. Zwischen gleich starken Gegnern gewinnt Feuer dadurch rund
+  ein Drittel der Partien statt 21 %. Ältere gespeicherte Partien starten weiter mit
+  der alten Aufstellung.
+
+### Removed
+
+- **Eröffnungsbuch** samt Reiter in den Einstellungen und Lernfunktion. Es passte
+  nicht zur neuen Aufstellung, und der Solo-Gegner nutzte es nie.
+
 ## [1.12.0] - 2026-12-22
 
 ### Changed

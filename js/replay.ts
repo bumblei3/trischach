@@ -14,7 +14,9 @@
  * match the original JS semantics and keep the migration mechanical.
  */
 
-export const REPLAY_VERSION = "1.0";
+export const REPLAY_VERSION = "1.1";
+/** Before v1.13: water's back row mirrored, nature promoted on q === 2. */
+const LEGACY_REPLAY_VERSION = "1.0";
 
 import { Hex } from "./hex.ts";
 import type { Faction, GameState } from "./types.ts";
@@ -79,6 +81,7 @@ export interface GameLike {
   currentFactionIdx?: number;
   state?: GameState | string;
   rpsEnabled?: boolean;
+  legacyRules?: boolean;
   eliminatedFactions?: Set<unknown> | Faction[] | string[];
   capturedPieces?: {
     fire: unknown[];
@@ -91,6 +94,7 @@ export interface GameLike {
   handleCellClick?(target: { q: number; r: number } | Hex): unknown;
   completePromotion?(type?: string): void;
   init?(cells: unknown): void;
+  _rebuildOccupiedMap?(): void;
 }
 
 /** Immutable snapshot yielded by the replay generator / controller. */
@@ -159,7 +163,7 @@ export function serializeGame(
     ["Result", result],
     ["RPS", rpsEnabled ? "on" : "off"],
     ["Variant", "TriSchach"],
-    ["Version", REPLAY_VERSION],
+    ["Version", game.legacyRules ? LEGACY_REPLAY_VERSION : REPLAY_VERSION],
   ];
 
   const known = new Set(headers.map(([k]) => k));
@@ -959,6 +963,18 @@ export function cloneGameState(game: GameLike): ReplayStateSnapshot {
   };
 }
 
+/** Restores the start position and rules that version 1.0 files were played with. */
+function applyLegacyRules(game: GameLike): void {
+  game.legacyRules = true;
+  for (const p of game.pieces ?? []) {
+    const pos = toHexOrNull(p.pos);
+    if (p.faction === "water" && pos?.q === 2) {
+      p.pos = new Hex(2, 3 - pos.r);
+    }
+  }
+  game._rebuildOccupiedMap?.();
+}
+
 /**
  * Reconstruct a game from TSPN headers and moves.
  * Creates a fresh Game instance and replays all moves.
@@ -974,6 +990,9 @@ export function reconstructGameFromTSPN(
   // Apply RPS setting from headers
   const rpsHeader = parsedTSPN.headers?.RPS?.toLowerCase();
   game.rpsEnabled = rpsHeader !== "off";
+  if (parsedTSPN.headers?.Version === LEGACY_REPLAY_VERSION) {
+    applyLegacyRules(game);
+  }
 
   const controller = new ReplayController(game, parsedTSPN.moves);
 

@@ -7,6 +7,23 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Faire Aufstellung, Eröffnungsbuch entfernt
+
+Wassers Grundreihe steht jetzt wie bei Feuer und Natur, nur gedreht: König auf `2,1`,
+Dame auf `2,2`. Die Figuren-IDs bleiben, die 166 Puzzles auch. Gemessen mit drei
+gleichen Gegnern (Tiefe 3, 150 ms, zufällige Eröffnung, 1025 entschiedene Partien):
+Feuer 34 %, Wasser 33 %, Natur 33 %. Vorher waren es 21 / 37 / 41 %.
+
+Das Eröffnungsbuch kannte die neue Startstellung nicht, sein Generator war schon
+gelöscht, und der Solo-Gegner lief immer ohne. Entfernt sind `js/opening-book*.ts`, die
+drei JSON-Dateien, der Reiter, das Lernen aus Auto-Partien und der Puzzle-Generator im
+Browser, der nur aus dem Buch schöpfte. `--no-book` im Bench entfällt.
+
+Partien exportieren jetzt Version 1.1. Dateien mit 1.0 starten mit alter Aufstellung und
+alter Umwandlung (`Game.legacyRules`); 115 Zufallspartien aus v1.11.0 zeigen damit
+denselben Endstand wie in v1.11.0. Bekannt: Die Notation nennt kein Startfeld, daher
+weicht die Wiedergabe oft von der gespielten Partie ab. Das war schon vorher so.
+
 ## 2026-12-22 — Umwandlung für alle gleich
 
 Natur wandelte auf der ganzen Spalte `q === 2` um, einem Seitenrand mit acht Feldern,

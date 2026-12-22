@@ -91,9 +91,7 @@ test("built site renders the board under a subpath (base './')", async ({
     });
     expect(resp?.status(), "HTTP status").toBeLessThan(400);
     // Wait for the board to render. Use a fixed settle window rather than
-    // networkidle: the app lazily fetches optional assets (e.g.
-    // opening-book.learned.json) that never reach a fully-idle network state,
-    // which made the networkidle wait flaky under CI load.
+    // networkidle, which was flaky under CI load.
     await page.waitForSelector("#board-svg [class*='piece']", {
       timeout: 10000,
     });
@@ -109,34 +107,10 @@ test("built site renders the board under a subpath (base './')", async ({
       `expected pieces on board under subpath, got ${pieceCount}. failures=${failed.join("; ")}`,
     ).toBeGreaterThan(20);
 
-    // The only acceptable 404 is the optional learned opening book, which the
-    // app fetches lazily and tolerates when absent. Anything else (main.js,
-    // css, chunks) means the base-"./" fix regressed.
-    const unacceptable = failed.filter(
-      (f) => !f.includes("opening-book.learned.json"),
+    // A failed request (main.js, css, chunks) means the base-"./" fix regressed.
+    expect(failed, `unexpected failed requests: ${failed.join("; ")}`).toEqual(
+      [],
     );
-    expect(
-      unacceptable,
-      `unexpected failed requests: ${unacceptable.join("; ")}`,
-    ).toEqual([]);
-
-    // Das gelernte Eröffnungsbuch wird mit ausgeliefert (Selfplay-Seed) —
-    // per Node-Fetch geprüft, weil ./base die *.json-Requests mit {} faked
-    // und einen fehlenden dist-Eintrag sonst verdecken würde.
-    const learnedResp = await fetch(
-      `${new URL(url).origin}${SUBPATH}/opening-book.learned.json`,
-    );
-    expect(
-      learnedResp.ok,
-      `opening-book.learned.json nicht im dist (HTTP ${learnedResp.status})`,
-    ).toBe(true);
-    const learned = (await learnedResp.json()) as {
-      positions?: Record<string, unknown>;
-    };
-    expect(
-      Object.keys(learned.positions ?? {}).length,
-      "learned opening book ohne Stellungen",
-    ).toBeGreaterThan(0);
   } finally {
     await new Promise<void>((r) => {
       server.closeAllConnections();

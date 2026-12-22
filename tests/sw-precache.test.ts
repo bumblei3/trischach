@@ -34,7 +34,6 @@ describe("buildPrecacheList", () => {
     expect(list).toContain("./icons/icon-192.svg");
     expect(list).toContain("./index.html");
     expect(list).toContain("./manifest.json");
-    expect(list).toContain("./opening-book.learned.json");
   });
 
   test("includes self-hosted woff2 fonts (dist root and assets/)", () => {

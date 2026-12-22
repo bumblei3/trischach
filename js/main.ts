@@ -43,13 +43,6 @@ import {
   setAIPersonality,
   getPersonality,
 } from "./ai.ts";
-import {
-  learnFromGame,
-  loadLearnedDataFromStorage,
-  saveLearnedDataToStorage,
-  loadOpeningBook,
-  loadLearnedDataFromFile,
-} from "./opening-book.ts";
 import { sounds } from "./sounds.ts";
 import type { ReplayController } from "./replay.ts";
 import { loadReplayModule } from "./replay-loader.ts";
@@ -63,7 +56,6 @@ import {
 } from "./tutorial.ts";
 import { loadRpsPuzzleModule } from "./rps-puzzle-loader.ts";
 import { createPuzzleMode } from "./puzzle-mode.ts";
-import { initOpeningBookTab } from "./opening-book-tab.ts";
 import { initReplayControls } from "./replay-controls.ts";
 import { createStatsFeedback } from "./stats-feedback.ts";
 import { escapeHtml } from "./escape-html.ts";
@@ -246,8 +238,6 @@ const settingsOverlay = document.getElementById(
 const settingsCloseBtn = document.getElementById(
   "settings-close",
 ) as HTMLButtonElement;
-const settingsTabs = document.querySelectorAll(".settings-tab");
-const settingsPanels = document.querySelectorAll(".settings-panel");
 const darkModeBtn = document.getElementById(
   "darkmode-btn",
 ) as HTMLButtonElement;
@@ -355,7 +345,6 @@ function spawnWorker(): Worker | null {
     w.onerror = (err: ErrorEvent) => {
       console.warn("AI Worker error, falling back to main thread:", err);
     };
-    w.postMessage({ type: "initBook" });
     return w;
   } catch (e) {
     // Any worker construction failure (unsupported env, module load error) →
@@ -382,7 +371,7 @@ function initAIWorker(): void {
         pendingWorkerCallback = null;
       } else if (type === "progress") {
         console.log(`AI depth ${depth}: score ${score}, nodes ${nodes}`);
-      } else if (type === "bookReady" || type === "ready") {
+      } else if (type === "ready") {
         workerReady = true;
         // This worker's ai-core copy starts at balanced. Push the saved
         // personality once its handler is listening.
@@ -393,7 +382,6 @@ function initAIWorker(): void {
       console.warn("AI Worker error, falling back to main thread:", err);
       aiWorker = null;
     };
-    worker.postMessage({ type: "initBook" });
 
     // NOTE: the parallel pool is spawned lazily on first use
     // (ensureWorkerPool in calculateBestMoveWorker). Most sessions
@@ -420,7 +408,7 @@ function ensureWorkerPool(): void {
     if (poolWorker) {
       poolWorker.addEventListener("message", (e: MessageEvent) => {
         const kind = (e.data as { type?: string } | null)?.type;
-        if (kind === "ready" || kind === "bookReady") {
+        if (kind === "ready") {
           postWorkerPersonality(poolWorker);
         }
       });
@@ -826,14 +814,6 @@ function isAutoBattleActive(): boolean {
 let autoBattleTimer: ReturnType<typeof setTimeout> | null = null;
 let currentBoardRotation = 0;
 
-// Track opening book moves for learning
-interface BookMoveRecord {
-  hash: string;
-  faction: Faction;
-  move: { pieceId: string; targetQ: number; targetR: number };
-}
-let autoBattleBookMoves: BookMoveRecord[] = [];
-
 // ─── Initialization ─────────────────────────────────────────────────
 
 function applySettings(settings: GameSettings): void {
@@ -907,44 +887,32 @@ function init(): void {
   renderer.render();
   game.init(renderer.cells);
   game.clearUndoStack();
-  autoBattleBookMoves = []; // Clear learning tracking
 
   // Render initial pieces synchronously (board must be ready immediately)
   for (const p of game.getAlivePieces()) renderer.renderPiece(p);
   updateUI();
 
-  // Load production opening book + learned data
-  (async () => {
-    try {
-      await loadOpeningBook(); // Load compiled book from JSON
-      await loadLearnedDataFromFile(); // Load auto-battle learned data from file
-    } catch (e) {
-      console.warn("Failed to load opening book or learned data:", e);
+  initAIWorker();
+  const settings = loadSettings();
+  applySettings(settings);
+
+  if (game.boardCells) {
+    for (const [key, cell] of renderer.hexElements) {
+      const c = game.boardCells.get(key);
+      if (c) cell.polygon.setAttribute("title", `Coord: ${c.hex.q},${c.hex.r}`);
     }
-    loadLearnedDataFromStorage(); // Merge localStorage learned data (non-fatal)
-    initAIWorker();
-    const settings = loadSettings();
-    applySettings(settings);
+  }
 
-    if (game.boardCells) {
-      for (const [key, cell] of renderer.hexElements) {
-        const c = game.boardCells.get(key);
-        if (c)
-          cell.polygon.setAttribute("title", `Coord: ${c.hex.q},${c.hex.r}`);
-      }
-    }
+  updateUI();
 
-    updateUI();
+  // Spielername aus einem base3-Link (?spieler=…) übernehmen und lokal
+  // speichern, bevor die Shortcuts laufen — die Berührung ist unabhängig
+  // von den Einstellungen und entfernt nur ihren eigenen Parameter.
+  receivePlayerNameFromUrl();
 
-    // Spielername aus einem base3-Link (?spieler=…) übernehmen und lokal
-    // speichern, bevor die Shortcuts laufen — die Berührung ist unabhängig
-    // von den Einstellungen und entfernt nur ihren eigenen Parameter.
-    receivePlayerNameFromUrl();
-
-    // PWA-Shortcuts: erst nach dem Laden der Einstellungen, damit
-    // ?autobattle=true nicht von applySettings wieder überschrieben wird.
-    applyShortcutParams();
-  })();
+  // PWA-Shortcuts: erst nach dem Laden der Einstellungen, damit
+  // ?autobattle=true nicht von applySettings wieder überschrieben wird.
+  applyShortcutParams();
 }
 
 function updateCoachStrip(flash = false): void {
@@ -1496,13 +1464,6 @@ function triggerAutoMove(delay = 400): void {
     const gen = soloGeneration;
     const factionAtStart = game.currentFaction;
 
-    // Check if current position is in opening book before making move
-    // Check if current position is in opening book before making move
-    const { inBook: inBookDyn, pickBookMove: pickBookMoveDyn } =
-      await import("./opening-book.ts");
-    const wasInBook = inBookDyn(game);
-    const bookMove = wasInBook ? pickBookMoveDyn(game) : null;
-
     const action = await calculateBestMoveWorker(game, game.currentFaction, 2);
 
     // Stale result? (restart/stop during the search, or the turn moved
@@ -1520,21 +1481,6 @@ function triggerAutoMove(delay = 400): void {
       if (!piece) {
         triggerAutoMove();
         return;
-      }
-
-      // Record book move for learning if it was a book move
-      if (wasInBook && bookMove && bookMove.piece.id === piece.id) {
-        const { boardHash: boardHashDyn2 } = await import("./opening-book.ts");
-        const hash = boardHashDyn2(game);
-        autoBattleBookMoves.push({
-          hash,
-          faction: game.currentFaction,
-          move: {
-            pieceId: piece.id,
-            targetQ: action.targetQ,
-            targetR: action.targetR,
-          },
-        });
       }
 
       game.handleCellClick(piece.pos);
@@ -1717,17 +1663,6 @@ function showCombat(result: GameResult): void {
       if (autoBattleBtn) {
         autoBattleBtn.textContent = autoBattleButtonText();
         autoBattleBtn.classList.remove("active");
-      }
-
-      // Learn from this game if there were book moves
-      if (autoBattleBookMoves.length > 0) {
-        const winnerFaction = result.winner_faction;
-        learnFromGame(autoBattleBookMoves, winnerFaction ?? null);
-        saveLearnedDataToStorage();
-        console.log(
-          `Opening book: Learned from auto-battle game (${autoBattleBookMoves.length} book moves, winner: ${winnerFaction || "draw"})`,
-        );
-        autoBattleBookMoves = [];
       }
     } else if (autoBattleActive) {
       triggerAutoMove();
@@ -1919,7 +1854,6 @@ function restartGame(): void {
   renderer.pieceElements.clear();
   game.init(renderer.cells);
   game.clearUndoStack();
-  autoBattleBookMoves = []; // Clear learning tracking
   const moveLogEl = document.getElementById("move-log") as HTMLElement;
   moveLogEl.innerHTML = "";
   // Veraltete Positionsanalyse der alten Partie nicht stehen lassen — das
@@ -2021,9 +1955,6 @@ function initEventListeners(): void {
   // Stelle öffnet/schließt, Fokus kommt rein und geht beim Schließen zurück.
   if (settingsOverlay) {
     watchDialogOverlay(settingsOverlay, {
-      resolveInitialFocus: (c) =>
-        c.querySelector<HTMLElement>(".settings-tab.active") ??
-        c.querySelector<HTMLElement>(".settings-tab"),
       // Escape muss auch aus einem Input/Select heraus schließen — der globale
       // Shortcut-Handler ignoriert Tasten aus Formularfeldern komplett.
       closeOnEscapeSelector: "#settings-close",
@@ -2244,19 +2175,6 @@ function initEventListeners(): void {
     }
   });
 
-  // Tab switching
-  settingsTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const targetTab = tab.getAttribute("data-tab");
-      if (!targetTab) return;
-      settingsTabs.forEach((t) => t.classList.remove("active"));
-      settingsPanels.forEach((p) => p.classList.remove("active"));
-      tab.classList.add("active");
-      const targetPanel = document.getElementById(`panel-${targetTab}`);
-      targetPanel?.classList.add("active");
-    });
-  });
-
   // Auto-Queen checkbox
   const autoQueenCheckbox = document.getElementById(
     "auto-queen",
@@ -2298,8 +2216,6 @@ function initEventListeners(): void {
         break;
     }
   });
-
-  const { loadOpeningBookStats } = initOpeningBookTab();
 
   // Dark Mode Toggle — storage access is guarded like everywhere else in
   // main.ts: blocked storage (sandboxed iframe, private mode) must not
@@ -2399,9 +2315,6 @@ function initEventListeners(): void {
       renderer.refreshCellLabels();
     });
   }
-
-  // We can also just load once when initEventListeners runs
-  loadOpeningBookStats();
 
   // ─── Tutorial ─────────────────────────────────────────────────────
   let tutorialStepIndex = 0;

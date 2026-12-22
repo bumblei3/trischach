@@ -19,20 +19,6 @@ import { PIECE_TYPE, Piece } from "../js/pieces.ts";
 import { Hex } from "../js/hex.ts";
 import { getLegalMoves } from "../js/ai-core.ts";
 
-// Mock opening-book so this file does not inherit a stale mock left in the
-// shared singleThread module cache by ai-worker.test.ts. Using importOriginal
-// keeps all real exports (incl. boardHash, used by main.ts's dynamic import)
-// passing through; only the book-lookup helpers are stubbed.
-vi.mock("../js/opening-book.ts", async (importOriginal) => {
-  const actual = (await importOriginal()) as Record<string, unknown>;
-  return {
-    ...actual,
-    pickBookMove: vi.fn(() => null),
-    learnFromGame: vi.fn(),
-    getBookMove: vi.fn(() => null),
-  };
-});
-
 describe("AI Core: Dynamic Piece Values (RPS-aware)", () => {
   let game: Game;
 
@@ -228,7 +214,7 @@ describe("Game Replay: TSPN Serialization", () => {
     expect(tspn).toContain("[Result ");
     expect(tspn).toContain("[RPS ");
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.0"]');
+    expect(tspn).toContain('[Version "1.1"]');
 
     // Check moves section exists
     expect(tspn).toContain("1.");

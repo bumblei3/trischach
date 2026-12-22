@@ -19,7 +19,6 @@ export function buildPrecacheList(
     "./css/style.css",
     "./manifest.json",
     "./puzzles.json",
-    "./opening-book.learned.json",
   ];
   const built = distFiles
     .filter(

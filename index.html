@@ -388,25 +388,8 @@
             &times;
           </button>
         </header>
-        <div class="settings-tabs">
-          <button
-            id="tab-general"
-            class="settings-tab active"
-            data-tab="general"
-          >
-            Allgemein
-          </button>
-          <button
-            id="tab-opening-book"
-            class="settings-tab"
-            data-tab="opening-book"
-          >
-            Eröffnungsbuch
-          </button>
-        </div>
         <div class="settings-content">
-          <!-- General Tab -->
-          <div class="settings-panel active" id="panel-general">
+          <div class="settings-panel" id="panel-general">
             <div class="setting-group">
               <h3 id="group-game-heading">Spiel</h3>
             </div>
@@ -513,70 +496,6 @@
                 >Automatische Damen-Umwandlung</label
               >
               <input type="checkbox" id="auto-queen" />
-            </div>
-          </div>
-          <!-- Eröffnungsbuch -->
-          <div class="settings-panel" id="panel-opening-book">
-            <div class="setting-group">
-              <h3 id="group-opening-book-heading">Eröffnungsbuch</h3>
-              <p class="setting-desc" id="ob-desc">
-                Zeigt das geladene Eröffnungsbuch und die Gewichte aus den
-                Selbstspielen.
-              </p>
-            </div>
-            <div class="setting-row">
-              <div class="stats-grid" id="ob-stats">
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-positions">–</span>
-                  <span class="stat-label" id="ob-label-positions"
-                    >Positionen</span
-                  >
-                </div>
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-variations">–</span>
-                  <span class="stat-label" id="ob-label-variations"
-                    >Variationen</span
-                  >
-                </div>
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-max-depth">–</span>
-                  <span class="stat-label" id="ob-label-max-depth"
-                    >Max. Tiefe (Ply)</span
-                  >
-                </div>
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-learned">–</span>
-                  <span class="stat-label" id="ob-label-learned"
-                    >Gelernte Positionen</span
-                  >
-                </div>
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-compiled">–</span>
-                  <span class="stat-label" id="ob-label-compiled"
-                    >Zuletzt kompiliert</span
-                  >
-                </div>
-                <div class="stat-card">
-                  <span class="stat-value" id="ob-updated">–</span>
-                  <span class="stat-label" id="ob-label-updated"
-                    >Zuletzt aktualisiert</span
-                  >
-                </div>
-              </div>
-            </div>
-            <div class="setting-group">
-              <h3 id="group-ob-actions-heading">Aktionen</h3>
-              <div class="buttons-row">
-                <button id="ob-refresh" class="btn-secondary">
-                  🔄 Aktualisieren
-                </button>
-                <button id="ob-export-learned" class="btn-secondary">
-                  📥 Gelernte Daten exportieren
-                </button>
-                <button id="ob-reset-learned" class="btn-danger">
-                  🗑️ Lernen zurücksetzen
-                </button>
-              </div>
             </div>
           </div>
         </div>

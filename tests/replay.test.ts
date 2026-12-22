@@ -104,7 +104,7 @@ function createMoveHistory() {
 
 describe("Replay: Constants", () => {
   test("REPLAY_VERSION is defined", () => {
-    expect(REPLAY_VERSION).toBe("1.0");
+    expect(REPLAY_VERSION).toBe("1.1");
   });
 });
 
@@ -442,7 +442,7 @@ describe("Replay: serializeGame", () => {
     expect(tspn).toContain('[Result "*"]');
     expect(tspn).toContain('[RPS "on"]');
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.0"]');
+    expect(tspn).toContain('[Version "1.1"]');
   });
 
   test("includes move list", () => {
@@ -1018,6 +1018,39 @@ describe("Replay: reconstructGameFromTSPN", () => {
       boardCells,
     );
     expect(game.rpsEnabled).toBe(false);
+  });
+});
+
+describe("Replay: Dateien vor v1.13", () => {
+  const load = (version: string) => {
+    const parsed = parseTSPN(`[Version "${version}"]\n\n`);
+    return reconstructGameFromTSPN(
+      parsed,
+      Game as unknown as Parameters<typeof reconstructGameFromTSPN>[1],
+      generateBoard(),
+    ).game as unknown as Game;
+  };
+  const typeAt = (game: Game, q: number, r: number) =>
+    game.getPieceAt(new Hex(q, r))?.type;
+
+  test("Version 1.0 startet mit alter Aufstellung und alter Umwandlung", () => {
+    const old = load("1.0");
+    expect([typeAt(old, 2, 1), typeAt(old, 2, 2)]).toEqual(["queen", "king"]);
+    const pawn = old.pieces.find(
+      (p) => p.faction === "nature" && p.type === "pawn",
+    )!;
+    expect(old.isPromotion(pawn, new Hex(2, 0))).toBe(true);
+    // Weiterer Export behält die Version, ein Neustart nicht.
+    expect(serializeGame(old as never)).toContain('[Version "1.0"]');
+    old.init(generateBoard());
+    expect(old.legacyRules).toBe(false);
+    expect(serializeGame(old as never)).toContain('[Version "1.1"]');
+  });
+
+  test("Version 1.1 startet mit der heutigen Aufstellung", () => {
+    const now = load("1.1");
+    expect([typeAt(now, 2, 1), typeAt(now, 2, 2)]).toEqual(["king", "queen"]);
+    expect(now.legacyRules).toBe(false);
   });
 });
 

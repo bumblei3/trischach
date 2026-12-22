@@ -46,8 +46,7 @@ const fetchMock = vi.hoisted(() => {
             : "text/plain";
         return new Response(content, { headers: { "Content-Type": mime } });
       }
-      // Any other localhost:3000 URL (e.g. opening-book.learned.json,
-      // stray css) — answer with empty content instead of falling
+      // Any other localhost:3000 URL (e.g. stray css) — answer with empty content instead of falling
       // through to the real fetch, which would 404 and surface as
       // an uncaught DOMException in the suite.
       return new Response("", { headers: { "Content-Type": "text/plain" } });
@@ -64,8 +63,7 @@ function byId(id: string): HTMLElement {
   return document.getElementById(id) as HTMLElement;
 }
 
-// Async-init deterministisch abwarten: Die Init-Kette (Settings +
-// Opening-Book-Fetch) braucht reale Event-Loop-Turns; unter CI-Last
+// Async-init deterministisch abwarten: Die Init-Kette braucht reale Event-Loop-Turns; unter CI-Last
 // (parallele Runs desselben SHA) reichten 200 Fake-Timer-Schritte
 // einmal nicht — der Rotate-Test wurde rot, obwohl der Code korrekt
 // war. Die Schleife läuft immer nur bis zur Bedingung; das hohe Cap
@@ -78,6 +76,7 @@ async function waitForInitCondition(cond: () => boolean): Promise<void> {
 
 describe("Main UI & Events", () => {
   beforeEach(() => {
+    localStorage.clear(); // settings load synchronously on import
     document.body.innerHTML = bodyHTML;
     vi.resetModules(); // Ensure main.ts runs cleanly each time
 
@@ -203,8 +202,7 @@ describe("Main UI & Events", () => {
       JSON.stringify({ boardRotation: 240 }),
     );
     await import("../js/main.ts");
-    // Flush the async init chain (opening-book fetch -> applySettings)
-    // until the persisted rotation is actually visible.
+    // Flush the async init chain until the persisted rotation is actually visible.
     const svg0 = byId("board-svg");
     await waitForInitCondition(() => svg0.style.transform === "rotate(240deg)");
 
@@ -239,7 +237,7 @@ describe("Main UI & Events", () => {
     await import("../js/main.ts");
     byId("auto-battle-btn").click();
     // Fire the 400ms auto-move timer. The callback suspends at its first
-    // await (dynamic opening-book import) — the search is "in flight".
+    // await — the search is "in flight".
     vi.advanceTimersByTime(400);
     // Restart while the search is in flight.
     byId("restart-btn").click();
@@ -361,48 +359,6 @@ describe("Main UI & Events", () => {
       // Toggling still flips the theme even though persisting fails.
       byId("darkmode-btn").click();
       expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  test("opening-book stats survive blocked storage (compiled stats still shown)", async () => {
-    const throwingStorage = {
-      getItem: () => {
-        throw new Error("SecurityError");
-      },
-      setItem: () => {
-        throw new Error("SecurityError");
-      },
-      removeItem: () => {
-        throw new Error("SecurityError");
-      },
-      clear: () => {},
-      key: () => null,
-      length: 0,
-    };
-    vi.stubGlobal("localStorage", throwingStorage);
-    vi.stubGlobal("confirm", () => true);
-    try {
-      await import("../js/main.ts");
-      const obPositions = byId("ob-positions");
-      await waitForInitCondition(() =>
-        /^\d+$/.test(obPositions.textContent?.trim() ?? ""),
-      );
-      // Compiled stats rendered despite blocked storage...
-      expect(obPositions.textContent).toMatch(/^\d+$/);
-      // ...and the learned count falls back to 0 instead of "Fehler".
-      expect(byId("ob-learned").textContent).toBe("0");
-
-      // Export under blocked storage reports "no data" instead of throwing.
-      byId("ob-export-learned").click();
-      expect(byId("puzzle-hint-toast").textContent).toContain(
-        "Keine gelernten Daten",
-      );
-
-      // Reset under blocked storage: guarded removeItem, honest toast.
-      byId("ob-reset-learned").click();
-      expect(byId("puzzle-hint-toast").textContent).toContain("fehlgeschlagen");
     } finally {
       vi.unstubAllGlobals();
     }

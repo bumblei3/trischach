@@ -2,8 +2,6 @@
  * lib-logic.test.js - focused coverage for small, deterministic helper
  * functions in the TriSchach engine that the broader game/AI tests don't
  * exercise on their own branches:
- *  - opening-book.ts: boardHash (stable hashing, faction-idx resolution),
- *    parseMove (valid / missing-piece / NaN-coordinate paths)
  *  - ai.ts: deserializeGame (state -> Game-like object with methods)
  *  - game-check.ts: isCheckmateInternal / isStalemateInternal early-return
  *    branches when the king is NOT in the expected check state
@@ -17,7 +15,6 @@ import { generateBoard, FACTION } from "../js/board.ts";
 import { Piece, PIECE_TYPE } from "../js/pieces.ts";
 import { Hex } from "../js/hex.ts";
 import { IGame } from "../js/types.ts";
-import { boardHash, parseMove } from "../js/opening-book.ts";
 import { deserializeGame } from "../js/ai.ts";
 import { isCheckmateInternal, isStalemateInternal } from "../js/game-check.ts";
 
@@ -28,73 +25,6 @@ function makeGame() {
   game.init(generateBoard());
   return game;
 }
-
-describe("boardHash (opening-book)", () => {
-  test("is stable for the same position", () => {
-    const game = makeGame();
-    expect(boardHash(game)).toBe(boardHash(game));
-  });
-
-  test("encodes the current faction index after the '#'", () => {
-    const game = makeGame();
-    expect(boardHash(game)).toContain(`#${game.currentFactionIdx}`);
-  });
-
-  test("falls back to deriving the faction index from currentFaction", () => {
-    const game = makeGame();
-    // Drop currentFactionIdx so the resolver uses currentFaction instead.
-    const probe = {
-      pieces: game.pieces,
-      getAlivePieces: () => game.pieces.filter((p: Piece) => p.alive),
-      currentFaction: game.currentFaction,
-      currentFactionIdx: undefined,
-    } as unknown as IGame;
-    const hash = boardHash(probe);
-    const expectedIdx = [FACTION.FIRE, FACTION.WATER, FACTION.NATURE].indexOf(
-      game.currentFaction,
-    );
-    expect(hash).toContain(`#${expectedIdx}`);
-  });
-
-  test("works when getAlivePieces is absent (uses pieces directly)", () => {
-    const game = makeGame();
-    const probe = {
-      pieces: game.pieces,
-      currentFactionIdx: game.currentFactionIdx,
-    } as unknown as IGame;
-    // Should not throw and should still produce a hash with a faction suffix.
-    expect(boardHash(probe)).toContain("#");
-  });
-});
-
-describe("parseMove (opening-book)", () => {
-  let game: Game;
-  beforeEach(() => {
-    game = makeGame();
-  });
-
-  test("parses a valid 'pieceId->q,r' move string", () => {
-    const pawn = game.pieces.find(
-      (p: Piece) => p.type === PIECE_TYPE.PAWN && p.faction === FACTION.FIRE,
-    );
-    const parsed = parseMove(game, `${pawn!.id}->2,2`);
-    expect(parsed).not.toBeNull();
-    expect(parsed!.piece.id).toBe(pawn!.id);
-    expect(parsed!.target.q).toBe(2);
-    expect(parsed!.target.r).toBe(2);
-  });
-
-  test("returns null when the piece id is unknown", () => {
-    expect(parseMove(game, "does-not-exist->2,2")).toBeNull();
-  });
-
-  test("returns null when target coordinates are not numbers", () => {
-    const pawn = game.pieces.find(
-      (p: Piece) => p.type === PIECE_TYPE.PAWN && p.faction === FACTION.FIRE,
-    );
-    expect(parseMove(game, `${pawn!.id}->x,y`)).toBeNull();
-  });
-});
 
 describe("deserializeGame (ai)", () => {
   test("reconstructs a Game-like object with working methods", () => {

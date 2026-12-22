@@ -10,35 +10,6 @@ const DE = Object.values(DYNAMIC_UI_TEXTS)
   .join("\n");
 
 describe("Einstellungen", () => {
-  test("nennt das Eröffnungsbuch, aber keinen Lernlauf mehr", () => {
-    // eslint-disable-next-line no-undef
-    const root = path.resolve(__dirname, "..");
-    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    // Das Eröffnungsbuch liegt in einem eigenen Modul neben main.ts.
-    const main = ["main", "opening-book-tab"]
-      .map((f) => fs.readFileSync(path.join(root, `js/${f}.ts`), "utf8"))
-      .join("\n");
-    const settings = html.slice(
-      html.indexOf('id="settings-overlay"'),
-      html.indexOf('src="js/main.ts"'),
-    );
-    expect(settings).not.toContain('data-tab="learning"');
-    expect(settings).toContain("Eröffnungsbuch");
-    expect(settings).not.toContain("Auto-Battle Learning");
-    expect(settings).not.toContain("Opening Book");
-    expect(settings).not.toContain("opening-book.learned.json");
-    expect(settings).not.toContain("Self-Play");
-    expect(DE).toContain("Lade das Eröffnungsbuch");
-    expect(main).toContain('t("bookLoading")');
-    expect(main).not.toContain("Auto-Battle Learning abgeschlossen");
-    expect(main).not.toContain("Auto-Battle Learning fehlgeschlagen");
-    expect(main).not.toContain("Auto-Battle Learning fortgesetzt");
-    expect(main).not.toContain("Auto-Battle Learning Fortsetzen");
-    expect(main).not.toContain("Opening Book Statistiken");
-    expect(main).not.toContain("Opening Book Daten");
-    expect(main).not.toContain("In localStorage gespeichert");
-  });
-
   test("nennt in der Statistik Automatisch, Tages-Serie und Bestwert", () => {
     // eslint-disable-next-line no-undef
     const source = fs.readFileSync(
@@ -89,10 +60,6 @@ describe("Einstellungen", () => {
     expect(html).toContain('title="Puzzle (Matt in N)"');
     expect(html).toContain('aria-label="Puzzle (Matt in N)"');
     expect(html).not.toContain("Puzzle Modus");
-    expect(html).toContain("Zuletzt kompiliert");
-    expect(html).toContain("Zuletzt aktualisiert");
-    expect(html).not.toContain("Letztes Kompiliert");
-    expect(html).not.toContain("Letztes Update");
     expect(html).toContain(
       '<label for="sound-toggle" id="sound-setting-label">Ton</label>',
     );
