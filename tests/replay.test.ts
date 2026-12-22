@@ -26,7 +26,6 @@ import {
   downloadGame,
   copyGameToClipboard,
   loadGameFromFile,
-  loadGameFromString,
 } from "../js/replay.ts";
 
 // --- Test Helpers ---
@@ -1098,17 +1097,6 @@ describe("Replay: Export/Import Helpers", () => {
     expect(result.moves.length).toBe(1);
 
     vi.unstubAllGlobals();
-  });
-
-  test("loadGameFromString parses TSPN string", () => {
-    const tspnString = `[Event "Test"]
-[Site "Here"]
-
-1. fire_Pawn_0,4 water_Pawn_0,1`;
-
-    const result = loadGameFromString(tspnString);
-    expect(result.headers.Event).toBe("Test");
-    expect(result.moves.length).toBe(2);
   });
 });
 

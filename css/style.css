@@ -696,11 +696,6 @@ html.animations-disabled *::after {
   border-radius: var(--radius);
   padding: 0 1rem;
 }
-.toggle-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-dim);
-}
 
 .switch {
   position: relative;
@@ -831,10 +826,6 @@ input:checked + .slider:before {
 .move-coords {
   color: var(--text-dim);
   font-family: monospace;
-}
-.move-type-combat {
-  color: #ff5555;
-  font-weight: 800;
 }
 
 @keyframes slide-in {

@@ -7,6 +7,14 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Aufgeräumt
+
+18 alte Messprotokolle, `scripts/ab-maxn.ts`, `scripts/ab-personalities.ts` und der
+Puzzle-Plan vom Juli sind entfernt und liegen weiter im Tag `v1.11.0`. Die Ergebnisse
+stehen in `bench/README.md`. Ältere Absätze unten nennen die Dateien noch. Aus
+`js/types.ts` sind doppelte und ungenutzte Definitionen verschwunden, dazu drei
+Funktionen, die nur noch Tests aufriefen.
+
 ## 2026-12-22 — Brett passt ins Fenster
 
 - Ab 901 px Breite stehen die Knöpfe links, Fraktionen und Verlauf rechts. Die
