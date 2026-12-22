@@ -526,6 +526,7 @@ export class BoardRenderer {
         "highlight-attack-disadvantage",
         "highlight-check",
         "highlight-danger",
+        "highlight-mate-danger",
       );
     }
   }

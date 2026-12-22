@@ -13,8 +13,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1022/1022** (71 Files)                     | lokal, 2026-12-22 |
-| E2E        | `npm run test:e2e`            | **64/64**                                    | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1025/1025** (72 Files)                     | lokal, 2026-12-22 |
+| E2E        | `npm run test:e2e`            | **65/65**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.16.0           |
@@ -57,6 +57,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Matt-Warnung, gefährliche Zielfelder sind gestrichelt.
 - 2026-12-22: v1.16.0 veröffentlicht.
 - 2026-12-22: Toter Code entfernt, der Compiler meldet jetzt Ungenutztes.
 - 2026-12-22: Übersehenes Matt behoben, KI zählt Bauern bis zum nächsten Rand.
