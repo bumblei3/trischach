@@ -25,7 +25,7 @@
 - **📱 Vollständige Mobile/Touch Unterstützung:**
   - Swipe-to-Rotate (2-Finger, 120°-Schritte)
   - Long-Press / Right-Click Kontextmenü auf Figuren
-  - PWA: Installierbar, Offline-fähig (Service Worker), Push-ready
+  - PWA: Installierbar, Offline-fähig (Service Worker)
 - **📜 Spielverlauf & Replay:** TSPN-Format (Export/Import/Copy), Play/Pause/Step/Speed
 - **📚 Opening Book:** 12 Styles (3 Fraktionen × Main/Aggressive/Solid/Flank), Weighted Learning
 - **📊 Statistik-Dashboard & Daily Puzzle:** Lokale Spielstatistiken, deterministisches Tagespuzzle, Streak-Tracking
@@ -101,13 +101,13 @@ ES-Modul. Nur der Vite-Dev-Server (den auch die E2E-Suite nutzt) und der gebaute
 
 ## 🛠️ Architektur
 
-Die Codebase ist modular aufgebaut (31 Module in `js/`):
+Die Codebase ist modular aufgebaut (Module in `js/`):
 
 **Brett & Regeln**
 
 - `index.html`: Struktur, UI-Layout, PWA Meta-Tags, SW-Registrierung
 - `manifest.json`: PWA Manifest (Icons, Shortcuts, Kategorien)
-- `sw.js`: Service Worker (Cache-First/Network-First, Background Sync, Push)
+- `sw.js`: Service Worker (Cache-First/Network-First)
 - `css/style.css`: Design-System, Glassmorphism, Animationen, Responsive (800px Breakpoint)
 - `js/hex.ts`: Mathematische Basis für Hex-Grid (Cube-Koordinaten, TS strict)
 - `js/board.ts`: SVG-Board Renderer, Touch-Gesten (Swipe-Rotate, Long-Press), Pieces
@@ -164,8 +164,8 @@ npm run typecheck
 npm run lint
 ```
 
-- **1109 Unit Tests** ✅ (Vitest + Happy-DOM, 0 skipped, 66 Test-Files)
-- **47 E2E Tests** ✅ (Playwright Chromium)
+- **Unit Tests** ✅ (Vitest + Happy-DOM), aktuelle Zahlen in [`STATUS.md`](STATUS.md)
+- **E2E Tests** ✅ (Playwright Chromium)
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds

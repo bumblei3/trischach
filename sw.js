@@ -181,47 +181,4 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Background sync for offline game saves
-self.addEventListener("sync", (event) => {
-  if (event.tag === "game-save") {
-    event.waitUntil(syncGameSaves());
-  }
-});
-
-async function syncGameSaves() {
-  // In a real implementation, this would sync localStorage game saves to server
-  console.log("[SW] Syncing game saves...");
-}
-
-// Push notification support (for future multiplayer)
-self.addEventListener("push", (event) => {
-  if (!event.data) return;
-
-  const data = event.data.json();
-  // Scope-relative URLs: absolute root paths 404 under the Pages subpath,
-  // and the repo icons are SVG (there never was a .png set).
-  const homeUrl = new URL("./", self.registration.scope).href;
-  const options = {
-    body: data.body,
-    icon: "./icons/icon-192.svg",
-    badge: "./icons/icon-72.svg",
-    vibrate: [200, 100, 200],
-    data: data.url ? new URL(data.url, self.registration.scope).href : homeUrl,
-    actions: [
-      { action: "play", title: "Spielen" },
-      { action: "close", title: "Schließen" },
-    ],
-  };
-
-  event.waitUntil(self.registration.showNotification(data.title, options));
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  if (event.action === "play") {
-    event.waitUntil(clients.openWindow(event.notification.data));
-  }
-});
-
 console.log("[SW] Service Worker loaded");

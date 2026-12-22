@@ -2,8 +2,7 @@
  * ai-core-coverage.test.ts — contract tests for exported ai-core helpers
  * and entry points that no other test file exercised (measured via
  * coverage-final.json: tie-break/personality getters, TT probe/store/stats,
- * isCheckEscape, progressPenalty, calculateTimeBudget branches, SEE edges,
- * the paranoid-adversarial entry point used by the bench, parallel-search
+ * calculateTimeBudget branches, SEE edges, parallel-search
  * fallbacks, TT-hit reconstruction fallbacks, book-move handling in
  * calculateBestMove, kingmaker/reply helpers, and a few
  * evaluateBoard terms). Assertions encode observed contracts (probed
@@ -35,20 +34,16 @@ import {
   ttStore,
   ttProbe,
   ttNewSearch,
-  isCheckEscape,
   getCheckEscapeType,
   evaluatePawnStructure,
   evaluateEndgame,
   isActionReversal,
-  progressPenalty,
   resultHexKey,
   REVERSAL_PENALTY,
   SEEN_POSITION_PENALTY,
   computeZobristHash,
   minimax,
-  minimaxAdversarial,
   iterativeDeepening,
-  iterativeDeepeningAdversarial,
   FUTILITY_MARGINS,
   PROBCUT_MARGIN,
   setAIDepth,
@@ -255,7 +250,7 @@ describe("ai-core: transposition table", () => {
 
 // ─── Check escape ──────────────────────────────────────────────────
 
-describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
+describe("ai-core: getCheckEscapeType", () => {
   function rookCheckGame(): Game {
     return customGame([
       piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
@@ -281,7 +276,6 @@ describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
       piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
     ]);
     const king = g.pieces[0]!;
-    expect(isCheckEscape(g, FACTION.FIRE, act(king, 1, 0))).toBe(false);
     expect(getCheckEscapeType(g, FACTION.FIRE, act(king, 1, 0))).toBe(0);
   });
 
@@ -290,8 +284,6 @@ describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
     const king = g.pieces.find(
       (p) => p.type === "king" && p.faction === "fire",
     )!;
-    expect(isCheckEscape(g, FACTION.FIRE, act(king, 1, 0))).toBe(true);
-    expect(isCheckEscape(g, FACTION.FIRE, act(king, 0, 1))).toBe(false);
     expect(getCheckEscapeType(g, FACTION.FIRE, act(king, 1, 0))).toBe(2);
     // isCheckEscape simulates and undoes: the real position is untouched.
     expect(king.pos.equals(new Hex(0, 0))).toBe(true);
@@ -306,7 +298,6 @@ describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
     ]);
     const rook = g.pieces.find((p) => p.type === "rook")!;
     const capture = act(rook, 1, 0, "attack");
-    expect(isCheckEscape(g, FACTION.FIRE, capture)).toBe(true);
     expect(getCheckEscapeType(g, FACTION.FIRE, capture)).toBe(3);
   });
 
@@ -334,7 +325,6 @@ describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
     ]);
     const pawn = g.pieces.find((p) => p.type === "pawn")!;
     const block = act(pawn, 0, 1);
-    expect(isCheckEscape(g, FACTION.FIRE, block)).toBe(true);
     expect(getCheckEscapeType(g, FACTION.FIRE, block)).toBe(1);
   });
 
@@ -348,59 +338,6 @@ describe("ai-core: isCheckEscape / getCheckEscapeType", () => {
 });
 
 // ─── Progress penalty / resultHexKey ───────────────────────────────
-
-describe("ai-core: progressPenalty", () => {
-  function reversalGame(): { g: Game; reverse: AIAction } {
-    const g = startGame();
-    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
-    const from = new Hex(fire.pos.q, fire.pos.r);
-    const cells = [...(g.boardCells?.keys() ?? [])];
-    const toKey = cells.find((k) => k !== from.key)!;
-    const [tq, tr] = toKey.split(",").map(Number) as [number, number];
-    const to = new Hex(tq, tr);
-    g.moveHistory.push({ action: "move", piece: fire, from, to });
-    fire.pos = to;
-    rebuildOccupiedMap(g);
-    return {
-      g,
-      reverse: { piece: fire, target: from, type: "move", rps: "neutral" },
-    };
-  }
-
-  test("quiet reversing move pays REVERSAL_PENALTY; a capture does not", () => {
-    const { g, reverse } = reversalGame();
-    expect(progressPenalty(g, reverse, false)).toBe(REVERSAL_PENALTY);
-    expect(progressPenalty(g, reverse, true)).toBe(0);
-  });
-
-  test("no reversal and no seen history: zero penalty", () => {
-    const g = startGame();
-    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
-    const quiet: AIAction = {
-      piece: fire,
-      target: new Hex(0, 1),
-      type: "move",
-      rps: "neutral",
-    };
-    expect(progressPenalty(g, quiet, false)).toBe(0);
-  });
-
-  test("seen position pays SEEN_POSITION_PENALTY per visit (quiet only)", () => {
-    const g = startGame();
-    (
-      g as unknown as { _positionHistory: Map<string, number> }
-    )._positionHistory = alwaysSeenHistory(3);
-    const fire = g.getAlivePieces().find((p) => p.faction === FACTION.FIRE)!;
-    const quiet: AIAction = {
-      piece: fire,
-      target: new Hex(0, 1),
-      type: "move",
-      rps: "neutral",
-    };
-    expect(progressPenalty(g, quiet, false)).toBe(SEEN_POSITION_PENALTY * 3);
-    expect(progressPenalty(g, quiet, true)).toBe(0);
-  });
-});
 
 describe("ai-core: resultHexKey edges", () => {
   test("undefined/null/empty/number inputs coerce to null", () => {
@@ -572,9 +509,9 @@ describe("ai-core: SEE edges", () => {
   });
 });
 
-// ─── Adversarial / parallel entry points ───────────────────────────
+// ─── Parallel entry points ─────────────────────────────────────────
 
-describe("ai-core: adversarial and parallel search entry points", () => {
+describe("ai-core: parallel search entry points", () => {
   function smallGame(): Game {
     return customGame([
       piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
@@ -584,43 +521,6 @@ describe("ai-core: adversarial and parallel search entry points", () => {
       piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
     ]);
   }
-
-  test("iterativeDeepeningAdversarial returns a legal move and leaves the game untouched", () => {
-    const g = smallGame();
-    const before = g.pieces
-      .map((p) => `${p.id}@${p.pos.key}:${p.alive}`)
-      .join("|");
-    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
-    expect(mv).not.toBeNull();
-    expect(isLegalAction(g, FACTION.FIRE, mv)).toBe(true);
-    expect(
-      g.pieces.map((p) => `${p.id}@${p.pos.key}:${p.alive}`).join("|"),
-    ).toBe(before);
-  });
-
-  test("minimaxAdversarial scores a finite value within the window", () => {
-    const g = smallGame();
-    beginSearch(5000);
-    const res = minimaxAdversarial(
-      g,
-      1,
-      -Infinity,
-      Infinity,
-      FACTION.FIRE,
-      FACTION.FIRE,
-      Date.now() + 5000,
-    );
-    expect(Number.isFinite(res.score)).toBe(true);
-  });
-
-  test("both entry points return null when the faction has no actions", () => {
-    const g = customGame([
-      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
-      piece(PIECE_TYPE.KING, FACTION.NATURE, -2, 2),
-    ]);
-    expect(iterativeDeepeningAdversarial(g, FACTION.FIRE)).toBeNull();
-    expect(calculateBestMoveParallel(g, FACTION.FIRE, 2, 2)).toBeNull();
-  });
 
   test("calculateBestMoveParallel finds a legal move", () => {
     const g = smallGame();
@@ -940,67 +840,6 @@ describe("ai-core: isActionReversal guards", () => {
   });
 });
 
-// ─── minimaxAdversarial terminals ──────────────────────────────────
-
-describe("ai-core: minimaxAdversarial terminals", () => {
-  test("game-over state returns evaluateLeaf score with no action", () => {
-    const g = customGame([
-      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
-      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
-    ]);
-    (g as { state: string }).state = "game_over";
-    const r = minimaxAdversarial(
-      g,
-      2,
-      -Infinity,
-      Infinity,
-      FACTION.FIRE,
-      FACTION.FIRE,
-    );
-    expect(r.action).toBeNull();
-    expect(Number.isFinite(r.score)).toBe(true);
-  });
-
-  test("faction without actions returns no action", () => {
-    const g = customGame(
-      [piece(PIECE_TYPE.KING, FACTION.WATER, 0, 0)],
-      FACTION.FIRE,
-    );
-    const r = minimaxAdversarial(
-      g,
-      2,
-      -Infinity,
-      Infinity,
-      FACTION.FIRE,
-      FACTION.FIRE,
-    );
-    expect(r.action).toBeNull();
-    expect(Number.isFinite(r.score)).toBe(true);
-  });
-
-  test("past deadline surfaces the timeout branch at the 256-node sample", () => {
-    const g = customGame([
-      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
-      piece(PIECE_TYPE.KING, FACTION.WATER, 2, -2),
-    ]);
-    (g as { state: string }).state = "game_over";
-    let sawTimeout = false;
-    for (let i = 0; i < 600 && !sawTimeout; i++) {
-      const r = minimaxAdversarial(
-        g,
-        1,
-        -Infinity,
-        Infinity,
-        FACTION.FIRE,
-        FACTION.FIRE,
-        1,
-      );
-      sawTimeout = r.timeout === true;
-    }
-    expect(sawTimeout).toBe(true);
-  });
-});
-
 // ─── Single-action shortcuts ───────────────────────────────────────
 
 describe("ai-core: single-action shortcuts", () => {
@@ -1009,14 +848,6 @@ describe("ai-core: single-action shortcuts", () => {
     const pawn = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, -1);
     const g = customGame([pawn]);
     const mv = iterativeDeepening(g, FACTION.FIRE);
-    expect(mv?.piece.id).toBe(pawn.id);
-    expect(mv?.target.equals(new Hex(0, -2))).toBe(true);
-  });
-
-  test("iterativeDeepeningAdversarial returns the only legal action directly", () => {
-    const pawn = piece(PIECE_TYPE.PAWN, FACTION.FIRE, 0, -1);
-    const g = customGame([pawn]);
-    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
     expect(mv?.piece.id).toBe(pawn.id);
     expect(mv?.target.equals(new Hex(0, -2))).toBe(true);
   });
@@ -1068,16 +899,6 @@ describe("ai-core: ordering tiebreaks", () => {
     beginSearch(60000);
     const r = minimax(g, 1, -Infinity, Infinity, FACTION.FIRE, FACTION.FIRE);
     expect(r.action).not.toBeNull();
-  });
-
-  test("iterativeDeepeningAdversarial orders the king capture first", () => {
-    const g = customGame([
-      piece(PIECE_TYPE.KING, FACTION.FIRE, 0, 0),
-      piece(PIECE_TYPE.KING, FACTION.WATER, 1, 0),
-    ]);
-    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
-    expect(mv).not.toBeNull();
-    expect(mv!.target.equals(new Hex(1, 0))).toBe(true);
   });
 });
 
@@ -1202,44 +1023,6 @@ describe("ai-core: probcut branch", () => {
   });
 });
 
-// ─── Adversarial timeout contracts ─────────────────────────────────
-// Probed: a past deadline trips the node-256 check deep in the tree and
-// propagates back as fail-soft { timeout: true } with no completed
-// root move; an expired iterative budget breaks before depth 1 and
-// returns the pre-search fallback action untouched.
-
-describe("ai-core: adversarial timeout contracts", () => {
-  test("minimaxAdversarial with an expired deadline fails soft with timeout", () => {
-    const g = startGame();
-    beginSearch(5000);
-    const res = minimaxAdversarial(
-      g,
-      3,
-      -Infinity,
-      Infinity,
-      FACTION.FIRE,
-      FACTION.FIRE,
-      Date.now() - 1,
-    );
-    expect(res.timeout).toBe(true);
-    expect(res.score).toBe(-Infinity);
-    expect(res.action).toBeNull();
-  });
-
-  test("iterativeDeepeningAdversarial with an expired budget returns the fallback action untouched", () => {
-    const g = startGame();
-    const first = getAllActions(g, FACTION.FIRE)[0]!;
-    beginSearch(1);
-    const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
-    // Expired budget: no completed iteration may override the fallback —
-    // no TT stores from a finished search and the first ordered action
-    // comes back untouched.
-    expect(ttStats().stores).toBe(0);
-    expect(mv?.piece.id).toBe(first.piece.id);
-    expect(mv?.target.equals(first.target)).toBe(true);
-  });
-});
-
 // ─── Iterative-deepening loop-top deadline breaks ──────────────────
 // Deterministic via a counting Date.now mock: only two calls happen
 // before the loop-top check (searchStart, then the check itself), so
@@ -1263,27 +1046,6 @@ describe("ai-core: iterative-deepening loop-top deadline breaks", () => {
       // No minimax node ran at all (the hard-ceiling timeout path would
       // still enter minimax once and return action: null instead).
       expect(nodesSearched).toBe(0);
-    } finally {
-      nowSpy.mockRestore();
-    }
-    expect(calls).toBe(2);
-  });
-
-  test("iterativeDeepeningAdversarial breaks at the loop top when the budget is already consumed", () => {
-    const g = startGame();
-    const first = getAllActions(g, FACTION.FIRE)[0]!;
-    const t0 = Date.now();
-    let calls = 0;
-    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => {
-      calls++;
-      return calls <= 1 ? t0 : t0 + 100000;
-    });
-    try {
-      const mv = iterativeDeepeningAdversarial(g, FACTION.FIRE);
-      expect(ttStats().stores).toBe(0);
-      expect(nodesSearched).toBe(0);
-      expect(mv?.piece.id).toBe(first.piece.id);
-      expect(mv?.target.equals(first.target)).toBe(true);
     } finally {
       nowSpy.mockRestore();
     }
