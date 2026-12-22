@@ -13,11 +13,11 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1017/1017** (70 Files)                     | lokal, 2026-12-22 |
-| E2E        | `npm run test:e2e`            | **59/59**                                    | lokal, 2026-12-22 |
+| Unit-Tests | `npm test`                    | **1021/1021** (70 Files)                     | lokal, 2026-12-22 |
+| E2E        | `npm run test:e2e`            | **62/62**                                    | lokal, 2026-12-22 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.14.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.15.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
@@ -25,10 +25,10 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Release-Linie
 
-| Version     | Inhalt                                                     | Stand                   |
-| ----------- | ---------------------------------------------------------- | ----------------------- |
-| v1.13.0     | Faire Aufstellung, Startspieler wechselt, Wiedergabe exakt | 2026-12-22              |
-| **v1.14.0** | Schonfrist ohne Schach, Spielstart gegen die KI sichtbar   | **2026-12-22, aktuell** |
+| Version     | Inhalt                                                   | Stand                   |
+| ----------- | -------------------------------------------------------- | ----------------------- |
+| v1.14.0     | Schonfrist ohne Schach, Spielstart gegen die KI sichtbar | 2026-12-22              |
+| **v1.15.0** | Umwandlung am ganzen Rand, ruhigeres Brett, heller Modus | **2026-12-22, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,9 @@ laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: v1.15.0 veröffentlicht.
+- 2026-12-22: Bauern wandeln sich am ganzen Brettrand um.
+- 2026-12-22: Ruhigeres Brett, heller Modus, Partieende richtig angezeigt.
 - 2026-12-22: v1.14.0 veröffentlicht.
 - 2026-12-22: Schonfrist, in den ersten zwei Runden kein Schach.
 - 2026-12-22: Spielstart gegen die KI als Knöpfe, klarere Hinweise, Kampfleiste oben.
