@@ -125,8 +125,9 @@ jobs:
               Object.fromEntries(metrics.map(m => [m, s[m].pct])));
           "
       - name: Dependency audit
-        run: npm audit --audit-level=high || true
-        continue-on-error: true
+        # Warnt sichtbar, blockiert aber nicht: Alle Pakete sind Dev-Tools,
+        # eine neue Meldung dort soll den Deploy nicht aufhalten.
+        run: npm audit --audit-level=high || echo "::warning title=npm audit::Audit fehlgeschlagen oder Lücken ab Stufe high, siehe Log"
 
   benchmark:
     runs-on: ubuntu-latest

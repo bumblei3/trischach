@@ -34,8 +34,7 @@ export default defineConfig({
         "*.config.*",
         // Build / tooling scripts — not app logic
         "generate-*.js",
-        "generate-icons.js",
-        "icons/generate-icons.js",
+        "icons/generate-icons.cjs",
         "dist/**",
         "sw.js", // Service worker
         "scripts/**",
