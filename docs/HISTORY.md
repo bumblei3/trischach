@@ -7,6 +7,35 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Schwierigkeitsstufen: gemessen, nicht gebaut
+
+Ziel waren drei Stufen (Leicht, Mittel, Schwer), die ab dem ersten Zug wirken.
+Bedingung für den Merge: Die Stufen trennen sich im Turnier klar. Das taten sie
+nicht. Gemessen wurde ein Platz A gegen zwei Plätze B, gleich stark wären 33 %.
+
+| A gegen 2× B                                            | Partien | A gewinnt |
+| ------------------------------------------------------- | ------- | --------- |
+| heutige Engine gegen „jeder Zug absichtlich schlechter“ | 18      | 28 %      |
+| Matt-Schutz gegen heutige Engine                        | 36      | 58 %      |
+| Matt-Schutz gegen „Leicht“, mit Eröffnungsbuch          | 48      | 23 %      |
+| Matt-Schutz gegen „Leicht“, ohne Eröffnungsbuch         | 48      | 40 %      |
+| schlichte Bewertung + Matt-Schutz gegen „Leicht“        | 54      | 52 %      |
+| dieselbe gegen „Mittel“                                 | 54      | 45 %      |
+| „Mittel“ gegen „Leicht“                                 | 54      | 35 %      |
+
+Bei rund 50 Partien liegt die Unsicherheit bei etwa ±13 Punkten, und es wurden
+mehrere Varianten probiert. Die Zahlen zeigen Richtungen, keine Stärken.
+
+- **Absichtliche Fehler machen die Engine nicht messbar schwächer.** Ihre
+  Bewertung sagt über den Partieausgang zu wenig aus.
+- **Partien enden früh:** meist nach 20 bis 35 Halbzügen durch Matt. Die Engine
+  prüft nie, ob ihr eigener Zug ein Matt zulässt.
+- **Das Eröffnungsbuch schadet vermutlich.** Das passt zum Kommentar in
+  `scripts/engine-strength.ts` (10 % mit, 35 % ohne Buch).
+- **Regel-Eigenheit:** Ein König darf eine Figur schlagen, gegen die er im RPS
+  verliert, und scheidet dabei aus. Solche Züge gelten als legal, daher meldet
+  `isCheckmateInternal` kein Matt, obwohl nur noch der Selbstmord bleibt.
+
 ## 2026-12-22 — Lernlauf entfernt
 
 - Der Einstellungs-Tab „Lernen“ mit dem Massenlauf (bis 500 KI-Partien) ist

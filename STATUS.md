@@ -51,6 +51,9 @@ kein `localStorage` bereit, 90 Unit-Tests werden fälschlich rot. Ohne nvm:
 - **Start-JS +3,7 KB** seit Stufe 4 (zweisprachige Texte am Brett-Chunk).
   Rückholbar, indem die englischen Texte erst bei Bedarf geladen werden.
   Bei dieser Größe bewusst nicht gemacht.
+- **Schwierigkeitsstufen:** Die KI-Tiefe wirkt kaum. Ein Versuch mit
+  absichtlichen Fehlern trennte die Stufen nicht messbar (Historie, 2026-12-22).
+  Erst muss „Schwer“ stärker werden: Matt-Schutz, kein Buch, andere Bewertung.
 - **Engine:** Eine Suche, die zum Kingmaker-Spiel passt (etwa Maxⁿ mit
   besserer Eval), ist der einzige offene Hebel. Ohne neue Idee nicht anfassen.
 
