@@ -81,45 +81,9 @@ export function getRPSResult(attacker: Faction, defender: Faction): RPSResult {
 export type PieceType =
   "king" | "queen" | "rook" | "bishop" | "knight" | "pawn";
 
-export const PIECE_TYPES: PieceType[] = [
-  "king",
-  "queen",
-  "rook",
-  "bishop",
-  "knight",
-  "pawn",
-];
-
 // PIECE_STRENGTH is defined in pieces.ts with game-specific values
 // Type alias provided for other modules
 export type PIECE_STRENGTH = Record<PieceType, number>;
-
-export const PIECE_SYMBOLS: Record<Faction, Record<PieceType, string>> = {
-  fire: {
-    king: "♚",
-    queen: "♛",
-    rook: "♜",
-    bishop: "♝",
-    knight: "♞",
-    pawn: "♟",
-  },
-  water: {
-    king: "♔",
-    queen: "♕",
-    rook: "♖",
-    bishop: "♗",
-    knight: "♘",
-    pawn: "♙",
-  },
-  nature: {
-    king: "♚",
-    queen: "♛",
-    rook: "♜",
-    bishop: "♝",
-    knight: "♞",
-    pawn: "♟",
-  },
-};
 
 export interface Piece {
   id: string;
@@ -433,13 +397,6 @@ export interface SearchResult {
   timeout?: boolean;
 }
 
-export interface TranspositionEntry {
-  depth: number;
-  score: number;
-  action: AIAction | null;
-  flag: "exact" | "lower" | "upper";
-}
-
 // ─── Opening Book ─────────────────────────────────────────────────
 
 export interface BookMoveBase {
@@ -459,16 +416,6 @@ export interface BookPosition {
   variations: BookVariation[];
 }
 
-export interface OpeningBookData {
-  positions: BookPosition[];
-  metadata: {
-    generated: string;
-    totalPositions: number;
-    totalVariations: number;
-    maxDepth: number;
-  };
-}
-
 // ─── Replay / TSPN ────────────────────────────────────────────────
 
 export interface TSPNMove {
@@ -482,12 +429,6 @@ export interface TSPNMove {
   rpsResult?: RPSResult;
   promotionTo?: PieceType;
   san?: string; // Standard Algebraic Notation for display
-}
-
-export interface TSPNCapturedPiece {
-  id: string;
-  type: PieceType;
-  faction: Faction;
 }
 
 export interface TSPNState {
@@ -511,18 +452,6 @@ export interface TSPNState {
   rpsEnabled: boolean;
   halfmoveClock: number;
   winner?: Faction | null;
-}
-
-export interface TSPNGame {
-  version: string;
-  timestamp: string;
-  initialState: TSPNState;
-  moves: TSPNMove[];
-  metadata?: {
-    aiDepth?: number;
-    aiPersonality?: AIPersonality;
-    players?: Record<Faction, string>;
-  };
 }
 
 // ─── Settings ─────────────────────────────────────────────────────
@@ -552,19 +481,6 @@ export type DeepReadonly<T> = {
 };
 
 export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-
-export type RequiredFields<T, K extends keyof T> = T & Required<Pick<T, K>>;
-
-// ─── Event Callbacks ──────────────────────────────────────────────
-
-export interface GameCallbacks {
-  onUpdate?: () => void;
-  onGameOver?: (winner: Faction | null) => void;
-  onElimination?: (faction: Faction) => void;
-  onPromotion?: (piece: Piece, newType: PieceType) => void;
-  onCheck?: (faction: Faction) => void;
-  onStalemate?: (faction: Faction) => void;
-}
 
 // ─── Board Renderer ───────────────────────────────────────────────
 

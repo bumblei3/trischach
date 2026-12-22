@@ -74,20 +74,6 @@ export const HEX_DIAGONALS: readonly Hex[] = [
 ] as const;
 
 /**
- * Get all 6 neighbors of a hex.
- */
-export function hexNeighbors(hex: Hex): Hex[] {
-  return HEX_DIRECTIONS.map((d) => hex.add(d));
-}
-
-/**
- * Get all 6 diagonal neighbors.
- */
-export function hexDiagonals(hex: Hex): Hex[] {
-  return HEX_DIAGONALS.map((d) => hex.add(d));
-}
-
-/**
  * Get the hex knight-move targets (distance 2, not on a straight line).
  * There are 12 such positions on a hex grid.
  */
@@ -108,55 +94,12 @@ export function hexKnightMoves(hex: Hex): Hex[] {
 }
 
 /**
- * Get all hexes on a straight line from origin in a given direction,
- * up to maxDist steps. Does NOT include the origin hex.
- */
-export function hexLine(origin: Hex, direction: Hex, maxDist: number): Hex[] {
-  const results: Hex[] = [];
-  let current = origin;
-  for (let i = 0; i < maxDist; i++) {
-    current = current.add(direction);
-    results.push(current);
-  }
-  return results;
-}
-
-/**
  * Convert hex (axial) to pixel coordinates (pointy-top).
  */
 export function hexToPixel(hex: Hex, size: number): { x: number; y: number } {
   const x = size * (Math.sqrt(3) * hex.q + (Math.sqrt(3) / 2) * hex.r);
   const y = size * ((3 / 2) * hex.r);
   return { x, y };
-}
-
-/**
- * Convert pixel to fractional hex coordinates, then round.
- */
-export function pixelToHex(x: number, y: number, size: number): Hex {
-  const q = ((Math.sqrt(3) / 3) * x - (1 / 3) * y) / size;
-  const r = ((2 / 3) * y) / size;
-  return hexRound(q, r);
-}
-
-function hexRound(q: number, r: number): Hex {
-  const s = -q - r;
-  let rq = Math.round(q);
-  let rr = Math.round(r);
-  let rs = Math.round(s);
-
-  const dq = Math.abs(rq - q);
-  const dr = Math.abs(rr - r);
-  const ds = Math.abs(rs - s);
-
-  if (dq > dr && dq > ds) {
-    rq = -rr - rs;
-  } else if (dr > ds) {
-    rr = -rq - rs;
-  }
-  // else rs = -rq - rr (implicit)
-
-  return new Hex(rq, rr);
 }
 
 /**
