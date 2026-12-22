@@ -20,9 +20,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.10.1           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
-**Node 24 verwenden** (`engines: >=24 <25`). Unter Node 26 stellt happy-dom
-kein `localStorage` bereit, 90 Unit-Tests werden fälschlich rot. Ohne nvm:
-`npx -y node@24 node_modules/.bin/vitest run`.
+**Node 24 verwenden** (`engines: >=24 <25`), so läuft auch die CI. Unter 26.8.1
+laufen die Unit-Tests lokal ebenfalls durch (2026-12-22).
 
 ## Release-Linie
 

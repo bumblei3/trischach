@@ -12,8 +12,8 @@ Flags: `--games=N`, `--depth=N`, `--opponent=random|depth1|material`, `--seed=N`
 (default 12345), `--max-plies=N` (default 200), `--budget=N` (Zug-Budget in ms,
 setzt `setAITimeLimit`), `--repeats=N`, `--no-book` (Eröffnungsbuch NICHT laden —
 nur für A/B gegen die alte Messung; die App lädt das Buch immer, deshalb ist
-das der Default), `--adversarial` (paranoider Minimax statt des Shippped-Pfads;
-experimentell, aktuell geparkt).
+das der Default). Die `adversarial`-Messungen stammen von einer paranoiden Suche,
+die schwächer war und am 2026-12-22 entfernt wurde.
 
 ## Regel: Einzelläufe sind keine Evidenz
 
