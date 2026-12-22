@@ -17,7 +17,7 @@ function scriptPromotionPosition(page: import("@playwright/test").Page) {
     const { PIECE_TYPE, FACTION } = (window as any).__trischachTestTypes;
     const Hex = (window as any).__trischachTestHex;
     // Minimal position: Fire pawn one step from the promotion zone at (0,-1),
-    // which promotes on reaching its true last rank (0,-2) (r === -2), plus
+    // which promotes on reaching the end of the board (0,-2), plus
     // all three kings so no faction is eliminated.
     g.pieces = [
       new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1)),

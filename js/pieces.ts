@@ -69,13 +69,29 @@ const PAWN_FORWARD: PAWN_FORWARD_MAP = {
 const PAWN_ATTACK: PAWN_ATTACK_MAP = PAWN_FORWARD;
 
 /**
- * A pawn promotes on the row farthest from its own start: two cells, always
- * eight steps away, for every faction.
- *   - FIRE   walks up:         r === -2
- *   - WATER  walks down-left:  q === -7
- *   - NATURE walks down-right: q + r === 7
+ * A pawn promotes at the end of the board: on the back row of either rival,
+ * as in ordinary chess. The three rows are r === 7 (Fire), q === 2 (Water) and
+ * q + r === -2 (Nature); every way forward ends on one of them.
  */
 export function isPromotionCell(piece: Piece, target: Hex): boolean {
+  if (piece.type !== PIECE_TYPE.PAWN) return false;
+  const fireRow = target.r === 7;
+  const waterRow = target.q === 2;
+  const natureRow = target.q + target.r === -2;
+  switch (piece.faction) {
+    case FACTION.FIRE:
+      return waterRow || natureRow;
+    case FACTION.WATER:
+      return fireRow || natureRow;
+    case FACTION.NATURE:
+      return fireRow || waterRow;
+    default:
+      return false;
+  }
+}
+
+/** The rule up to v1.14: only the two far corners, always eight steps away. */
+export function isCornerPromotionCell(piece: Piece, target: Hex): boolean {
   if (piece.type !== PIECE_TYPE.PAWN) return false;
   switch (piece.faction) {
     case FACTION.FIRE:

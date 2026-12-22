@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Umwandlung am ganzen Rand:** Ein Bauer wandelt sich um, sobald er das Ende des
+  Bretts erreicht, also auf der Grundreihe jedes Gegners. Vorher zählten nur die zwei
+  fernsten Felder. Ältere gespeicherte Partien laufen nach ihrer alten Regel. Vier
+  Puzzles, die auf ihr beruhten, sind entfernt.
 - **Ruhigeres Brett:** Die Koordinaten auf den Feldern sind ausgeblendet. In den
   Einstellungen unter „Darstellung“ lassen sie sich einschalten.
 - **Heller Modus:** Auch das Brett ist jetzt hell, und die Hinweisleiste ist gut lesbar.
@@ -19,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Umwandlung:** Schlägt ein Bauer auf ein Randfeld, erscheint die Auswahl der Figur.
+  Setzt die neue Figur matt, zählt das sofort.
 - **Partieende:** Ein Matt ohne Schlagen meldete keinen Sieger, und die Figuren der
   ausgeschiedenen Fraktion blieben stehen. Auch ein Unentschieden wird jetzt angezeigt.
 - **Puzzles:** Der Knopf funktioniert auch nach dem Ende einer Partie.

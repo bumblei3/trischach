@@ -40,16 +40,16 @@ describe("Pawn Promotion", () => {
     const fire = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1));
     expect(game.isPromotion(fire, new Hex(0, -2))).toBe(true);
 
-    // WATER last rank = q === -7 (a WATER pawn sitting at r<=0 must NOT promote)
+    // WATER (a pawn on its own starting row must NOT promote)
     const water = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(-6, 6));
-    expect(game.isPromotion(water, new Hex(-7, 6))).toBe(true);
+    expect(game.isPromotion(water, new Hex(-7, 7))).toBe(true);
     const waterStart = new Piece(PIECE_TYPE.PAWN, FACTION.WATER, new Hex(1, 0));
     expect(game.isPromotion(waterStart, new Hex(1, 0))).toBe(false);
 
-    // NATURE last rank = q + r === 7 (reaching the side edge q === 2 is not enough)
+    // NATURE: far corner and side edge both end the board
     const nature = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
     expect(game.isPromotion(nature, new Hex(2, 5))).toBe(true);
-    expect(game.isPromotion(nature, new Hex(2, 0))).toBe(false);
+    expect(game.isPromotion(nature, new Hex(2, 0))).toBe(true);
     const natureStart = new Piece(
       PIECE_TYPE.PAWN,
       FACTION.NATURE,
@@ -412,11 +412,11 @@ describe("Pawn Promotion", () => {
     // repetition counter.
     const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, -1));
     const fireKing = new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(-5, 5));
-    const waterKing = new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(5, -5));
+    const waterKing = new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(-3, 5));
     const natureKing = new Piece(
       PIECE_TYPE.KING,
       FACTION.NATURE,
-      new Hex(0, 7),
+      new Hex(-2, 3),
     );
     game.pieces = [pawn, fireKing, waterKing, natureKing];
     game._rebuildOccupiedMap();
@@ -555,5 +555,75 @@ describe("Pawn Promotion", () => {
     expect(pres).not.toBeNull();
     expect(pawn.type).toBe(PIECE_TYPE.QUEEN);
     expect(pawn.pos.equals(new Hex(0, -2))).toBe(true);
+  });
+
+  const position = (
+    ...list: [
+      keyof typeof PIECE_TYPE,
+      "fire" | "water" | "nature",
+      number,
+      number,
+    ][]
+  ) => {
+    game.init(generateBoard());
+    game.pieces = list.map(
+      ([type, faction, q, r]) =>
+        new Piece(PIECE_TYPE[type], faction, new Hex(q, r)),
+    );
+    game._rebuildOccupiedMap();
+  };
+
+  test("a pawn that reaches the side of the board promotes", () => {
+    position(
+      ["PAWN", "fire", 1, 4],
+      ["KING", "fire", -3, 6],
+      ["KING", "water", -3, 3],
+      ["KING", "nature", -1, 1],
+    );
+    game.handleCellClick(new Hex(1, 4));
+    expect(game.handleCellClick(new Hex(2, 3))!.promotion).toBe(true);
+    game.completePromotion(PIECE_TYPE.QUEEN);
+    expect(game.getPieceAt(new Hex(2, 3))?.type).toBe("queen");
+  });
+
+  test("the new queen can mate at once and end the game", () => {
+    // The rook covers the king's way out; the queen on the edge gives check.
+    const mates: string[] = [];
+    for (const { hex } of generateBoard().values()) {
+      position(
+        ["PAWN", "fire", 1, -1],
+        ["ROOK", "fire", hex.q, hex.r],
+        ["KING", "fire", -3, 6],
+        ["KING", "water", 2, 5],
+      );
+      const taken = new Set(game.pieces.map((p) => p.pos.key));
+      if (taken.size < 4 || taken.has("1,-2")) continue;
+      game.eliminatedFactions.add("nature");
+      game.pendingPromotion = game.pieces[0]!;
+      game.pieces[0]!.pos = new Hex(2, -2);
+      game._rebuildOccupiedMap();
+      const result = game.completePromotion(PIECE_TYPE.QUEEN)!;
+      if (result.checkmate !== "water") continue;
+      mates.push(hex.key);
+      expect(result.gameOver).toBe(true);
+      expect(result.winner_faction).toBe("fire");
+      expect(game.state).toBe(GAME_STATE.GAME_OVER);
+    }
+    expect(mates.length).toBeGreaterThan(0);
+  });
+
+  test("grace: no promotion that could give check", () => {
+    position(
+      ["PAWN", "fire", 1, 4],
+      ["KING", "fire", -3, 6],
+      ["KING", "water", 2, 0],
+      ["KING", "nature", -3, 1],
+    );
+    const pawn = game.pieces[0]!;
+    const canPromote = () =>
+      game.getLegalMoves(pawn).moves.some((m) => m.equals(new Hex(2, 3)));
+    expect(canPromote()).toBe(true);
+    game.graceLeft = 6;
+    expect(canPromote()).toBe(false);
   });
 });

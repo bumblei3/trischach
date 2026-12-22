@@ -361,8 +361,8 @@ describe("Game event callbacks", () => {
     game.pieces = [
       pawn,
       new Piece(PIECE_TYPE.KING, FACTION.FIRE, new Hex(0, 0)),
-      new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(-6, 6)),
-      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(2, -2)),
+      new Piece(PIECE_TYPE.KING, FACTION.WATER, new Hex(-3, 5)),
+      new Piece(PIECE_TYPE.KING, FACTION.NATURE, new Hex(-2, 3)),
     ];
     game._rebuildOccupiedMap();
     game.pendingPromotion = pawn;

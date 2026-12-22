@@ -780,20 +780,14 @@ async function playSoloMove(): Promise<void> {
     const played = result.piece;
     if (result.action === "combat") {
       addToLog(result);
-      if (result.promotion && game.pendingPromotion) {
-        const promo = game.completePromotion("queen");
-        if (promo) addToLog(promo);
-      }
+      autoPromote(result);
       showCombat(result);
       return;
     }
     if (result.action === "move") {
       sounds.playMove();
       addToLog(result);
-      if (result.promotion && game.pendingPromotion) {
-        const promo = game.completePromotion("queen");
-        if (promo) addToLog(promo);
-      }
+      autoPromote(result);
       renderer.renderPiece(played);
       announceQuietMove(result);
     }
@@ -1550,33 +1544,16 @@ function triggerAutoMove(delay = 400): void {
       if (result && result.action === "move") {
         sounds.playMove();
         addToLog(result);
-        const movedPiece = result.piece;
-        if (movedPiece) renderer.renderPiece(movedPiece);
-        if (result.promotion) {
-          const promoResult = game.completePromotion("queen");
-          if (promoResult && movedPiece) {
-            renderer.removePiece(movedPiece.id);
-            renderer.renderPiece(movedPiece);
-            addToLog(promoResult);
-          }
-          updateUI();
-
-          triggerAutoMove(MOVE_PAUSE_MS);
-        } else {
-          announceQuietMove(result);
-          updateUI();
-
-          triggerAutoMove(MOVE_PAUSE_MS);
-        }
+        autoPromote(result);
+        if (result.piece) renderer.renderPiece(result.piece);
+        announceQuietMove(result);
+        updateUI();
+        triggerAutoMove(MOVE_PAUSE_MS);
       } else if (result && result.action === "combat") {
         addToLog(result);
         // A combat can also trigger a pawn promotion: complete it so the
         // game leaves the promotion state and Auto-Battle can continue.
-        if (result.promotion) {
-          const promoResult = game.completePromotion("queen");
-          if (promoResult) addToLog(promoResult);
-          updateUI();
-        }
+        autoPromote(result);
         showCombat(result);
       } else {
         autoBattleActive = false;
@@ -1703,6 +1680,11 @@ function showCombat(result: GameResult): void {
     }
     renderer.pieceElements.clear();
     for (const p of game.getAlivePieces()) renderer.renderPiece(p);
+    // A pawn that captured its way to the end: now the player chooses.
+    if (game.pendingPromotion) {
+      showPromotion(game.pendingPromotion);
+      return;
+    }
     updateUI();
     if (result.elimination) sounds.playElimination();
     if (result.stalemate) sounds.playStalemate();
@@ -1880,8 +1862,29 @@ function handlePromotionResult(result: GameResult | null, piece: Piece): void {
   addToLog(result);
   renderer.removePiece(piece.id);
   renderer.renderPiece(piece);
-  updateUI();
   sounds.playPromotion();
+  announceQuietMove(result);
+  updateUI();
+}
+
+/**
+ * Finish an engine move that reached the end of the board with a queen. What
+ * the new queen causes (mate, end of the game) belongs to the same move.
+ */
+function autoPromote(result: GameResult): void {
+  if (!result.promotion || !game.pendingPromotion) return;
+  const promo = game.completePromotion("queen");
+  if (!promo) return;
+  addToLog(promo);
+  const { elimination, checkmate, stalemate, gameOver, winner_faction } = promo;
+  Object.assign(result, {
+    elimination,
+    checkmate,
+    stalemate,
+    gameOver,
+    winner_faction,
+    inCheck: promo.inCheck,
+  });
 }
 
 // ─── PWA-Shortcuts ──────────────────────────────────────────────────

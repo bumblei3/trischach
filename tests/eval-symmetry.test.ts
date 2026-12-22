@@ -12,6 +12,7 @@ import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
 import {
   createInitialPieces,
+  getValidMoves,
   isPromotionCell,
   Piece,
   PIECE_TYPE,
@@ -54,7 +55,7 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
     }
   });
 
-  test("alle Fraktionen wandeln auf gedrehten Feldern um, acht Schritte entfernt", () => {
+  test("alle Fraktionen wandeln auf gedrehten Feldern um, wo es nicht weitergeht", () => {
     const pawn = (f: Faction, h: Hex) => new Piece(PIECE_TYPE.PAWN, f, h);
     const goals: string[] = [];
     for (const { hex } of cells.values()) {
@@ -65,10 +66,18 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
       expect(isPromotionCell(pawn(FACTION.NATURE, n), n)).toBe(fire);
       if (fire) {
         goals.push(hex.key);
-        expect(pawnAdvance(pawn(FACTION.FIRE, hex))).toBe(8);
+      } else if (hex.r < 7) {
+        // Nowhere else may a pawn run out of board.
+        const { moves } = getValidMoves(
+          pawn(FACTION.FIRE, hex),
+          cells,
+          new Map(),
+        );
+        expect(moves.length).toBeGreaterThan(0);
       }
     }
-    expect(goals).toHaveLength(2);
+    // Both rival back rows: eight cells each.
+    expect(goals).toHaveLength(16);
   });
 
   test("jede Figur ist auf jedem gedrehten Feld gleich viel wert", () => {

@@ -7,6 +7,23 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Umwandlung am ganzen Rand
+
+Bauern wandeln sich jetzt auf der Grundreihe jedes Gegners um (`r === 7`, `q === 2`,
+`q + r === -2`), je Fraktion 16 Felder, je nach Weg nach 2 bis 8 Schritten. Das ersetzt
+die Regel „acht Schritte zu zwei Feldern“ aus v1.12.0. KI gegen KI mit 15 %
+Zufallszügen, Schonfrist an:
+
+| Regel       | n   | Feuer / Wasser / Natur | Siege als 1. / 2. / 3. | Partien mit Umwandlung |
+| ----------- | --- | ---------------------- | ---------------------- | ---------------------- |
+| zwei Felder | 322 | 33 / 30 / 33 %         | 38 / 32 / 26 %         | 0 %                    |
+| ganzer Rand | 520 | 35 / 32 / 31 %         | 41 / 31 / 26 %         | 27 %                   |
+
+Partien exportieren Version 1.2; 1.1 lädt mit `Game.cornerPromotion`. Dabei behoben:
+Der Zobrist-Hash nahm bei einer Umwandlung eine Dame statt des Bauern vom Startfeld, und
+ein Matt durch die neue Figur zählte erst nach dem nächsten Zug. Die Bauernbewertung
+(`pawnAdvance`) misst weiter den Weg zur fernen Ecke.
+
 ## 2026-12-22 — Schonfrist gegen das frühe Matt
 
 Jede Fraktion hatte zwei Läuferzüge, die ihr Opfer im allerersten Zug mattsetzen.
