@@ -87,10 +87,11 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Automatische Damen-Umwandlung",
     en: "Automatic queen promotion",
   },
-  "opt-play-as-empty": { de: "Runde zu dritt", en: "Three-player round" },
-  "opt-play-as-fire": { de: "Ich spiele Feuer", en: "I play Fire" },
-  "opt-play-as-water": { de: "Ich spiele Wasser", en: "I play Water" },
-  "opt-play-as-nature": { de: "Ich spiele Natur", en: "I play Nature" },
+  "play-as-label": { de: "Gegen die KI spielen", en: "Play against the AI" },
+  "opt-play-as-empty": { de: "👥 Runde zu dritt", en: "👥 Three-player round" },
+  "opt-play-as-fire": { de: "🔥 Feuer", en: "🔥 Fire" },
+  "opt-play-as-water": { de: "🌊 Wasser", en: "🌊 Water" },
+  "opt-play-as-nature": { de: "🌿 Natur", en: "🌿 Nature" },
   status: { de: "Wähle eine Figur", en: "Select a piece" },
   "move-history-heading": { de: "📜 Verlauf", en: "📜 History" },
   "faction-panel-fire-name": { de: "🔥 Feuer", en: "🔥 Fire" },
@@ -194,8 +195,24 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
     en: { title: "Install as app", ariaLabel: "Install as app" },
   },
   "play-as": {
-    de: { title: "Gegen die KI spielen", ariaLabel: "Gegen die KI spielen" },
-    en: { title: "Play against the AI", ariaLabel: "Play against the AI" },
+    de: { ariaLabel: "Gegen die KI spielen" },
+    en: { ariaLabel: "Play against the AI" },
+  },
+  "opt-play-as-fire": {
+    de: { title: "Du spielst Feuer, die KI spielt die anderen" },
+    en: { title: "You play Fire, the AI plays the others" },
+  },
+  "opt-play-as-nature": {
+    de: { title: "Du spielst Natur, die KI spielt die anderen" },
+    en: { title: "You play Nature, the AI plays the others" },
+  },
+  "opt-play-as-water": {
+    de: { title: "Du spielst Wasser, die KI spielt die anderen" },
+    en: { title: "You play Water, the AI plays the others" },
+  },
+  "opt-play-as-empty": {
+    de: { title: "Ohne KI: alle drei Fraktionen selbst ziehen" },
+    en: { title: "No AI: move all three factions yourself" },
   },
   "replay-first": {
     de: { title: "Zum Anfang", ariaLabel: "Zum Anfang" },
@@ -354,26 +371,25 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Neutral — classic hit",
   },
   coachGameOver: { de: "Partie beendet", en: "Game over" },
-  coachThinking: { de: "{faction} denkt…", en: "{faction} is thinking…" },
   coachCheck: {
     de: "⚠️ Schach — {faction} muss dem Schach entkommen",
     en: "⚠️ Check — {faction} must escape check",
   },
   coachSelectFigure: {
-    de: "Wähle eine Figur von {faction}",
-    en: "Select a piece of {faction}",
+    de: "Wähle eine Figur",
+    en: "Select a piece",
   },
   coachOnlyBadAttacks: {
-    de: "Ziel wählen — ⚠️ {count} roter Schlag(e): du stirbst (RPS)",
-    en: "Choose a target — ⚠️ {count} red hit(s): you die (RPS)",
+    de: "Ziel wählen — ⚠️ Rot: deine Figur verliert den Kampf",
+    en: "Choose a target — ⚠️ Red: your piece loses the fight",
   },
   coachMixedAttacks: {
-    de: "Ziel: grün = Vorteil · rot = du stirbst · {moves} Züge",
-    en: "Target: green = advantage · red = you die · {moves} moves",
+    de: "Ziel wählen — Grün: du gewinnst · Rot: du verlierst",
+    en: "Choose a target — Green: you win · Red: you lose",
   },
   coachGoodAttacks: {
-    de: "Ziel wählen — {count} günstige Schläge (grün) · {moves} Züge",
-    en: "Choose a target — {count} favorable hits (green) · {moves} moves",
+    de: "Ziel wählen — Grün: du gewinnst den Kampf",
+    en: "Choose a target — Green: you win the fight",
   },
   coachNoMoves: {
     de: "Keine legalen Züge — wähle eine andere Figur",

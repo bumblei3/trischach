@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Spielstart auf einen Blick:** Unter „Gegen die KI spielen“ wählst du ganz oben
+  direkt Feuer, Natur oder Wasser. Vorher steckte das in einem Auswahlfeld.
+- **Klarere Hinweise:** Zieht die KI, steht dort „KI denkt…“ statt „Wähle eine Figur“.
+  Bei roten und grünen Feldern steht, wer den Kampf gewinnt.
+- **Kampfleiste bei „Automatisch“** liegt oben und verdeckt das Brett nicht mehr.
+
 ## [1.13.0] - 2026-12-22
 
 ### Changed
