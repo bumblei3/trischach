@@ -26,11 +26,12 @@ describe("AI Decision Making (Minimax)", () => {
   });
 
   test("prioritizes advantageous attack over moving", () => {
-    const firePawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(0, 1));
+    // Both ways forward are equally close to promotion.
+    const firePawn = new Piece(PIECE_TYPE.PAWN, FACTION.FIRE, new Hex(-1, 2));
     const naturePawn = new Piece(
       PIECE_TYPE.PAWN,
       FACTION.NATURE,
-      new Hex(0, 0),
+      new Hex(-1, 1),
     );
     game.pieces = [firePawn, naturePawn];
     game._rebuildOccupiedMap();
@@ -39,7 +40,7 @@ describe("AI Decision Making (Minimax)", () => {
 
     expect(action).not.toBeNull();
     expect(action.type).toBe("attack");
-    expect(action.target.equals(new Hex(0, 0))).toBe(true);
+    expect(action.target.equals(new Hex(-1, 1))).toBe(true);
     expect(action.piece).toBe(firePawn);
   });
 

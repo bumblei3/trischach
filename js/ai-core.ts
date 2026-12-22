@@ -801,8 +801,25 @@ export function pawnAdvance(piece: Pick<Piece, "faction" | "pos">): number {
   }
 }
 
-/** How far a pawn has come: 0 after the first step, 1 on the far corner. */
-const promotionDepth = (pawn: Piece): number => (pawnAdvance(pawn) - 1) / 7;
+/** Steps to the nearest promotion cell: 1 right before it, at most 5. */
+export function pawnStepsLeft(piece: Pick<Piece, "faction" | "pos">): number {
+  const { q, r } = piece.pos;
+  const toFire = 7 - r;
+  const toWater = 2 - q;
+  const toNature = q + r + 2;
+  switch (piece.faction) {
+    case FACTION.FIRE:
+      return Math.min(toWater, toNature);
+    case FACTION.WATER:
+      return Math.min(toFire, toNature);
+    default:
+      return Math.min(toFire, toWater);
+  }
+}
+
+/** How close a pawn is to promotion: 1 right before it, 0 in the middle. */
+const promotionDepth = (pawn: Piece): number =>
+  Math.max(0, 5 - pawnStepsLeft(pawn)) / 4;
 
 /** The file a pawn stands on: 7 different ones per starting row. */
 export function pawnFile(piece: Pick<Piece, "faction" | "pos">): number {
