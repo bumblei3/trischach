@@ -1,11 +1,11 @@
 {
   "version": "1.2",
   "generated": "2026-12-22T17:02:37.000Z",
-  "totalPuzzles": 169,
-  "source": "scripts/gen-puzzles.ts self-play: 44 kept (seed=12345, games=60), 125 new (seeds 20261222+n*101, n=1..24, games=4 each)",
+  "totalPuzzles": 166,
+  "source": "scripts/gen-puzzles.ts self-play: 44 kept (seed=12345, games=60), 125 new (seeds 20261222+n*101, n=1..24, games=4 each); 3 removed (old nature promotion rule)",
   "stats": {
     "mateIn1": 82,
-    "mateIn2": 87
+    "mateIn2": 84
   },
   "puzzles": [
     {
@@ -547,68 +547,6 @@
       "difficulty": "easy",
       "faction": "nature",
       "createdAt": 1787499668832
-    },
-    {
-      "id": "self-m2-nature-nature_queen_33-0,2",
-      "fen": "Wbwater_bishop_17:2,0|Wqwater_queen_18:0,1|Wkwater_king_19:2,1|Wbwater_bishop_20:0,4|Wnwater_knight_21:0,2|Wrwater_rook_22:1,4|Wpwater_pawn_24:1,0|Wpwater_pawn_25:1,1|Wpwater_pawn_26:1,2|Wpwater_pawn_27:1,3|Nrnature_rook_30:-1,3|Nnnature_knight_31:0,0|Nbnature_bishop_32:2,-2|Nqnature_queen_33:-2,6|Nknature_king_34:-4,2|Nbnature_bishop_35:-3,5|Nnnature_knight_36:-5,5|Nrnature_rook_37:-6,5|Nqnature_pawn_38:2,-1|Npnature_pawn_39:-1,0|Npnature_pawn_40:-2,2|Npnature_pawn_41:-3,2|Npnature_pawn_42:-3,3|Npnature_pawn_43:-5,4#2",
-      "initialMoves": [],
-      "solution": [
-        {
-          "pieceId": "nature_queen_33",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": -2,
-            "r": 6
-          },
-          "to": {
-            "q": 0,
-            "r": 2
-          },
-          "isCapture": true,
-          "isCheck": true,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "water_king_19",
-          "pieceType": "king",
-          "faction": "water",
-          "from": {
-            "q": 2,
-            "r": 1
-          },
-          "to": {
-            "q": 2,
-            "r": 2
-          },
-          "isCapture": false,
-          "isCheck": false,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "nature_pawn_38",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": 2,
-            "r": -1
-          },
-          "to": {
-            "q": 2,
-            "r": 0
-          },
-          "isCapture": true,
-          "isCheck": true,
-          "isMate": true,
-          "san": ""
-        }
-      ],
-      "mateIn": 2,
-      "difficulty": "medium",
-      "faction": "nature",
-      "createdAt": 1787499698998
     },
     {
       "id": "self-m1-water-water_queen_18--3,1",
@@ -5027,68 +4965,6 @@
       "createdAt": 1797958708958
     },
     {
-      "id": "self-m2-nature-nature_pawn_38-2,-1",
-      "fen": "Wrwater_rook_15:2,-2|Wbwater_bishop_17:2,0|Wkwater_king_19:2,2|Wnwater_knight_21:2,4|Wpwater_pawn_24:-1,2|Wpwater_pawn_25:0,1|Wpwater_pawn_26:1,2|Wpwater_pawn_27:1,3|Wpwater_pawn_28:1,4|Wpwater_pawn_29:-1,7|Nrnature_rook_30:0,-2|Nnnature_knight_31:0,0|Nbnature_bishop_32:-2,0|Nqnature_queen_33:-3,1|Nknature_king_34:-4,2|Nbnature_bishop_35:-1,1|Nnnature_knight_36:-4,3|Nrnature_rook_37:-7,5|Npnature_pawn_38:0,-1|Npnature_pawn_39:-1,0|Npnature_pawn_40:-2,2|Npnature_pawn_41:-3,2|Npnature_pawn_42:-4,5|Npnature_pawn_43:-5,4|Npnature_pawn_44:-6,5#2",
-      "initialMoves": [],
-      "solution": [
-        {
-          "pieceId": "nature_pawn_38",
-          "pieceType": "pawn",
-          "faction": "nature",
-          "from": {
-            "q": 0,
-            "r": -1
-          },
-          "to": {
-            "q": 2,
-            "r": -1
-          },
-          "isCapture": false,
-          "isCheck": true,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "water_rook_15",
-          "pieceType": "rook",
-          "faction": "water",
-          "from": {
-            "q": 2,
-            "r": -2
-          },
-          "to": {
-            "q": 1,
-            "r": -1
-          },
-          "isCapture": false,
-          "isCheck": false,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "nature_pawn_38",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": 2,
-            "r": -1
-          },
-          "to": {
-            "q": 2,
-            "r": 0
-          },
-          "isCapture": true,
-          "isCheck": true,
-          "isMate": true,
-          "san": ""
-        }
-      ],
-      "mateIn": 2,
-      "difficulty": "medium",
-      "faction": "nature",
-      "createdAt": 1797958731571
-    },
-    {
       "id": "self-m2-nature-nature_queen_33--1,2",
       "fen": "Wrwater_rook_15:2,-2|Wbwater_bishop_17:2,3|Wkwater_king_19:2,2|Wnwater_knight_21:2,4|Wpwater_pawn_24:-2,3|Wpwater_pawn_25:-1,2|Wpwater_pawn_26:0,3|Wpwater_pawn_27:1,3|Wpwater_pawn_28:-1,6|Wpwater_pawn_29:-1,7|Nrnature_rook_30:-1,-1|Nnnature_knight_31:0,0|Nbnature_bishop_32:-2,0|Nqnature_queen_33:-2,1|Nknature_king_34:-4,3|Nbnature_bishop_35:-1,1|Nnnature_knight_36:-5,5|Nrnature_rook_37:-4,2|Npnature_pawn_38:0,-1|Npnature_pawn_39:-1,0|Npnature_pawn_40:-2,2|Npnature_pawn_41:-3,2|Npnature_pawn_42:-4,5|Npnature_pawn_43:-3,4|Npnature_pawn_44:-6,5#2",
       "initialMoves": [],
@@ -5633,68 +5509,6 @@
       "difficulty": "easy",
       "faction": "nature",
       "createdAt": 1797958461512
-    },
-    {
-      "id": "self-m2-nature-nature_pawn_38-2,0",
-      "fen": "Wqwater_queen_18:0,4|Wkwater_king_19:2,3|Wpwater_pawn_25:-1,3|Wpwater_pawn_26:-1,4|Wpwater_pawn_27:-6,6|Wpwater_pawn_28:1,4|Wpwater_pawn_29:0,6|Nrnature_rook_30:1,-1|Nnnature_knight_31:-1,2|Nbnature_bishop_32:2,-2|Nknature_king_34:-4,2|Nnnature_knight_36:-4,3|Npnature_pawn_38:1,0|Npnature_pawn_39:1,1|Npnature_pawn_40:-2,2|Npnature_pawn_41:-3,2|Npnature_pawn_43:-2,4#2",
-      "initialMoves": [],
-      "solution": [
-        {
-          "pieceId": "nature_pawn_38",
-          "pieceType": "pawn",
-          "faction": "nature",
-          "from": {
-            "q": 1,
-            "r": 0
-          },
-          "to": {
-            "q": 2,
-            "r": 0
-          },
-          "isCapture": false,
-          "isCheck": true,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "water_queen_18",
-          "pieceType": "queen",
-          "faction": "water",
-          "from": {
-            "q": 0,
-            "r": 4
-          },
-          "to": {
-            "q": 2,
-            "r": 2
-          },
-          "isCapture": false,
-          "isCheck": false,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "nature_pawn_38",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": 2,
-            "r": 0
-          },
-          "to": {
-            "q": 2,
-            "r": 2
-          },
-          "isCapture": true,
-          "isCheck": true,
-          "isMate": true,
-          "san": ""
-        }
-      ],
-      "mateIn": 2,
-      "difficulty": "medium",
-      "faction": "nature",
-      "createdAt": 1797958471084
     },
     {
       "id": "self-m2-fire-fire_queen_3--1,-1",

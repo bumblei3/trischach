@@ -7,6 +7,26 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Umwandlung für alle gleich
+
+Natur wandelte auf der ganzen Spalte `q === 2` um, einem Seitenrand mit acht Feldern,
+je nach Bauer 2 bis 8 Schritte entfernt. Feuer und Wasser brauchten immer 8 Schritte
+zu zwei Feldern. Jetzt gilt für Natur `q + r === 7`; `tests/eval-symmetry.test.ts`
+prüft die Drehung. Die Bauernterme in `js/ai-core.ts` nutzen dafür `pawnAdvance` und
+`pawnFile` statt eigener Achsen je Fraktion. Drei Puzzles beruhten auf der alten Regel
+und sind entfernt, die übrigen 166 bestehen `scripts/validate-puzzles.ts`.
+
+**Fairness gemessen** (drei gleiche Gegner, Tiefe 3, 150 ms, zufällige Eröffnung,
+gewonnene Partien ohne Remis):
+
+| Aufstellung                          | Partien | Feuer | Wasser | Natur |
+| ------------------------------------ | ------- | ----- | ------ | ----- |
+| wie ausgeliefert                     | 891     | 21 %  | 37 %   | 41 %  |
+| König und Dame von Wasser vertauscht | 952     | 31 %  | 33 %   | 37 %  |
+
+Bei Wasser stehen König und Dame spiegelverkehrt zu den anderen beiden. Die Aufstellung
+ist nicht geändert. Wer beginnt und die Umwandlungsregel ändern die Quoten kaum.
+
 ## 2026-12-22 — Aufgeräumt
 
 18 alte Messprotokolle, `scripts/ab-maxn.ts`, `scripts/ab-personalities.ts` und der

@@ -34,10 +34,10 @@ describe("Game rules: direct unit tests", () => {
       expect(game.isPromotion(pawn, new Hex(-6, 5))).toBe(false);
     });
 
-    test("NATURE pawn promotes only on last rank (q === 2)", () => {
-      const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 0));
-      expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(true);
-      expect(game.isPromotion(pawn, new Hex(1, 1))).toBe(false);
+    test("NATURE pawn promotes only on last rank (q + r === 7)", () => {
+      const pawn = new Piece(PIECE_TYPE.PAWN, FACTION.NATURE, new Hex(1, 5));
+      expect(game.isPromotion(pawn, new Hex(2, 5))).toBe(true);
+      expect(game.isPromotion(pawn, new Hex(2, 0))).toBe(false);
     });
 
     test("non-pawn pieces never promote", () => {

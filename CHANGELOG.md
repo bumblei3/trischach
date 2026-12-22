@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Alles auf einen Blick:** Brett und Knöpfe passen am PC ohne Scrollen ins
   Fenster. Die Knöpfe stehen links, Fraktionen und Verlauf rechts, und das Brett
   nutzt die ganze Höhe.
+- **Umwandlung ist für alle gleich weit:** Naturbauern wandeln erst auf der Reihe
+  gegenüber um, nach acht Schritten wie Feuer und Wasser. Vorher reichte ihnen der
+  Seitenrand, teils schon nach zwei Schritten. Drei Puzzles, die darauf beruhten,
+  sind entfernt; es sind jetzt 166.
 - **Ein Hinweis statt zwei:** „Am Zug“ und der Tipp stehen in einer Leiste.
 
 ### Fixed

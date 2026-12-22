@@ -796,7 +796,7 @@ export function hexDistFromCenter(hex: Hex): number {
 }
 
 /** Steps a pawn has advanced from its starting row (0..8), for any faction. */
-export function pawnAdvance(piece: Piece): number {
+export function pawnAdvance(piece: Pick<Piece, "faction" | "pos">): number {
   const { q, r } = piece.pos;
   switch (piece.faction) {
     case FACTION.FIRE:
@@ -808,8 +808,11 @@ export function pawnAdvance(piece: Piece): number {
   }
 }
 
+/** Way to the promotion row: 0 after the first step, 1 on the row itself. */
+const promotionDepth = (pawn: Piece): number => (pawnAdvance(pawn) - 1) / 7;
+
 /** The file a pawn stands on: 7 different ones per starting row. */
-export function pawnFile(piece: Piece): number {
+export function pawnFile(piece: Pick<Piece, "faction" | "pos">): number {
   const { q, r } = piece.pos;
   switch (piece.faction) {
     case FACTION.FIRE:
@@ -870,36 +873,15 @@ export function evaluatePawnStructure(
   const enemyPawns = pawns.filter((p) => p.faction !== faction);
   let score = 0;
 
-  // Forward depth toward each faction's own last rank, normalized to 0..1
-  // (FIRE max=2, WATER max=7, NATURE max=2) so the bonus is
-  // comparable across factions.
-  const maxDepth: Record<string, number> = {
-    [FACTION.FIRE]: 2,
-    [FACTION.WATER]: 7,
-    [FACTION.NATURE]: 2,
-  };
-  const absDepth = (p: Piece): number =>
-    p.faction === FACTION.FIRE
-      ? -p.pos.r
-      : p.faction === FACTION.WATER
-        ? -p.pos.q
-        : p.faction === FACTION.NATURE
-          ? p.pos.q
-          : 0;
-  const depthOf = (p: Piece): number => {
-    const md = maxDepth[p.faction];
-    return md ? absDepth(p) / md : 0;
-  };
-
   for (const p of myPawns) {
-    const depth = depthOf(p);
+    const depth = promotionDepth(p);
     if (depth >= 0.85)
       score += 15; // on/near last rank
     else if (depth >= 0.5) score += 5;
     else if (depth >= 0.25) score += 2;
   }
   for (const p of enemyPawns) {
-    const depth = depthOf(p);
+    const depth = promotionDepth(p);
     if (depth >= 0.85) score -= 15;
     else if (depth >= 0.5) score -= 5;
     else if (depth >= 0.25) score -= 2;
@@ -1013,45 +995,21 @@ export function evaluateEndgame(
   }
 
   // 2. PAWN PROMOTION PRESSURE (faction-aware, normalized depth)
-  // Each faction's max forward depth differs (FIRE r:0->-2 = 2, WATER
-  // q:0->-7 = 7, NATURE q:0->2 = 2), so normalize to 0..1.
-  const maxDepth: Record<string, number> = {
-    [FACTION.FIRE]: 2,
-    [FACTION.WATER]: 7,
-    [FACTION.NATURE]: 2,
-  };
-  const forwardDepth = (p: Piece): number => {
-    const raw =
-      p.faction === FACTION.FIRE
-        ? -p.pos.r
-        : p.faction === FACTION.WATER
-          ? -p.pos.q
-          : p.faction === FACTION.NATURE
-            ? p.pos.q
-            : 0;
-    const md = maxDepth[p.faction];
-    return md ? raw / md : 0;
-  };
   for (const pawn of myPawns) {
-    const depth = forwardDepth(pawn); // 0..1
+    const depth = promotionDepth(pawn); // 0..1
     if (depth >= 0.85) score += isLateEndgame ? 200 : 100;
     else if (depth >= 0.6) score += isLateEndgame ? 80 : 40;
     else if (depth >= 0.4) score += isLateEndgame ? 40 : 20;
     else if (depth >= 0.15) score += 10;
 
-    const blockingPawns = pieces.filter(
-      (p) =>
-        p.type === "pawn" &&
-        p.faction !== faction &&
-        Math.abs(p.pos.q - pawn.pos.q) <= 1 &&
-        (faction === FACTION.FIRE
-          ? p.pos.r < pawn.pos.r
-          : faction === FACTION.WATER
-            ? p.pos.r > pawn.pos.r || p.pos.q < pawn.pos.q
-            : faction === FACTION.NATURE
-              ? p.pos.r > pawn.pos.r || p.pos.q > pawn.pos.q
-              : false),
-    );
+    const blockingPawns = pieces.filter((p) => {
+      if (p.type !== "pawn" || p.faction === faction) return false;
+      const seen = { faction, pos: p.pos }; // from this pawn's point of view
+      return (
+        pawnAdvance(seen) > pawnAdvance(pawn) &&
+        Math.abs(pawnFile(seen) - pawnFile(pawn)) <= 1
+      );
+    });
     if (blockingPawns.length === 0) score += isLateEndgame ? 60 : 30;
   }
 

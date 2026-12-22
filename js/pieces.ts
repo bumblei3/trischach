@@ -69,13 +69,11 @@ const PAWN_FORWARD: PAWN_FORWARD_MAP = {
 const PAWN_ATTACK: PAWN_ATTACK_MAP = PAWN_FORWARD;
 
 /**
- * Pawn "back rank" — the deepest reachable cell along each faction's forward
- * axis (the all-letzte Reihe). The board is a triangle, so the promotion
- * rank differs per faction and is NOT a simple `r <= 0`:
- *   - FIRE   walks toward the apex (r decreases): last rank is r === -2
- *   - WATER  walks along q = 1 -> q = -7 (q decreases): last rank is q === -7
- *   - NATURE walks along q = -r - 1 -> q = 2 (q increases): last rank is q === 2
- * A pawn promotes ONLY on reaching this single deepest rank.
+ * A pawn promotes on the row farthest from its own start: two cells, always
+ * eight steps away, for every faction.
+ *   - FIRE   walks up:         r === -2
+ *   - WATER  walks down-left:  q === -7
+ *   - NATURE walks down-right: q + r === 7
  */
 export function isPromotionCell(piece: Piece, target: Hex): boolean {
   if (piece.type !== PIECE_TYPE.PAWN) return false;
@@ -85,7 +83,7 @@ export function isPromotionCell(piece: Piece, target: Hex): boolean {
     case FACTION.WATER:
       return target.q === -7;
     case FACTION.NATURE:
-      return target.q === 2;
+      return target.q + target.r === 7;
     default:
       return false;
   }
