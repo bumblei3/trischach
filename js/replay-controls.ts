@@ -165,6 +165,8 @@ export function initReplayControls({
       try {
         const { analyzePosition, renderAnalysisToHTML } =
           await loadAnalysisModule();
+        // Closed while loading (new game, other move): drop the result.
+        if (panel.hidden) return;
         const depth = Math.min(3, getAIDepth());
         const result = analyzePosition(game, depth);
         text.innerHTML = renderAnalysisToHTML(result);

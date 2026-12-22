@@ -101,7 +101,20 @@ describe("Main UI & Events", () => {
     // auto-battle, combat resolution, replay, puzzle, toasts). With fake
     // timers no callback can leak across tests or fire after the suite ends
     // (which previously crashed the run with a null.classList error).
-    vi.useFakeTimers();
+    // Date and performance stay real: the engine's search deadline reads
+    // them, and with a frozen clock a search never times out (621 s in CI).
+    vi.useFakeTimers({
+      toFake: [
+        "setTimeout",
+        "clearTimeout",
+        "setInterval",
+        "clearInterval",
+        "setImmediate",
+        "clearImmediate",
+        "requestAnimationFrame",
+        "cancelAnimationFrame",
+      ],
+    });
 
     // Mock AudioContext
     const mockOsc = {
@@ -916,11 +929,9 @@ describe("Main UI & Events", () => {
     // instances' async init chains stay alive, and their `setTimeout` resolves
     // through the global at call time — i.e. onto this test's clock. Such a
     // callback (autoBattleActive still true on that instance) runs a
-    // *synchronous* engine search. Under `vi.useFakeTimers()` `Date.now()`,
-    // `performance.now()` and `process.hrtime` are all frozen, so the search
-    // deadline never trips and the search is unbounded: measured 621 s in CI,
-    // and the test timeout cannot fire while the loop runs. Asserting the
-    // pending timer keeps the deferral covered without that risk.
+    // *synchronous* engine search inside this test. It is bounded now that
+    // the clock is real (see beforeEach), but still wasted time. Asserting
+    // the pending timer keeps the deferral covered without it.
     vi.clearAllTimers();
   }, 15000);
 

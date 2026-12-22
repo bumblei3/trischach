@@ -7,6 +7,26 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Engine: Solo-Gegner blieb im Endspiel stehen
+
+- **Symptom:** `iterativeDeepening()` lieferte in manchen Endspielen keinen
+  Zug. Im Solo-Modus gibt der Gegner dann auf (`soloGaveUp`), das Brett steht.
+- **Ursache:** Eine Suchrunde kann ohne Zug enden, etwa wenn die
+  Wiederholung mit offenem Fenster den eben gespeicherten Schranken-Eintrag
+  trifft. Dieses leere Ergebnis überschrieb den Zug der vorigen Runde.
+- **Messung** (Zufallspartien, ab 24 Steinen): vorher je nach Partie und Tiefe
+  0 bis 64 % der Stellungen ohne Zug, nachher 0 von 547, alle Züge legal.
+- **Fix:** Der zuletzt gefundene Zug bleibt erhalten. Die Spielstärke wurde
+  nicht neu gemessen.
+- Der wacklige Test `AI prefers winning captures` läuft jetzt mit stehender Uhr
+  über die Tiefen 1 bis 4. Er wackelte, weil Tiefe 4 die freie Dame nicht
+  sofort schlägt (Maximax) und das Ergebnis vom Rechnertempo abhing.
+- Nebenbei: Eine noch ladende Stellungsanalyse schreibt nach „Neues Spiel“
+  nichts mehr ins ausgeblendete Feld (ließ einen E2E-Test wackeln).
+- `tests/main.test.ts` simuliert nur noch Timer, nicht mehr die Uhr. Mit
+  stehender Uhr hatte die Suche kein Zeitlimit, einzelne Tests liefen
+  minutenlang. Die Datei braucht jetzt 28 statt rund 90 Sekunden.
+
 ## 2026-12-22 — NNUE-Code entfernt
 
 - `js/nnue.ts` und `scripts/gen-nnue-data.ts`, `nnue-eval.ts`, `nnue-train.ts`

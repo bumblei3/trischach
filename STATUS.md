@@ -13,7 +13,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ------------------ |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22  |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22  |
-| Unit-Tests | `npm test`                    | **1120/1120** (67 Files)                     | lokal, 2026-12-22  |
+| Unit-Tests | `npm test`                    | **1123/1123** (67 Files)                     | lokal, 2026-12-22  |
 | E2E        | `npm run test:e2e`            | **49/49**                                    | lokal, 2026-12-22  |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10  |
 | Build      | `npm run build`               | grün; main.js 24,0 KB, Start-JS 50,7 KB      | gzip, 2026-12-10   |
@@ -58,6 +58,7 @@ Seit v1.10.0 auf `main`: nur Doku, Dev-Pakete, Dependabot-Fix und Aufräumen. ba
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Solo-Gegner bleibt im Endspiel nicht mehr stehen (Suche ohne Zug).
 - 2026-12-22: NNUE-Code entfernt (vom Spiel nie genutzt).
 - 2026-12-22: Statistik und Feedback nach `js/stats-feedback.ts` gezogen.
 - 2026-12-22: Replay-Steuerung nach `js/replay-controls.ts` gezogen.
