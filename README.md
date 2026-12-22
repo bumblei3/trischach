@@ -176,7 +176,7 @@ npm run lint
 
 ## 🤖 CI/CD
 
-Dieses Projekt nutzt **GitHub Actions** (Node 24) mit parallelen Jobs:
+Dieses Projekt nutzt **GitHub Actions** (Node 26) mit parallelen Jobs:
 
 | Job          | Trigger   | Blockierend | Beschreibung                               |
 | ------------ | --------- | ----------- | ------------------------------------------ |
