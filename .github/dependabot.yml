@@ -25,8 +25,7 @@ updates:
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
+    # No "update-type" key here: it is invalid under "allow", and GitHub then
+    # silently keeps using the last valid version of this whole file.
     allow:
       - dependency-type: "direct"
-        update-type: "version-update:semver-patch"
-      - dependency-type: "direct"
-        update-type: "version-update:semver-minor"
