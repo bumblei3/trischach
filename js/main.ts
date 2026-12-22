@@ -5,9 +5,13 @@
 
 import { BoardRenderer, FACTION_COLORS, FACTION } from "./board.ts";
 import type { Faction } from "./types.ts";
-import { retryImport } from "./lazy-retry.ts";
 import { activateDialogFocus, watchDialogOverlay } from "./dialog-focus.ts";
-import type { CoachModule, RpsBuckets } from "./coach-loader";
+import {
+  coachApi,
+  isCoachLoaded,
+  loadCoachModule,
+  type RpsBuckets,
+} from "./coach-loader.ts";
 import { applySkin, loadSkinId, saveSkinId, SKINS } from "./skins.ts";
 import {
   applyStaticLanguage,
@@ -37,8 +41,6 @@ import {
   getAllActions,
   setAIPersonality,
   getPersonality,
-  getAIPersonalities,
-  buildOpeningBook,
 } from "./ai.ts";
 import {
   learnFromGame,
@@ -50,13 +52,8 @@ import {
 import { sounds } from "./sounds.ts";
 import type { ReplayController } from "./replay.ts";
 import { loadReplayModule } from "./replay-loader.ts";
-import {
-  loadGameStats,
-  recordGameResult,
-  resetGameStats,
-  type GameMode,
-} from "./game-stats.ts";
-import { loadPuzzleModule, puzzleApi } from "./puzzle-loader.ts";
+import { recordGameResult, type GameMode } from "./game-stats.ts";
+import { loadPuzzleModule } from "./puzzle-loader.ts";
 import {
   getTutorialSteps,
   markTutorialDone,
@@ -68,21 +65,13 @@ import { createPuzzleMode } from "./puzzle-mode.ts";
 import { initAutoBattleLearning } from "./auto-battle-learning.ts";
 import { initOpeningBookTab } from "./opening-book-tab.ts";
 import { initReplayControls } from "./replay-controls.ts";
+import { createStatsFeedback } from "./stats-feedback.ts";
 import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
 import { isSoloAiTurn, parseHumanFaction } from "./solo.ts";
 import { Piece, PIECE_TYPE } from "./pieces.ts";
-import {
-  logFeedbackClick,
-  logFeedbackSubmit,
-  generateFeedbackDraft,
-  feedbackIssueTitle,
-  githubFeedbackUrl,
-  summarizeFeedback,
-  resetFeedback,
-  type FeedbackContext,
-} from "./game-feedback.ts";
+import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
 import {
   getStoredPlayerName,
   receivePlayerNameFromUrl,
@@ -105,9 +94,6 @@ declare global {
 }
 
 // ─── Settings Persistence (localStorage) ────────────────────────────────
-
-// ─── Lazy-Module-Chunks (nicht in main.js) ─────────────────────────────
-let coachModule: typeof import("./coach.ts") | null = null;
 
 const STORAGE_KEY = "trischach-settings";
 
@@ -249,212 +235,16 @@ function saveSettings(settings: GameSettings): void {
 
 const svg = document.getElementById("board-svg") as unknown as SVGSVGElement;
 const statusEl = document.getElementById("status") as HTMLElement;
-const turnEl = document.getElementById("turn-indicator") as HTMLElement;
 const coachStripEl = document.getElementById(
   "coach-strip",
 ) as HTMLElement | null;
 
 /** Last select's RPS buckets — used for disadvantage confirm + hex titles */
 let lastRpsAttacks: RpsBuckets | null = null;
-const rpsInfoEl = document.getElementById("rps-info") as HTMLElement;
 const promotionOverlay = document.getElementById(
   "promotion-overlay",
 ) as HTMLElement;
 const puzzleOverlay = document.getElementById("puzzle-overlay") as HTMLElement;
-
-/** Show the statistics dashboard (reuses the puzzle overlay styling). */
-async function showStatsDashboard(): Promise<void> {
-  // Statistik braucht die Puzzle-Statistiken — Modul hier nachladen.
-  await loadPuzzleModule();
-  const gs = loadGameStats();
-  const ps = puzzleApi().getPuzzleSessionStats();
-  const streak = puzzleApi().getPuzzleStreak();
-  const pct = (a: number, b: number) =>
-    b > 0 ? `${Math.round((a / b) * 100)}%` : "–";
-  const factionLine = (name: string, wins: number) =>
-    `<div class="puzzle-info-item"><strong>${name}:</strong> ${wins}</div>`;
-
-  puzzleOverlay.innerHTML = `
-      <div class="puzzle-box">
-        <div class="puzzle-header">
-          <h2 class="puzzle-title">${t("statsTitle")}</h2>
-          <button class="puzzle-close-btn" id="stats-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
-        </div>
-
-        <div class="puzzle-info" id="stats-games">
-          <div class="puzzle-info-item"><strong>${t("statsGames")}</strong> ${gs.totalGames}</div>
-          <span>${t("autoGamesLabel")} <strong>${gs.autoGames}</strong></span>
-          <span>${t("statsManual")} <strong>${gs.manualGames}</strong></span>
-        </div>
-        <div class="puzzle-streak">
-          <span>${t("statsFire")} <strong>${gs.winsFire}</strong></span>
-          <span>${t("statsWater")} <strong>${gs.winsWater}</strong></span>
-          <span>${t("statsNature")} <strong>${gs.winsNature}</strong></span>
-          <span>${t("statsDraws")} <strong>${gs.draws}</strong></span>
-        </div>
-        ${
-          gs.manualGames > 0
-            ? `<div class="puzzle-info"><div class="puzzle-info-item"><strong>${t("statsManualWins")}</strong></div>
-               ${factionLine("🔥", gs.manualWins.fire ?? 0)}
-               ${factionLine("💧", gs.manualWins.water ?? 0)}
-               ${factionLine("🌿", gs.manualWins.nature ?? 0)}</div>`
-            : ""
-        }
-
-        <div class="puzzle-info" id="stats-puzzles">
-          <div class="puzzle-info-item"><strong>${t("statsPuzzles")}</strong></div>
-          <span>${t("statsSolved")} <strong>${ps.solved}</strong>/${ps.attempts} (${pct(ps.solved, ps.attempts)})</span>
-          <span>${t("statsHints")} <strong>${ps.hintsUsed}</strong></span>
-          <span>${t("statsDailyStreak")} <strong>${streak.current}</strong> (${t("statsBest")} <strong>${streak.best}</strong>)</span>
-        </div>
-
-        <div class="puzzle-info" id="stats-feedback-section">
-          <!-- Feedback-Zähler wird per JS befüllt -->
-        </div>
-
-        <div class="puzzle-actions">
-          <button class="puzzle-btn secondary" id="stats-reset-btn">${t("statsReset")}</button>
-          <button class="puzzle-btn secondary" id="stats-feedback-reset-btn">${t("statsFeedbackReset")}</button>
-          <button class="puzzle-btn secondary" id="stats-feedback-btn">${t("statsFeedback")}</button>
-        </div>
-      </div>
-    `;
-  puzzleOverlay.classList.add("visible");
-
-  const fb = summarizeFeedback();
-  const fbSec = document.getElementById("stats-feedback-section");
-  if (fbSec) {
-    fbSec.innerHTML = `
-      <div class="puzzle-info-item"><strong>Feedback:</strong> ${t("statsFeedbackLine", { clicks: String(fb.buttonClicks), submits: String(fb.submits) })}${fb.ratingCount > 0 ? ` (Ø ${Math.round(fb.ratingSum / fb.ratingCount)}/${fb.ratingCount})` : ""}</div>
-    `;
-  }
-
-  document.getElementById("stats-close-btn")?.addEventListener("click", () => {
-    puzzleOverlay.classList.remove("visible");
-  });
-  document.getElementById("stats-reset-btn")?.addEventListener("click", () => {
-    resetGameStats();
-    resetFeedback();
-    showStatsDashboard();
-  });
-  document
-    .getElementById("stats-feedback-reset-btn")
-    ?.addEventListener("click", () => {
-      resetFeedback();
-      showStatsDashboard();
-    });
-  document
-    .getElementById("stats-feedback-btn")
-    ?.addEventListener("click", () => {
-      logFeedbackClick("stats-dashboard");
-      showFeedbackForm();
-    });
-}
-
-// ─── Feedback Formular ────────────────────────────────────────────────
-
-type FeedbackReturn = "stats" | "close";
-
-function leaveFeedback(returnTo: FeedbackReturn): void {
-  if (returnTo === "stats") {
-    showStatsDashboard();
-    return;
-  }
-  puzzleOverlay.classList.remove("visible");
-}
-
-function showFeedbackForm(returnTo: FeedbackReturn = "stats"): void {
-  puzzleOverlay.innerHTML = `
-    <div class="puzzle-box">
-      <div class="puzzle-header">
-        <h2 class="puzzle-title">💬 Feedback</h2>
-        <button class="puzzle-close-btn" id="feedback-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
-      </div>
-
-      <div class="puzzle-info">
-        <p class="feedback-intro">${t("feedbackIntro")}</p>
-      </div>
-
-      <div class="feedback-form">
-        <label for="feedback-rating">${t("feedbackRatingLabel")}</label>
-        <div class="feedback-stars" id="feedback-stars">
-          <button data-rating="1" class="feedback-star" aria-label="${t("feedbackStar1")}">★</button>
-          <button data-rating="2" class="feedback-star" aria-label="${t("feedbackStars", { n: "2" })}">★</button>
-          <button data-rating="3" class="feedback-star" aria-label="${t("feedbackStars", { n: "3" })}">★</button>
-          <button data-rating="4" class="feedback-star" aria-label="${t("feedbackStars", { n: "4" })}">★</button>
-          <button data-rating="5" class="feedback-star" aria-label="${t("feedbackStars", { n: "5" })}">★</button>
-        </div>
-        <div class="feedback-rating-label" id="feedback-rating-label">${t("feedbackNoRating")}</div>
-      </div>
-
-      <div class="feedback-form">
-        <label for="feedback-text">${t("feedbackTextLabel")}</label>
-        <textarea
-          id="feedback-text"
-          class="feedback-textarea"
-          rows="5"
-          placeholder="${t("feedbackPlaceholder")}"
-        ></textarea>
-      </div>
-
-      <div class="puzzle-actions">
-        <button class="puzzle-btn secondary" id="feedback-show-draft-btn">${t("feedbackPreview")}</button>
-        <button class="puzzle-btn secondary" id="feedback-back-btn">${returnTo === "stats" ? t("feedbackBackToStats") : t("close")}</button>
-      </div>
-    </div>
-  `;
-  puzzleOverlay.classList.add("visible");
-
-  let selectedRating = 0;
-
-  const stars = document.querySelectorAll<HTMLButtonElement>(".feedback-star");
-  const ratingLabel = document.getElementById("feedback-rating-label")!;
-  const textArea = document.getElementById(
-    "feedback-text",
-  ) as HTMLTextAreaElement | null;
-  const closeBtn = document.getElementById("feedback-close-btn")!;
-  const showDraftBtn = document.getElementById("feedback-show-draft-btn")!;
-  const backBtn = document.getElementById("feedback-back-btn")!;
-
-  const updateStars = (): void => {
-    stars.forEach((star) => {
-      const r = Number(star.dataset.rating);
-      if (r <= selectedRating) {
-        star.classList.add("feedback-star--active");
-      } else {
-        star.classList.remove("feedback-star--active");
-      }
-    });
-    ratingLabel.textContent =
-      selectedRating > 0
-        ? t("feedbackRatingOf", { n: String(selectedRating) })
-        : t("feedbackNoRating");
-  };
-
-  stars.forEach((star) => {
-    star.addEventListener("click", () => {
-      selectedRating = Number(star.dataset.rating);
-      updateStars();
-    });
-  });
-
-  closeBtn.addEventListener("click", () => {
-    puzzleOverlay.classList.remove("visible");
-  });
-
-  backBtn.addEventListener("click", () => {
-    leaveFeedback(returnTo);
-  });
-
-  showDraftBtn.addEventListener("click", () => {
-    const text = textArea?.value.trim() ?? "";
-    if (selectedRating === 0 && text === "") return;
-    const rating = selectedRating || 3;
-    const draft = generateFeedbackDraft(rating, text, currentFeedbackContext());
-    logFeedbackSubmit(rating, text, draft);
-    showFeedbackThankYou(draft, rating, text, returnTo);
-  });
-}
 
 function currentFeedbackContext(): FeedbackContext {
   return {
@@ -468,104 +258,10 @@ function currentFeedbackContext(): FeedbackContext {
   };
 }
 
-function showFeedbackThankYou(
-  draft: string,
-  rating: number,
-  text: string,
-  returnTo: FeedbackReturn = "stats",
-): void {
-  puzzleOverlay.innerHTML = `
-    <div class="puzzle-box">
-      <div class="puzzle-header">
-        <h2 class="puzzle-title">${t("feedbackThanks")}</h2>
-        <button class="puzzle-close-btn" id="feedback-thankyou-close-btn" title="${t("close")}" aria-label="${t("close")}">✕</button>
-      </div>
-
-      <div class="feedback-thankyou">
-        <p>${t("feedbackThanksText")}</p>
-      </div>
-
-      <div class="feedback-draft-box">
-        <pre id="feedback-draft-text" class="feedback-draft-text">${escapeHtml(draft)}</pre>
-      </div>
-
-      <div class="puzzle-actions">
-        <button class="puzzle-btn primary" id="feedback-github-btn" type="button">${t("feedbackOpenGithub")}</button>
-        <button class="puzzle-btn secondary" id="feedback-copy-btn" type="button">${t("feedbackCopy")}</button>
-        <button class="puzzle-btn secondary" id="feedback-edit-btn" type="button">${t("feedbackEdit")}</button>
-        <button class="puzzle-btn secondary" id="feedback-done-btn" type="button">${t("feedbackDone")}</button>
-      </div>
-    </div>
-  `;
-  puzzleOverlay.classList.add("visible");
-
-  const closeBtn = document.getElementById("feedback-thankyou-close-btn")!;
-  const githubBtn = document.getElementById("feedback-github-btn")!;
-  const copyBtn = document.getElementById("feedback-copy-btn")!;
-  const editBtn = document.getElementById("feedback-edit-btn")!;
-  const doneBtn = document.getElementById("feedback-done-btn")!;
-
-  closeBtn.addEventListener("click", () => {
-    puzzleOverlay.classList.remove("visible");
-  });
-
-  githubBtn.addEventListener("click", async () => {
-    const url = githubFeedbackUrl(feedbackIssueTitle(rating, text), draft);
-    const popup = window.open(url, "_blank", "noopener,noreferrer");
-    if (popup) return;
-    try {
-      await navigator.clipboard.writeText(draft);
-      githubBtn.textContent = t("feedbackPopupCopied");
-    } catch {
-      githubBtn.textContent = t("feedbackPopupBlocked");
-    }
-  });
-
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(draft);
-      copyBtn.textContent = t("feedbackCopiedShort");
-      setTimeout(() => {
-        copyBtn.textContent = t("feedbackCopy");
-      }, 1500);
-    } catch {
-      const pre = document.getElementById("feedback-draft-text")!;
-      const range = document.createRange();
-      range.selectNodeContents(pre);
-      const selection = window.getSelection();
-      if (selection) selection.removeAllRanges();
-      selection?.addRange(range);
-    }
-  });
-
-  editBtn.addEventListener("click", () => {
-    // Zurück zum Formular — Zustand geht verloren, aber das ist okay für einen
-    // ersten Entwurf. Nutzer kann neu eingeben.
-    showFeedbackForm(returnTo);
-  });
-
-  doneBtn.addEventListener("click", () => {
-    leaveFeedback(returnTo);
-  });
-}
-
 const tutorialOverlay = document.getElementById(
   "tutorial-overlay",
 ) as HTMLElement | null;
 
-const restartBtn = document.getElementById("restart-btn") as HTMLButtonElement;
-const autoBattleBtn = document.getElementById(
-  "auto-battle-btn",
-) as HTMLButtonElement;
-const rpsToggle = document.getElementById("rps-toggle") as HTMLInputElement;
-const soundToggle = document.getElementById("sound-toggle") as HTMLInputElement;
-const rotateBtn = document.getElementById("rotate-btn") as HTMLButtonElement;
-const moveLogEl = document.getElementById("move-log") as HTMLElement;
-
-const saveBtn = document.getElementById("save-btn") as HTMLButtonElement;
-const loadBtn = document.getElementById("load-btn") as HTMLButtonElement;
-const copyBtn = document.getElementById("copy-btn") as HTMLButtonElement;
-const puzzleBtn = document.getElementById("puzzle-btn") as HTMLButtonElement;
 const settingsBtn = document.getElementById(
   "settings-btn",
 ) as HTMLButtonElement;
@@ -580,10 +276,6 @@ const settingsPanels = document.querySelectorAll(".settings-panel");
 const darkModeBtn = document.getElementById(
   "darkmode-btn",
 ) as HTMLButtonElement;
-
-const personalitySelect = document.getElementById(
-  "personality-select",
-) as HTMLSelectElement;
 
 const renderer = new BoardRenderer(svg);
 const game = await createGame();
@@ -671,7 +363,6 @@ const PARALLEL_WORKERS = Math.max(
 let workerPool: Worker[] = [];
 let poolSpawned = false;
 let poolCallCounter = 0;
-let cbmwCallCounter = 0;
 
 // Detect a non-browser test DOM (happy-dom under vitest). Its `Worker` stub
 // tries to fetch/compile a module worker from the `new URL(...)` specifier and
@@ -788,7 +479,6 @@ function calculateBestMoveWorker(
   depthOverride?: number,
 ): Promise<WorkerMove | null> {
   const searchDepth = depthOverride ?? getAIDepth();
-  const callId = ++cbmwCallCounter;
   return new Promise((resolve) => {
     // Legacy/degenerate single-worker calls hang forever if the worker
     // dies mid-search (pendingWorkerCallback never fires). Arm a 15s
@@ -1333,7 +1023,7 @@ function updateCoachStrip(flash = false): void {
     return;
   }
   if (!coachStripEl) return;
-  if (!coachModule) {
+  if (!isCoachLoaded()) {
     void loadCoachModule()
       .then(() => updateCoachStrip(flash))
       .catch(() => {});
@@ -1379,7 +1069,7 @@ function applyRpsHexTitles(
   if (!attacker || !rpsAttacks || !game.rpsEnabled) return;
   // Coach chunk is lazy-loaded: a click before it arrives must not
   // throw here (the Coord titles above are already reset).
-  if (!coachModule) return;
+  if (!isCoachLoaded()) return;
 
   const apply = (hexes: Hex[], _kind: string) => {
     for (const h of hexes) {
@@ -1404,7 +1094,6 @@ function updateUI(): void {
   const f = game.currentFaction;
   const fc = FACTION_COLORS[f];
   const turnEl = document.getElementById("turn-indicator") as HTMLElement;
-  const statusEl = document.getElementById("status") as HTMLElement;
   if (turnEl) {
     turnEl.textContent = t(`faction-${f}`);
     turnEl.style.color = fc.primary;
@@ -1578,12 +1267,12 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     game.state === GAME_STATE.SELECT_TARGET &&
     game.rpsEnabled &&
     game.selectedPiece &&
-    coachModule &&
+    isCoachLoaded() &&
     coachApi().isDisadvantageHex(hexObj, lastRpsAttacks)
   ) {
     const def = game.getPieceAt(hexObj);
     const title =
-      def && coachModule
+      def && isCoachLoaded()
         ? coachApi().rpsCaptureTitleFromPieces(game.selectedPiece, def)
         : "RPS-Nachteil";
     const ok = window.confirm(`${title}\n\n${t("confirmDisadvantage")}`);
@@ -1669,8 +1358,6 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
 
 // ─── Context Menu ────────────────────────────────────────────────────
 
-let contextMenuPiece: Piece | null = null;
-
 renderer.onPieceLongPress = (
   piece: Piece,
   position: { clientX: number; clientY: number },
@@ -1678,7 +1365,6 @@ renderer.onPieceLongPress = (
   if (game.state === GAME_STATE.GAME_OVER) return;
   if (piece.faction !== game.currentFaction) return;
 
-  contextMenuPiece = piece;
   showContextMenu(piece, position);
 };
 
@@ -1873,11 +1559,8 @@ function triggerAutoMove(): void {
 
     // Check if current position is in opening book before making move
     // Check if current position is in opening book before making move
-    const {
-      inBook: inBookDyn,
-      pickBookMove: pickBookMoveDyn,
-      boardHash: boardHashDyn,
-    } = await import("./opening-book.ts");
+    const { inBook: inBookDyn, pickBookMove: pickBookMoveDyn } =
+      await import("./opening-book.ts");
     const wasInBook = inBookDyn(game);
     const bookMove = wasInBook ? pickBookMoveDyn(game) : null;
 
@@ -2378,6 +2061,10 @@ function stopAutoPlay(): void {
 }
 
 function initEventListeners(): void {
+  const { showStatsDashboard, showFeedbackForm } = createStatsFeedback({
+    puzzleOverlay,
+    getContext: currentFeedbackContext,
+  });
   const { showPuzzleMenu } = createPuzzleMode({ puzzleOverlay, addToLog });
 
   // Fokus-Fallen für alle modalen Overlays: Settings, Puzzle-/Stats-/
@@ -2950,22 +2637,6 @@ function initEventListeners(): void {
     // Slight delay so the board paints first.
     setTimeout(() => showTutorial(true), 400);
   }
-}
-
-// ─── Lazy-Module-Chunks (nicht in main.js) ─────────────────────────────
-export async function loadCoachModule(): Promise<typeof import("./coach.ts")> {
-  coachModule ??= await retryImport(() => import("./coach.ts"));
-  return coachModule;
-}
-
-/** Synchroner Zugriff auf das bereits geladene Coach-Modul. */
-export function coachApi(): typeof import("./coach.ts") {
-  if (!coachModule) {
-    throw new Error(
-      "Coach-Modul noch nicht geladen – zuerst loadCoachModule() aufrufen.",
-    );
-  }
-  return coachModule;
 }
 
 // ─── Start ──────────────────────────────────────────────────────────

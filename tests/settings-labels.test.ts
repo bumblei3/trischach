@@ -47,13 +47,13 @@ describe("Einstellungen", () => {
 
   test("nennt in der Statistik Automatisch, Tages-Serie und Bestwert", () => {
     // eslint-disable-next-line no-undef
-    const main = fs.readFileSync(
-      path.resolve(__dirname, "../js/main.ts"),
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "../js/stats-feedback.ts"),
       "utf8",
     );
-    const stats = main.slice(
-      main.indexOf('t("statsTitle")'),
-      main.indexOf("stats-feedback-section"),
+    const stats = source.slice(
+      source.indexOf('t("statsTitle")'),
+      source.indexOf("stats-feedback-section"),
     );
     expect(stats).toContain('t("autoGamesLabel")');
     expect(stats).toContain('t("statsDailyStreak")');
