@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **KI und Bauern:** Die KI erkennt, wie nah ein Bauer am nächsten Rand ist, und wandelt
+  öfter um.
 - **Puzzles:** 30 Puzzles hatten mehr als eine Lösung und sind entfernt. Wer dort ein
   anderes richtiges Matt fand, bekam „falsch“ angezeigt. 132 bleiben.
 

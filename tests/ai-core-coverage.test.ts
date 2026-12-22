@@ -710,21 +710,20 @@ describe("ai-core: kingmakerTerm / replyFaction", () => {
 // ─── Pawn forward tiers (evaluatePawnStructure / evaluateEndgame) ──
 
 describe("ai-core: pawn forward tiers", () => {
-  test("evaluatePawnStructure: water pawn at depth 2/7 earns the 0.25 tier", () => {
-    const base = evaluatePawnStructure(
-      [piece(PIECE_TYPE.PAWN, FACTION.WATER, 0, 2)],
-      FACTION.WATER,
-    );
-    const advanced = evaluatePawnStructure(
-      [piece(PIECE_TYPE.PAWN, FACTION.WATER, -2, 2)],
-      FACTION.WATER,
-    );
-    // Single pawn: doubled/neighbor/connected terms identical in both
-    // positions, so the delta is exactly the forward-tier bonus.
-    expect(advanced - base).toBe(2);
+  // Water, r = 2: 5 steps to Fire's row, q + 4 steps to Nature's row.
+  test("evaluatePawnStructure: a pawn near promotion earns more", () => {
+    const scoreAt = (q: number) =>
+      evaluatePawnStructure(
+        [piece(PIECE_TYPE.PAWN, FACTION.WATER, q, 2)],
+        FACTION.WATER,
+      );
+    // Single pawn: all other terms are identical, the delta is the tier.
+    expect(scoreAt(0) - scoreAt(1)).toBe(2); // 4 steps left
+    expect(scoreAt(-1) - scoreAt(1)).toBe(5); // 3 steps left
+    expect(scoreAt(-3) - scoreAt(1)).toBe(15); // 1 step left
   });
 
-  test("evaluateEndgame: water pawn tiers 0.6+ (+80 late) and 0.15+ (+10)", () => {
+  test("evaluateEndgame: a pawn near promotion earns more", () => {
     const scoreAt = (q: number): number => {
       const g = customGame(
         [piece(PIECE_TYPE.PAWN, FACTION.WATER, q, 2)],
@@ -732,10 +731,10 @@ describe("ai-core: pawn forward tiers", () => {
       );
       return evaluateEndgame(g, g.pieces, FACTION.WATER);
     };
-    // 1 piece total -> late endgame. Depth q=-5: 5/7≈0.71 (0.6 tier, +80);
-    // q=-2: 2/7≈0.29 (0.15 tier, +10); q=0: no tier bonus.
-    expect(scoreAt(-5) - scoreAt(0)).toBe(80);
-    expect(scoreAt(-2) - scoreAt(0)).toBe(10);
+    // 1 piece total -> late endgame.
+    expect(scoreAt(0) - scoreAt(1)).toBe(10);
+    expect(scoreAt(-2) - scoreAt(1)).toBe(80);
+    expect(scoreAt(-3) - scoreAt(1)).toBe(200);
   });
 });
 

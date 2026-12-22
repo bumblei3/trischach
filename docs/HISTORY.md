@@ -7,6 +7,15 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — KI zählt den Weg zum nächsten Rand
+
+`promotionDepth` in `js/ai-core.ts` misst jetzt die Schritte zum nächsten Umwandlungsfeld
+(`pawnStepsLeft`) statt zur fernen Ecke. Eine neue KI gegen zwei alte (33 % wäre gleich
+stark): 33,9 % ± 1,6 (3219 Partien, alte Zugregel) und 35,6 % ± 2,8 (1100 Partien, neue).
+Also nicht schwächer, ein Gewinn ist nicht belegt. Sie wandelt gut doppelt so oft um
+(0,36 statt 0,16 je Partie). Auch die Feldwerte so zu ändern schnitt mit 29,6 % ± 6,2
+nicht besser ab und blieb draußen.
+
 ## 2026-12-22 — Übersehenes Matt und übersprungener Zug
 
 `Game._finishTurn` prüfte nur die erste Fraktion im Schach auf Matt. War eine andere
