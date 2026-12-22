@@ -60,6 +60,25 @@ describe("coach RPS helpers", () => {
 });
 
 describe("getCoachMessage", () => {
+  it("shows that the AI is thinking, but a check comes first", () => {
+    const base = {
+      state: "select_piece",
+      currentFaction: "water" as const,
+      rpsEnabled: true,
+      selectedPiece: null,
+      validMoves: [],
+      validAttacks: [],
+      getPieceAt: () => null,
+      isAIFaction: () => true,
+    };
+    expect(getCoachMessage({ ...base, isKingInCheck: () => false }).text).toBe(
+      "KI denkt…",
+    );
+    expect(getCoachMessage({ ...base, isKingInCheck: () => true }).tone).toBe(
+      "check",
+    );
+  });
+
   const base = {
     currentFaction: "fire" as const,
     rpsEnabled: true,
@@ -90,7 +109,7 @@ describe("getCoachMessage", () => {
     setUiLanguage("en");
     try {
       const sel = getCoachMessage({ ...base, state: "select_piece" });
-      expect(sel.text).toBe("Select a piece of Fire 🔥");
+      expect(sel.text).toBe("Select a piece");
       const chk = getCoachMessage({
         ...base,
         state: "select_piece",
@@ -236,9 +255,8 @@ describe("getCoachMessage", () => {
             : null,
     });
     expect(msg.tone).toBe("rps-bad");
-    expect(msg.text).toMatch(/grün/);
-    expect(msg.text).toMatch(/rot/);
-    expect(msg.text).toContain("1 Züge");
+    expect(msg.text).toMatch(/Grün/);
+    expect(msg.text).toMatch(/Rot/);
   });
 
   it("uses plain counts when RPS is disabled even with attacks present", () => {

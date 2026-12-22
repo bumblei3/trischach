@@ -878,8 +878,7 @@ function applySettings(settings: GameSettings): void {
   if (animationsToggle) animationsToggle.checked = animationsEnabled;
 
   humanFaction = parseHumanFaction(settings.humanFaction);
-  const playAs = document.getElementById("play-as") as HTMLSelectElement | null;
-  if (playAs) playAs.value = humanFaction ?? "";
+  updatePlayAsButtons();
 
   updateUI();
 }
@@ -916,17 +915,18 @@ function init(): void {
   applyShortcutParams();
 }
 
+function updatePlayAsButtons(): void {
+  document
+    .querySelectorAll<HTMLButtonElement>("#play-as [data-play-as]")
+    .forEach((btn) => {
+      btn.setAttribute(
+        "aria-pressed",
+        String(btn.dataset.playAs === (humanFaction ?? "")),
+      );
+    });
+}
+
 function updateCoachStrip(flash = false): void {
-  if (aiMoveInFlight && humanFaction) {
-    if (coachStripEl) {
-      coachStripEl.className = "coach-strip coach-strip--info";
-    }
-    if (statusEl && game.state !== GAME_STATE.GAME_OVER) {
-      statusEl.textContent = t("thinking");
-      statusEl.style.color = "";
-    }
-    return;
-  }
   if (!coachStripEl) return;
   if (!isCoachLoaded()) {
     void loadCoachModule()
@@ -943,6 +943,9 @@ function updateCoachStrip(flash = false): void {
     validAttacks: game.validAttacks,
     isKingInCheck: (fac) => game.isKingInCheck(fac),
     getPieceAt: (h) => game.getPieceAt(h),
+    isAIFaction: (fac) =>
+      autoBattleActive ||
+      (humanFaction != null && fac !== humanFaction && !soloGaveUp),
   });
   coachStripEl.className = `coach-strip coach-strip--${msg.tone}`;
   if (flash) {
@@ -1588,7 +1591,7 @@ function showCombat(result: GameResult): void {
               })
         }
       </div>
-      ${result.elimination ? `<div class="combat-elimination">${t("eliminated", { faction: t(`faction-${result.elimination}`) })}</div>` : ""}
+      ${result.elimination && !result.checkmate && !result.stalemate ? `<div class="combat-elimination">${t("eliminated", { faction: t(`faction-${result.elimination}`) })}</div>` : ""}
       ${result.checkmate ? `<div class="combat-checkmate">${t("checkmated", { faction: t(`faction-${result.checkmate}`) })}</div>` : ""}
       ${result.stalemate ? `<div class="combat-stalemate">${t("stalemated", { faction: t(`faction-${result.stalemate}`) })}</div>` : ""}
       ${result.inCheck && !result.checkmate ? `<div class="combat-check">${t("check")}</div>` : ""}
@@ -1618,6 +1621,7 @@ function showCombat(result: GameResult): void {
       // Persist the stop like every other stop path (toggle button,
       // restart, play-as change) — otherwise a reload resurrects it.
       saveSettings({ ...loadSettings(), autoBattle: false });
+      updateCoachStrip();
       stopBtn.remove();
     };
   }
@@ -1978,6 +1982,7 @@ function initEventListeners(): void {
       clearTimeout(autoBattleTimer!);
     }
     saveSettings({ ...loadSettings(), autoBattle: autoBattleActive });
+    updateCoachStrip();
   });
 
   const undoBtn = document.getElementById("undo-btn") as HTMLButtonElement;
@@ -2054,10 +2059,15 @@ function initEventListeners(): void {
   ) as HTMLButtonElement;
   restartBtn?.addEventListener("click", restartGame);
 
-  const playAs = document.getElementById("play-as") as HTMLSelectElement | null;
-  playAs?.addEventListener("change", () => {
+  const playAs = document.getElementById("play-as");
+  playAs?.addEventListener("click", (event) => {
+    const btn = (event.target as Element).closest<HTMLButtonElement>(
+      "[data-play-as]",
+    );
+    if (!btn) return;
     cancelSoloSearch();
-    humanFaction = parseHumanFaction(playAs.value);
+    humanFaction = parseHumanFaction(btn.dataset.playAs);
+    updatePlayAsButtons();
     if (humanFaction && autoBattleActive) {
       autoBattleActive = false;
       clearTimeout(autoBattleTimer!);

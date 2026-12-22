@@ -74,10 +74,6 @@ export function getCoachMessage(game: {
     return { text: t("coachGameOver"), tone: "info" };
   }
 
-  if (game.isAIFaction?.(f)) {
-    return { text: t("coachThinking", { faction: name }), tone: "info" };
-  }
-
   if (game.isKingInCheck(f)) {
     return {
       text: t("coachCheck", { faction: name }),
@@ -85,9 +81,13 @@ export function getCoachMessage(game: {
     };
   }
 
+  if (game.isAIFaction?.(f)) {
+    return { text: t("thinking"), tone: "info" };
+  }
+
   if (game.state === "select_piece" || game.state === "SELECT_PIECE") {
     return {
-      text: t("coachSelectFigure", { faction: name }),
+      text: t("coachSelectFigure"),
       tone: "info",
     };
   }
@@ -109,22 +109,19 @@ export function getCoachMessage(game: {
       }
       if (dis > 0 && adv === 0) {
         return {
-          text: t("coachOnlyBadAttacks", { count: String(dis) }),
+          text: t("coachOnlyBadAttacks"),
           tone: "rps-bad",
         };
       }
       if (dis > 0) {
         return {
-          text: t("coachMixedAttacks", { moves: String(nMoves) }),
+          text: t("coachMixedAttacks"),
           tone: "rps-bad",
         };
       }
       if (adv > 0) {
         return {
-          text: t("coachGoodAttacks", {
-            count: String(adv),
-            moves: String(nMoves),
-          }),
+          text: t("coachGoodAttacks"),
           tone: "rps-good",
         };
       }

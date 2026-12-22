@@ -17,7 +17,7 @@ describe("Spiel-Leiste", () => {
     const main = fs.readFileSync(path.join(root, "js/main.ts"), "utf8");
     expect(html).toContain("↩ Rückgängig");
     expect(html).toContain("🤖 Automatisch");
-    expect(html).toContain(">Runde zu dritt</option>");
+    expect(html).toContain("👥 Runde zu dritt");
     expect(html).not.toContain("Undo");
     expect(html).not.toContain("Auto Battle");
     expect(html).not.toContain("Alle Menschen");
