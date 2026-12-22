@@ -317,6 +317,9 @@ header h1 {
 #status {
   font-weight: 600;
 }
+#turn-bar.game-ended > :not(#status) {
+  display: none;
+}
 
 /* Turn bar, coloured by the coach message */
 .coach-strip {
@@ -1039,6 +1042,17 @@ input:checked + .slider:before {
   fill: rgb(0, 110, 220) !important;
   fill-opacity: 0.28;
   stroke: rgb(0, 110, 220) !important;
+}
+[data-theme="light"] .highlight-attack,
+[data-theme="light"] .highlight-attack-disadvantage {
+  fill: rgb(220, 20, 20) !important;
+  fill-opacity: 0.35;
+  stroke: rgb(200, 20, 20) !important;
+}
+[data-theme="light"] .highlight-attack-advantage {
+  fill: rgb(20, 160, 60) !important;
+  fill-opacity: 0.35;
+  stroke: rgb(20, 140, 50) !important;
 }
 [data-theme="light"] .highlight-preview-move {
   fill: rgba(0, 110, 220, 0.15) !important;

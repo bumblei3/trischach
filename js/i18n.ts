@@ -356,6 +356,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   "faction-nature": { de: "Natur 🌿", en: "Nature 🌿" },
   thinking: { de: "KI denkt…", en: "AI is thinking…" },
   winner: { de: "🏆 {faction} hat gewonnen!", en: "🏆 {faction} wins!" },
+  gameDrawn: { de: "🤝 Unentschieden", en: "🤝 Draw" },
   hintMove: { de: "Zug: {san}", en: "Move: {san}" },
   keyboardHelp: {
     de: "Tastatur: Pfeiltasten wählen ein Feld, Enter/Space zieht, D Dunkelmodus, Esc schließt, ? Hilfe",
