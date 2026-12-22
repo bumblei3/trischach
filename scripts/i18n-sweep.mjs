@@ -139,7 +139,6 @@ await closeOverlays();
 
 // Einstellungen, alle Tabs
 await step("settings", async () => page.click("#settings-btn"));
-await step("settings-learning", async () => page.click("#tab-learning"));
 await step("settings-opening-book", async () =>
   page.click('[data-tab="opening-book"]'),
 );

@@ -404,9 +404,6 @@
           >
             Allgemein
           </button>
-          <button id="tab-learning" class="settings-tab" data-tab="learning">
-            Lernen
-          </button>
           <button
             id="tab-opening-book"
             class="settings-tab"
@@ -524,117 +521,6 @@
                 >Automatische Damen-Umwandlung</label
               >
               <input type="checkbox" id="auto-queen" />
-            </div>
-          </div>
-          <!-- Learning Tab -->
-          <div class="settings-panel" id="panel-learning">
-            <div class="setting-group">
-              <h3 id="group-learning-heading">Lernen</h3>
-              <p class="setting-desc" id="learning-desc">
-                Führt viele KI-Selbstspiele durch, um das Eröffnungsbuch durch
-                Erfahrung zu verbessern. Die gelernten Gewichte bleiben in
-                diesem Browser und werden beim nächsten Spielstart geladen.
-              </p>
-            </div>
-            <div class="setting-row">
-              <label for="ab-games" id="ab-games-setting-label"
-                >Anzahl Spiele</label
-              >
-              <div class="slider-with-value">
-                <input
-                  type="range"
-                  id="ab-games"
-                  min="10"
-                  max="500"
-                  step="10"
-                  value="100"
-                />
-                <span id="ab-games-value">100</span>
-              </div>
-            </div>
-            <div class="setting-row">
-              <label for="ab-depth" id="ab-depth-setting-label">KI-Tiefe</label>
-              <div class="slider-with-value">
-                <input
-                  type="range"
-                  id="ab-depth"
-                  min="1"
-                  max="5"
-                  step="1"
-                  value="4"
-                />
-                <span id="ab-depth-value">4</span>
-              </div>
-            </div>
-            <div class="setting-row">
-              <label for="ab-max-moves" id="ab-max-moves-setting-label"
-                >Max. Züge pro Spiel</label
-              >
-              <div class="slider-with-value">
-                <input
-                  type="range"
-                  id="ab-max-moves"
-                  min="100"
-                  max="500"
-                  step="50"
-                  value="300"
-                />
-                <span id="ab-max-moves-value">300</span>
-              </div>
-            </div>
-            <div class="setting-group">
-              <label id="ab-personalities-setting-label"
-                >Persönlichkeiten (Mehrfachauswahl)</label
-              >
-              <div class="personality-checkboxes">
-                <label class="checkbox-label"
-                  ><input type="checkbox" value="balanced" checked /> ⚖️
-                  Ausgewogen</label
-                >
-                <label class="checkbox-label"
-                  ><input type="checkbox" value="aggressive" checked /> ⚔️
-                  Aggressiv</label
-                >
-                <label class="checkbox-label"
-                  ><input type="checkbox" value="defensive" checked /> 🛡️
-                  Defensiv</label
-                >
-                <label class="checkbox-label"
-                  ><input type="checkbox" value="tactical" checked /> 🎯
-                  Taktisch</label
-                >
-              </div>
-            </div>
-            <div class="setting-row">
-              <button id="run-auto-battle-learning" class="btn-primary">
-                🚀 Lernen starten
-              </button>
-              <button
-                id="resume-auto-battle-learning"
-                class="btn-secondary"
-                style="display: none"
-              >
-                ▶️ Fortsetzen
-              </button>
-            </div>
-            <div class="setting-row">
-              <div
-                id="ab-progress"
-                class="progress-container"
-                style="display: none"
-              >
-                <div class="progress-bar">
-                  <div id="ab-progress-fill" class="progress-fill"></div>
-                </div>
-                <span id="ab-progress-text">Vorbereitung...</span>
-              </div>
-            </div>
-            <div class="setting-row">
-              <div
-                id="ab-result"
-                class="result-text"
-                style="display: none"
-              ></div>
             </div>
           </div>
           <!-- Eröffnungsbuch -->

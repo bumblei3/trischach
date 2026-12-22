@@ -7,6 +7,16 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-22 — Lernlauf entfernt
+
+- Der Einstellungs-Tab „Lernen“ mit dem Massenlauf (bis 500 KI-Partien) ist
+  weg, samt `js/auto-battle-learning.ts`, Texten, Styles und Einstellungen.
+- **Grund:** Der Solo-Gegner rechnet im Worker, und dorthin wurde Gelerntes nie
+  geschickt. Nach einem Neuladen gilt außerdem `max(Buchgewicht, Siege)`, bei
+  Buchgewichten bis 100 ändern ein paar Siege also nichts.
+- **Geblieben:** „Automatisch“ lernt weiter aus seinen eigenen Partien. Der Tab
+  „Eröffnungsbuch“ zeigt das an und kann es exportieren oder zurücksetzen.
+
 ## 2026-12-22 — Engine: Solo-Gegner blieb im Endspiel stehen
 
 - **Symptom:** `iterativeDeepening()` lieferte in manchen Endspielen keinen

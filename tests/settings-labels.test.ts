@@ -10,31 +10,25 @@ const DE = Object.values(DYNAMIC_UI_TEXTS)
   .join("\n");
 
 describe("Einstellungen", () => {
-  test("nennt Lernen und Eröffnungsbuch und den Browser als Speicher", () => {
+  test("nennt das Eröffnungsbuch, aber keinen Lernlauf mehr", () => {
     // eslint-disable-next-line no-undef
     const root = path.resolve(__dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    // Lernen und Eröffnungsbuch liegen in eigenen Modulen neben main.ts.
-    const main = ["main", "auto-battle-learning", "opening-book-tab"]
+    // Das Eröffnungsbuch liegt in einem eigenen Modul neben main.ts.
+    const main = ["main", "opening-book-tab"]
       .map((f) => fs.readFileSync(path.join(root, `js/${f}.ts`), "utf8"))
       .join("\n");
     const settings = html.slice(
       html.indexOf('id="settings-overlay"'),
       html.indexOf('src="js/main.ts"'),
     );
-    expect(settings).toContain("Lernen");
+    expect(settings).not.toContain('data-tab="learning"');
     expect(settings).toContain("Eröffnungsbuch");
-    expect(settings).toContain("bleiben in");
-    expect(settings).toContain("diesem Browser");
     expect(settings).not.toContain("Auto-Battle Learning");
     expect(settings).not.toContain("Opening Book");
     expect(settings).not.toContain("opening-book.learned.json");
     expect(settings).not.toContain("Self-Play");
-    expect(DE).toContain("Lernen abgeschlossen");
-    expect(DE).toContain("In diesem Browser gespeichert");
     expect(DE).toContain("Lade das Eröffnungsbuch");
-    expect(main).toContain('t("learnToastDone"');
-    expect(main).toContain('t("learnSaved")');
     expect(main).toContain('t("bookLoading")');
     expect(main).not.toContain("Auto-Battle Learning abgeschlossen");
     expect(main).not.toContain("Auto-Battle Learning fehlgeschlagen");
@@ -107,26 +101,5 @@ describe("Einstellungen", () => {
     );
     expect(html).not.toContain(">Sound<");
     expect(html).not.toContain("Skin (Farben)");
-  });
-
-  test("Lernergebnis bricht mit echten Zeilen um", () => {
-    // eslint-disable-next-line no-undef
-    const learning = fs.readFileSync(
-      path.resolve(__dirname, "../js/auto-battle-learning.ts"),
-      "utf8",
-    );
-    const css = fs.readFileSync(
-      path.resolve(__dirname, "../css/style.css"),
-      "utf8",
-    );
-    // Die Zeilen werden mit echtem "\n" verbunden, nicht mit einem
-    // escapten Backslash-n, der als Text erscheinen würde.
-    expect(DYNAMIC_UI_TEXTS.learnDone!.de).toContain("Spiele gespielt.");
-    expect(DYNAMIC_UI_TEXTS.learnResumedDone!.de).toContain(
-      "Spiele insgesamt.",
-    );
-    expect(learning).toContain('.join("\\n")');
-    expect(learning).not.toContain('"\\\\n"');
-    expect(css).toContain("white-space: pre-wrap");
   });
 });

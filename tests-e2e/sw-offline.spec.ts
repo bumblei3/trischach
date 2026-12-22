@@ -12,7 +12,7 @@
 // ging gar nichts.
 import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
@@ -80,13 +80,13 @@ test("PWA: service worker installs and the board renders offline", async ({
     // Auf den befüllten Precache warten (nicht nur auf reg.active — die
     // Aktivierung kann der laufenden addAll-Installation vorauslaufen, und
     // main.js landet per Laufzeit-Fetch im Cache, bevor addAll durch ist).
-    const wanted = [
-      "/main.js",
-      "/game2.js",
-      "/board2.js",
-      "/ai-core2.js",
-      "/puzzle.js",
-    ];
+    // Die Chunk-Namen vergibt der Build, daher aus dist/ gelesen.
+    const chunks = readdirSync(DIST).filter(
+      (f) => f.endsWith(".js") && f !== "sw.js",
+    );
+    expect(chunks).toContain("main.js");
+    expect(chunks).toContain("puzzle.js");
+    const wanted = chunks.map((f) => `/${f}`);
     let precacheReady = false;
     let lastMissing: string[] = [...wanted];
     for (let attempt = 0; attempt < 120; attempt++) {
@@ -120,32 +120,35 @@ test("PWA: service worker installs and the board renders offline", async ({
     ).toBe(true);
 
     // Der Precache muss den kompletten Chunk-Satz des Builds enthalten.
-    const precached = await page.evaluate(async (subpath) => {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const names = await caches.keys();
-      const urls: string[] = [];
-      for (const name of names) {
-        const cache = await caches.open(name);
-        for (const req of await cache.keys()) urls.push(req.url);
-      }
-      const has = (suffix: string) =>
-        urls.some((u) => u.endsWith(`/${suffix}`));
-      return {
-        caches: names,
-        reg: {
-          installing: reg?.installing?.state ?? null,
-          waiting: reg?.waiting?.state ?? null,
-          active: reg?.active?.state ?? null,
-          scope: reg?.scope ?? null,
-        },
-        urls: urls.slice(0, 40),
-        main: has("main.js"),
-        fonts: urls.some((u) => u.endsWith(".woff2")),
-        // Lazy-/Chunk-Dateien, die main.ts zur Laufzeit importiert:
-        lazy: ["game2.js", "board2.js", "ai-core2.js", "puzzle.js"].map(has),
-        subpath,
-      };
-    }, SUBPATH);
+    const precached = await page.evaluate(
+      async ({ subpath, chunks }) => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const names = await caches.keys();
+        const urls: string[] = [];
+        for (const name of names) {
+          const cache = await caches.open(name);
+          for (const req of await cache.keys()) urls.push(req.url);
+        }
+        const has = (suffix: string) =>
+          urls.some((u) => u.endsWith(`/${suffix}`));
+        return {
+          caches: names,
+          reg: {
+            installing: reg?.installing?.state ?? null,
+            waiting: reg?.waiting?.state ?? null,
+            active: reg?.active?.state ?? null,
+            scope: reg?.scope ?? null,
+          },
+          urls: urls.slice(0, 40),
+          main: has("main.js"),
+          fonts: urls.some((u) => u.endsWith(".woff2")),
+          // Lazy-/Chunk-Dateien, die main.ts zur Laufzeit importiert:
+          lazy: chunks.map(has),
+          subpath,
+        };
+      },
+      { subpath: SUBPATH, chunks },
+    );
     expect(
       precached.main,
       `main.js nicht precached: ${JSON.stringify(precached)}`,

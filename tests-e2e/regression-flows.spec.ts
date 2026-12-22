@@ -1,9 +1,6 @@
 import { test, expect } from "./base";
 
 // Regression coverage for flows that were previously broken in production.
-// NOTE: Only tests behavior present in the built .js source (main.js). The
-// settings overlay / auto-battle-learning UI exists only in the unfinished
-// .ts source and is intentionally NOT covered here.
 test.describe("TriSchach - Regression flows", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
