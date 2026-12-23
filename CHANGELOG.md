@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-12-23
+
 ### Added
 
 - **Zurück zur Partie:** Wer im Verlauf auf einen Zug klickt oder eine Datei lädt, kommt mit
