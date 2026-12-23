@@ -7,6 +7,22 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Zufällig geklickt
+
+Ein Skript hat in bis zu 16 Browsern zufällig gezogen, zurückgenommen, geladen, neu gestartet,
+Rolle und Automatik gewechselt, Puzzles und Dialoge geöffnet. Nach je drei Aktionen verglich es
+Brett, Verlauf, Anzeigen und inneren Spielstand. Gefunden:
+
+- `applyGameState` (Wiederholung) ließ geschlagene Figuren lebendig und `_occupiedMap` alt.
+- `showCombat` brach ab, sobald `solo.generation` gewechselt hatte, und zeichnete nicht neu.
+- `triggerAutoMove` verwarf veraltete Suchen, ohne neu zu starten. `autoBattleRun` verhindert
+  jetzt zwei Suchen nebeneinander.
+- `moveIndex` im Verlauf zählte ab 1, `jumpToMove` ab 0.
+- Züge in der Wiederholung sind gesperrt, dafür gibt es „Ab hier spielen“ (`packMoves`).
+
+Die Funde stehen als feste Tests in `tests-e2e/mixed-actions.spec.ts`. Das Zufallsskript selbst
+ist nicht im Repository: Es braucht eine Minute und viele Browser.
+
 ## 2026-12-23 — Speichern, Laden und Wiederholung geprüft
 
 Zufallspartien als TSPN gespeichert, geladen und jede Stellung verglichen. Normale Partien

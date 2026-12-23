@@ -55,6 +55,7 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "stats-btn": { de: "📊 Statistik", en: "📊 Statistics" },
   "report-btn": { de: "💬 Problem melden", en: "💬 Report problem" },
   "replay-back": { de: "↩️ Zur Partie", en: "↩️ To my game" },
+  "replay-continue": { de: "▶️ Ab hier spielen", en: "▶️ Play from here" },
   "replay-export-full": { de: "💾 Ganze Partie", en: "💾 Whole game" },
   "replay-analyze": { de: "🔍 Analysieren", en: "🔍 Analyze" },
   "settings-title": { de: "⚙️ Einstellungen", en: "⚙️ Settings" },
@@ -241,6 +242,16 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
     },
     en: { title: "Back to my own game", ariaLabel: "Back to my own game" },
   },
+  "replay-continue": {
+    de: {
+      title: "Von dieser Stellung aus weiterspielen",
+      ariaLabel: "Von dieser Stellung aus weiterspielen",
+    },
+    en: {
+      title: "Go on playing from this position",
+      ariaLabel: "Go on playing from this position",
+    },
+  },
   "replay-first": {
     de: { title: "Zum Anfang", ariaLabel: "Zum Anfang" },
     en: { title: "To start", ariaLabel: "To start" },
@@ -413,6 +424,10 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   coachGraceLast: {
     de: "Wähle eine Figur · letzter Zug ohne Schach",
     en: "Select a piece · last move without check",
+  },
+  replayNoMoves: {
+    de: "In der Wiederholung kannst du nicht ziehen. „Ab hier spielen“ macht daraus eine Partie.",
+    en: "You cannot move during the replay. “Play from here” turns it into a game.",
   },
   graceBlocked: {
     de: "In den ersten zwei Runden darf niemand Schach geben.",

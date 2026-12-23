@@ -315,7 +315,8 @@ export function createSoloGame({
     document
       .querySelectorAll<HTMLElement>("#move-log .move-entry")
       .forEach((el) => {
-        if (Number(el.dataset.moveIndex) > game.moveHistory.length) el.remove();
+        if (Number(el.dataset.moveIndex) >= game.moveHistory.length)
+          el.remove();
       });
     // Captured and eliminated pieces are off the board: put them back.
     for (const p of game.pieces) if (p.alive) renderer.renderPiece(p);

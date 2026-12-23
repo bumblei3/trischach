@@ -26,20 +26,43 @@ export interface SavedGame {
   moves: SavedMove[];
 }
 
+interface PlayedMove {
+  action?: string;
+  from?: unknown;
+  to?: unknown;
+  target?: unknown;
+  promotion?: boolean;
+  promotionType?: string | null;
+  rpsOff?: boolean;
+}
+
+const isField = (h: unknown): h is { q: number; r: number } =>
+  typeof h === "object" && h !== null && "q" in h && "r" in h;
+
 /** Null if the game is not a normal one that can be played again. */
 export function packGame(game: Game): SavedGame | null {
+  return packMoves(game, game.moveHistory);
+}
+
+/** The same for only some of the moves, also when they come from a file. */
+export function packMoves(
+  game: Game,
+  history: readonly PlayedMove[],
+): SavedGame | null {
   if (game.graceMoves !== GRACE_MOVES) return null;
   if (game.legacyRules || game.legacyMate || game.cornerPromotion) return null;
   const moves: SavedMove[] = [];
-  for (const m of game.moveHistory) {
-    if (m.action === "promotion") {
+  for (const m of history) {
+    const from = m.from;
+    const to = m.target ?? m.to;
+    if (m.action === "promotion" || (m.promotion && !to)) {
       const last = moves.at(-1);
       if (!last || !m.promotionType) return null;
-      last[4] = m.promotionType;
+      last[4] = m.promotionType as PieceType;
       continue;
     }
-    if (!(m.from instanceof Hex) || !(m.to instanceof Hex)) return null;
-    const move: SavedMove = [m.from.q, m.from.r, m.to.q, m.to.r];
+    if (!isField(from) || !isField(to)) return null;
+    const move: SavedMove = [from.q, from.r, to.q, to.r];
     if (m.rpsOff) move.push(null, 1);
     moves.push(move);
   }

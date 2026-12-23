@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Ab hier spielen:** Aus der Wiederholung oder einer geladenen Datei kannst du von der
+  gezeigten Stellung aus weiterspielen.
+
+### Changed
+
+- In der Wiederholung kann man nicht mehr ziehen. Bisher ging das, brachte die Partie aber
+  durcheinander.
+
+### Fixed
+
+- **Klick auf einen Zug im Verlauf:** Gezeigt wird jetzt die Stellung nach diesem Zug, nicht nach
+  dem nächsten.
+- **Automatik:** Sie blieb stehen, wenn man nebenbei selbst zog oder die Rolle wechselte.
+- **Kampfanzeige:** Wer währenddessen die Rolle wechselte oder die Automatik umschaltete, sah
+  danach die alte Stellung auf dem Brett.
+- **Analyse in der Wiederholung:** Sie rechnet jetzt mit genau den Figuren, die zu sehen sind.
+- Eine geladene Partie zeigt „Zug 0“ nicht mehr zusammen mit der Endstellung, und Markierungen
+  bleiben beim Laden und bei „Neu“ nicht mehr stehen.
+
 ## [1.22.1] - 2026-12-23
 
 ### Added

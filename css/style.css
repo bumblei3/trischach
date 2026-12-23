@@ -1563,6 +1563,10 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
     font-size: 1rem;
     min-width: 36px;
   }
+  .replay-info {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   #replay-speed {
     width: 60px !important;
   }
@@ -1600,7 +1604,8 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   min-width: 44px;
 }
 
-#replay-back {
+#replay-back,
+#replay-continue {
   padding: 0.35rem 0.8rem;
   background: var(--nature);
   border: 0;
@@ -1612,7 +1617,14 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   cursor: pointer;
 }
 
-#replay-back[hidden] {
+#replay-continue {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+#replay-back[hidden],
+#replay-continue[hidden] {
   display: none;
 }
 
