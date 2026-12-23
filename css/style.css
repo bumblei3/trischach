@@ -1970,7 +1970,7 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
 }
 
 .puzzle-board-container {
-  margin: 1.5rem 0;
+  margin: 0.8rem 0;
   position: relative;
 }
 
@@ -1990,15 +1990,19 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   border-radius: var(--radius);
 }
 
-.puzzle-solution-title {
-  font-size: 0.9rem;
+.puzzle-status {
+  margin: 0.8rem 0 0;
+  min-height: 1.4em;
   font-weight: 600;
-  color: var(--text-dim);
-  margin-bottom: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
+button.puzzle-move {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .puzzle-move {
   display: flex;
   align-items: center;

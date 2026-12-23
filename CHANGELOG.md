@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Matt-Puzzles:** Der Gegner antwortet jetzt selbst. Du kannst jede eigene Figur anfassen,
+  und die Lösung steht nicht mehr von Anfang an da.
+- **Hinweis im Puzzle:** Er markiert erst die Figur, beim zweiten Klick auch das Zielfeld.
+- **Lösung zeigen:** Nach einem Fehler oder beim Aufgeben spielt das Brett die Lösung vor.
+
+### Fixed
+
+- **Richtige Züge zählen:** Führen in einem Puzzle mehrere Züge zum Matt, gelten jetzt alle.
+  Vorher war das bei den meisten „Matt in 2“ nicht so.
+- Zwei Puzzles ohne erzwungenes Matt sind entfernt.
+
 ## [1.19.0] - 2026-12-23
 
 ### Added

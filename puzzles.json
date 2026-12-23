@@ -1,11 +1,11 @@
 {
   "version": "1.2",
   "generated": "2026-12-22T17:02:37.000Z",
-  "totalPuzzles": 132,
-  "source": "scripts/gen-puzzles.ts self-play: 44 kept (seed=12345, games=60), 125 new (seeds 20261222+n*101, n=1..24, games=4 each); 3 removed (old nature promotion rule), 4 removed (promotion at the edge), 30 removed (more than one solution)",
+  "totalPuzzles": 130,
+  "source": "scripts/gen-puzzles.ts self-play: 44 kept (seed=12345, games=60), 125 new (seeds 20261222+n*101, n=1..24, games=4 each); 3 removed (old nature promotion rule), 4 removed (promotion at the edge), 30 removed (more than one solution), 2 removed (mate not forced); alternatives from scripts/puzzle-alternatives.ts",
   "stats": {
     "mateIn1": 65,
-    "mateIn2": 67
+    "mateIn2": 65
   },
   "puzzles": [
     {
@@ -96,7 +96,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787498386126
+      "createdAt": 1787498386126,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_rook_22",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -3,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_rook_22",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_rook_22",
+            "to": {
+              "q": -4,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_knight_16",
+            "to": {
+              "q": -2,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--5,4",
@@ -186,7 +244,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787498626819
+      "createdAt": 1787498626819,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_37--6,5",
@@ -248,7 +322,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787498646638
+      "createdAt": 1787498646638,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_37",
+          "to": {
+            "q": -4,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_28",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_37--4,5",
@@ -310,7 +414,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787498656897
+      "createdAt": 1787498656897,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33--1,3",
@@ -518,7 +638,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787499437160
+      "createdAt": 1787499437160,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_knight_16",
+            "to": {
+              "q": 1,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -1,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_38",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_queen_33-2,3",
@@ -603,68 +767,6 @@
       "difficulty": "easy",
       "faction": "fire",
       "createdAt": 1787500171124
-    },
-    {
-      "id": "self-m2-nature-nature_queen_33-1,5",
-      "fen": "Frfire_rook_0:-3,7|Fnfire_knight_1:-5,5|Fbfire_bishop_2:-2,4|Fkfire_king_4:-2,7|Fbfire_bishop_5:-3,6|Fnfire_knight_6:-1,4|Frfire_rook_7:-2,6|Fpfire_pawn_8:-6,6|Fpfire_pawn_9:-4,2|Fpfire_pawn_10:-4,6|Fpfire_pawn_11:-2,5|Fpfire_pawn_12:-1,5|Fpfire_pawn_13:-1,6|Fpfire_pawn_14:0,5|Nrnature_rook_30:-1,3|Nnnature_knight_31:1,1|Nbnature_bishop_32:1,0|Nqnature_queen_33:1,2|Nknature_king_34:-2,0|Nbnature_bishop_35:-5,3|Nnnature_knight_36:-2,2|Nrnature_rook_37:-4,4|Nqnature_pawn_38:0,1|Nqnature_pawn_39:2,0|Npnature_pawn_40:-2,1|Npnature_pawn_41:-3,2|Npnature_pawn_44:-6,5#2",
-      "initialMoves": [],
-      "solution": [
-        {
-          "pieceId": "nature_queen_33",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": 1,
-            "r": 2
-          },
-          "to": {
-            "q": 1,
-            "r": 5
-          },
-          "isCapture": false,
-          "isCheck": true,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "fire_rook_0",
-          "pieceType": "rook",
-          "faction": "fire",
-          "from": {
-            "q": -3,
-            "r": 7
-          },
-          "to": {
-            "q": -4,
-            "r": 7
-          },
-          "isCapture": false,
-          "isCheck": false,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "nature_queen_33",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": 1,
-            "r": 5
-          },
-          "to": {
-            "q": 0,
-            "r": 7
-          },
-          "isCapture": false,
-          "isCheck": true,
-          "isMate": true,
-          "san": ""
-        }
-      ],
-      "mateIn": 2,
-      "difficulty": "medium",
-      "faction": "nature",
-      "createdAt": 1787500768523
     },
     {
       "id": "self-m1-water-water_queen_18--1,7",
@@ -754,7 +856,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1787501255805
+      "createdAt": 1787501255805,
+      "alternatives": [
+        {
+          "pieceId": "fire_pawn_10",
+          "to": {
+            "q": -4,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33-0,6",
@@ -816,7 +934,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787501848383
+      "createdAt": 1787501848383,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-fire-fire_bishop_2--1,-1",
@@ -934,7 +1082,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1787502675995
+      "createdAt": 1787502675995,
+      "alternatives": [
+        {
+          "pieceId": "fire_bishop_2",
+          "to": {
+            "q": -2,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "fire_bishop_2",
+          "to": {
+            "q": -5,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--4,6",
@@ -1170,7 +1348,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1787503597824
+      "createdAt": 1787503597824,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_pawn_11",
+            "to": {
+              "q": -3,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_queen_18--5,6",
@@ -1232,7 +1426,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1787503681300
+      "createdAt": 1787503681300,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -5,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_rook_0",
+            "to": {
+              "q": -5,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -7,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_bishop_2",
+            "to": {
+              "q": -5,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -6,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -3,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33--2,7",
@@ -1294,7 +1546,79 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787503980706
+      "createdAt": 1787503980706,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -5,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_pawn_28",
+            "to": {
+              "q": -5,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -3,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_pawn_28",
+            "to": {
+              "q": -5,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_44",
+          "to": {
+            "q": 0,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_30-2,4",
@@ -1356,7 +1680,79 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1787504182379
+      "createdAt": 1787504182379,
+      "alternatives": [
+        {
+          "pieceId": "nature_knight_31",
+          "to": {
+            "q": 1,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -3,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -1,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_44",
+          "to": {
+            "q": -1,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_37-2,1",
@@ -1508,7 +1904,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1787504719109
+      "createdAt": 1787504719109,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-fire-fire_queen_3-2,0",
@@ -1682,7 +2108,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958427156
+      "createdAt": 1797958427156,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -1,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -4,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -1,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -4,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -4,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-fire-fire_pawn_10--4,3",
@@ -1958,7 +2442,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958336991
+      "createdAt": 1797958336991,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_pawn_42",
+            "to": {
+              "q": -2,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "fire_rook_7",
+          "to": {
+            "q": -2,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-fire-fire_rook_7--2,2",
@@ -2020,7 +2534,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958348698
+      "createdAt": 1797958348698,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -1,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-fire-fire_queen_3--5,7",
@@ -2082,7 +2612,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958364730
+      "createdAt": 1797958364730,
+      "alternatives": [
+        {
+          "pieceId": "fire_rook_0",
+          "to": {
+            "q": -3,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -2,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "fire_rook_0",
+          "to": {
+            "q": -2,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_pawn_39",
+            "to": {
+              "q": 0,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "fire_rook_7",
+          "to": {
+            "q": -2,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_pawn_42",
+            "to": {
+              "q": 0,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "fire_pawn_8",
+          "to": {
+            "q": -6,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_rook_15--7,7",
@@ -2172,7 +2760,79 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958935790
+      "createdAt": 1797958935790,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_15",
+          "to": {
+            "q": -5,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_9",
+            "to": {
+              "q": -5,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -4,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -7,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -3,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -6,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -6,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_15--5,5",
@@ -2234,7 +2894,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958940251
+      "createdAt": 1797958940251,
+      "alternatives": [
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -3,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -6,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -6,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_queen_33-1,2",
@@ -2408,7 +3098,93 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958287400
+      "createdAt": 1797958287400,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_38",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22--3,6",
@@ -2470,7 +3246,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958540658
+      "createdAt": 1797958540658,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_26",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22--2,3",
@@ -2532,7 +3352,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958547935
+      "createdAt": 1797958547935,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22-1,0",
@@ -2594,7 +3458,107 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958551742
+      "createdAt": 1797958551742,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_15",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -1,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_rook_22--3,4",
@@ -2684,7 +3648,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958557138
+      "createdAt": 1797958557138,
+      "alternatives": [
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -5,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 3
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_knight_21--1,1",
@@ -2746,7 +3740,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958558157
+      "createdAt": 1797958558157,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -1,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -3,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 3
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22--3,3",
@@ -2808,7 +3860,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958559815
+      "createdAt": 1797958559815,
+      "alternatives": [
+        {
+          "pieceId": "water_knight_21",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -1,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -1,
+              "r": -1
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -1,
+              "r": -1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22--1,0",
@@ -2870,7 +3980,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958561548
+      "createdAt": 1797958561548,
+      "alternatives": [
+        {
+          "pieceId": "water_knight_21",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": 0,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_22--4,4",
@@ -2932,7 +4072,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958563709
+      "createdAt": 1797958563709,
+      "alternatives": [
+        {
+          "pieceId": "water_rook_22",
+          "to": {
+            "q": -3,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -6,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_rook_22--4,3",
@@ -3308,7 +4492,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958568017
+      "createdAt": 1797958568017,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_queen_18--3,3",
@@ -3432,7 +4632,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958625516
+      "createdAt": 1797958625516,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_rook_0",
+            "to": {
+              "q": -3,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_knight_6",
+            "to": {
+              "q": -1,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -2,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -5,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_rook_0",
+            "to": {
+              "q": -3,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--3,6",
@@ -3550,7 +4808,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958531541
+      "createdAt": 1797958531541,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_knight_21",
+            "to": {
+              "q": 1,
+              "r": 3
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--2,7",
@@ -3730,7 +5004,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958643556
+      "createdAt": 1797958643556,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 2,
+            "r": -2
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--5,5",
@@ -3882,69 +5172,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958650042
-    },
-    {
-      "id": "self-m2-nature-nature_queen_33--5,5",
-      "fen": "Wrwater_rook_15:2,-2|Wbwater_bishop_17:2,0|Wkwater_king_19:2,2|Wnwater_knight_21:2,4|Wrwater_rook_22:2,5|Wpwater_pawn_23:1,-1|Wpwater_pawn_24:-1,2|Wpwater_pawn_25:1,1|Wpwater_pawn_26:1,2|Wpwater_pawn_27:1,3|Wpwater_pawn_28:1,4|Wpwater_pawn_29:1,5|Nrnature_rook_30:0,-2|Nnnature_knight_31:0,0|Nbnature_bishop_32:-2,0|Nqnature_queen_33:-3,1|Nknature_king_34:-4,2|Nbnature_bishop_35:0,2|Nnnature_knight_36:-6,4|Nrnature_rook_37:-7,5|Npnature_pawn_38:0,-1|Npnature_pawn_39:-1,0|Npnature_pawn_40:-2,1|Npnature_pawn_41:-3,2|Npnature_pawn_42:-4,4|Npnature_pawn_43:-5,4|Npnature_pawn_44:-6,5#2",
-      "initialMoves": [],
-      "solution": [
+      "createdAt": 1797958650042,
+      "alternatives": [
         {
-          "pieceId": "nature_queen_33",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": -3,
-            "r": 1
-          },
+          "pieceId": "fire_queen_3",
           "to": {
-            "q": -5,
-            "r": 5
-          },
-          "isCapture": false,
-          "isCheck": true,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "water_rook_15",
-          "pieceType": "rook",
-          "faction": "water",
-          "from": {
-            "q": 2,
-            "r": -2
-          },
-          "to": {
-            "q": 2,
-            "r": -1
-          },
-          "isCapture": false,
-          "isCheck": false,
-          "isMate": false,
-          "san": ""
-        },
-        {
-          "pieceId": "nature_queen_33",
-          "pieceType": "queen",
-          "faction": "nature",
-          "from": {
-            "q": -5,
-            "r": 5
-          },
-          "to": {
-            "q": 1,
+            "q": 0,
             "r": 2
           },
-          "isCapture": true,
-          "isCheck": true,
-          "isMate": true,
-          "san": ""
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": -1
+            }
+          }
         }
-      ],
-      "mateIn": 2,
-      "difficulty": "medium",
-      "faction": "nature",
-      "createdAt": 1797958708958
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33--1,2",
@@ -4006,7 +5250,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958748680
+      "createdAt": 1797958748680,
+      "alternatives": [
+        {
+          "pieceId": "nature_pawn_38",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_queen_33-0,5",
@@ -4096,7 +5356,79 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958889620
+      "createdAt": 1797958889620,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_knight_21",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_knight_21",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -1,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33-2,4",
@@ -4158,7 +5490,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958897717
+      "createdAt": 1797958897717,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_knight_21",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_queen_33--1,6",
@@ -4276,7 +5624,79 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958923998
+      "createdAt": 1797958923998,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -3,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -3,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_pawn_27",
+            "to": {
+              "q": -3,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_38",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -1,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_42",
+          "to": {
+            "q": -3,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_knight_21",
+            "to": {
+              "q": 1,
+              "r": 0
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_queen_33--5,7",
@@ -4338,7 +5758,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958927704
+      "createdAt": 1797958927704,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -4,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_30-2,-1",
@@ -4400,7 +5836,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958300320
+      "createdAt": 1797958300320,
+      "alternatives": [
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -5,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_pawn_26",
+            "to": {
+              "q": -2,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_pawn_38",
+          "to": {
+            "q": 2,
+            "r": 0
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_rook_30-2,2",
@@ -4518,7 +5998,135 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958798509
+      "createdAt": 1797958798509,
+      "alternatives": [
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 2,
+            "r": 0
+          },
+          "reply": {
+            "pieceId": "nature_rook_30",
+            "to": {
+              "q": 0,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 1,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_pawn_41",
+            "to": {
+              "q": 0,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 0,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "nature_rook_30",
+            "to": {
+              "q": 0,
+              "r": -1
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "nature_rook_30",
+            "to": {
+              "q": 0,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_pawn_41",
+            "to": {
+              "q": 0,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -4,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_pawn_41",
+            "to": {
+              "q": 0,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "fire_queen_3",
+          "to": {
+            "q": -1,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "nature_knight_31",
+            "to": {
+              "q": -2,
+              "r": 1
+            }
+          }
+        },
+        {
+          "pieceId": "fire_rook_7",
+          "to": {
+            "q": 0,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "nature_pawn_41",
+            "to": {
+              "q": 1,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "fire_pawn_8",
+          "to": {
+            "q": -6,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -2,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-fire-fire_queen_3--1,0",
@@ -4608,7 +6216,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "fire",
-      "createdAt": 1797958549640
+      "createdAt": 1797958549640,
+      "alternatives": [
+        {
+          "pieceId": "fire_rook_7",
+          "to": {
+            "q": -4,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "nature_king_34",
+            "to": {
+              "q": -3,
+              "r": 1
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-fire-fire_queen_3--4,3",
@@ -4782,7 +6406,65 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958467496
+      "createdAt": 1797958467496,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_11",
+            "to": {
+              "q": -2,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -5,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_knight_1",
+            "to": {
+              "q": -4,
+              "r": 3
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--2,4",
@@ -4872,7 +6554,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958493200
+      "createdAt": 1797958493200,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -5,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_11",
+            "to": {
+              "q": -2,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-fire-fire_pawn_12-0,3",
@@ -4990,7 +6716,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958718381
+      "createdAt": 1797958718381,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -5,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_rook_15--4,5",
@@ -5052,7 +6794,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958765439
+      "createdAt": 1797958765439,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -3,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-water-water_queen_18--3,7",
@@ -5170,7 +6942,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958484323
+      "createdAt": 1797958484323,
+      "alternatives": [
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_queen_18--3,4",
@@ -5232,7 +7020,51 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958490159
+      "createdAt": 1797958490159,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_27",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_queen_18--2,2",
@@ -5294,7 +7126,135 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "water",
-      "createdAt": 1797958661073
+      "createdAt": 1797958661073,
+      "alternatives": [
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": 0,
+            "r": -2
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -1,
+            "r": 0
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -4,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": 0,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "fire_knight_1",
+            "to": {
+              "q": -4,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -2,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "fire_pawn_10",
+            "to": {
+              "q": -4,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -3,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -5,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_queen_18",
+          "to": {
+            "q": -4,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "fire_pawn_8",
+            "to": {
+              "q": -5,
+              "r": 3
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_28",
+          "to": {
+            "q": -2,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -5,
+              "r": 6
+            }
+          }
+        },
+        {
+          "pieceId": "water_pawn_29",
+          "to": {
+            "q": -1,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "fire_king_4",
+            "to": {
+              "q": -5,
+              "r": 6
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-nature-nature_rook_30-0,2",
@@ -5356,7 +7316,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958859923
+      "createdAt": 1797958859923,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 2,
+              "r": 2
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-water-water_queen_18-1,-1",
@@ -5480,7 +7456,23 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958878426
+      "createdAt": 1797958878426,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 1,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_rook_30-1,3",
@@ -5598,7 +7590,37 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958880132
+      "createdAt": 1797958880132,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_king_19",
+            "to": {
+              "q": 0,
+              "r": 5
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m1-nature-nature_rook_30-2,4",
@@ -5716,7 +7738,345 @@
       "mateIn": 2,
       "difficulty": "medium",
       "faction": "nature",
-      "createdAt": 1797958643856
+      "createdAt": 1797958643856,
+      "alternatives": [
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 2,
+            "r": -1
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": 2,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 0
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": -1,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 4
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_rook_30",
+          "to": {
+            "q": 0,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "nature_knight_31",
+          "to": {
+            "q": 0,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": 1,
+            "r": 0
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": 2,
+            "r": -2
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -3,
+              "r": 2
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": -2,
+            "r": 6
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_bishop_32",
+          "to": {
+            "q": 0,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_27",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_27",
+            "to": {
+              "q": 0,
+              "r": 4
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -1,
+              "r": 5
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 2
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -5,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -3,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -2,
+            "r": 3
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 1
+          },
+          "reply": {
+            "pieceId": "water_bishop_17",
+            "to": {
+              "q": -1,
+              "r": 0
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": -1,
+            "r": 7
+          },
+          "reply": {
+            "pieceId": "water_pawn_29",
+            "to": {
+              "q": -2,
+              "r": 7
+            }
+          }
+        },
+        {
+          "pieceId": "nature_queen_33",
+          "to": {
+            "q": 0,
+            "r": 5
+          },
+          "reply": {
+            "pieceId": "water_pawn_23",
+            "to": {
+              "q": -4,
+              "r": 4
+            }
+          }
+        }
+      ]
     },
     {
       "id": "self-m2-fire-fire_queen_3-2,2",

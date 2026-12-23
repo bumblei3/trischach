@@ -18,12 +18,24 @@ export interface Puzzle {
   mateIn: number; // Theoretical mate distance
   difficulty: "easy" | "medium" | "hard";
   faction: Faction; // Side to move and deliver mate
+  /** Other first moves that force the mate as well. */
+  alternatives?: PuzzleAlternative[];
   createdAt: number;
   stats?: {
     attempts: number;
     solved: number;
     avgTime: number;
   };
+}
+
+export interface PuzzleStep {
+  pieceId: string;
+  to: { q: number; r: number };
+}
+
+export interface PuzzleAlternative extends PuzzleStep {
+  /** What the opponent answers. */
+  reply: PuzzleStep;
 }
 
 export interface PuzzleMove {
@@ -343,6 +355,67 @@ function bumpHintsUsed(): void {
   } catch (e) {
     console.warn("Failed to save puzzle stats:", e);
   }
+}
+
+function describeStep(game: Game, step: PuzzleStep): PuzzleMove | null {
+  const piece = game.pieces.find((p) => p.alive && p.id === step.pieceId);
+  if (!piece) return null;
+  return {
+    pieceId: piece.id,
+    pieceType: piece.type,
+    faction: piece.faction,
+    from: { q: piece.pos.q, r: piece.pos.r },
+    to: { q: step.to.q, r: step.to.r },
+    isCapture: !!game.getPieceAt(new Hex(step.to.q, step.to.r)),
+    isCheck: false,
+    isMate: false,
+    san: "",
+  };
+}
+
+function playStep(game: Game, step: PuzzleStep): void {
+  const piece = game.pieces.find((p) => p.alive && p.id === step.pieceId);
+  if (!piece) return;
+  game.handleCellClick(piece.pos);
+  game.handleCellClick(new Hex(step.to.q, step.to.r));
+  if (game.pendingPromotion) game.completePromotion("queen");
+}
+
+/**
+ * A puzzle can have more than one right move: any mate at the end, and the
+ * stored alternatives at the start. If the player found one of them, the
+ * running puzzle continues along that line. `game` is only read.
+ */
+export function followPlayerMove(
+  game: Game,
+  pieceId: string,
+  target: { q: number; r: number },
+): void {
+  const puzzle = puzzleState.currentPuzzle;
+  if (!puzzle || puzzleState.isComplete) return;
+  const index = puzzleState.currentMoveIndex;
+  const isMove = (m: PuzzleStep) =>
+    m.pieceId === pieceId && m.to.q === target.q && m.to.r === target.r;
+  const expected = puzzle.solution[index];
+  if (!expected || isMove(expected)) return;
+
+  let line: PuzzleMove[] | null = null;
+  if (index === puzzle.solution.length - 1) {
+    const mate = findAllImmediateMatingMoves(game).find(isMove);
+    if (mate) line = [...puzzle.solution.slice(0, index), mate];
+  } else if (index === 0) {
+    const other = puzzle.alternatives?.find(isMove);
+    if (other) {
+      const board = cloneGameForTest(game);
+      const first = describeStep(board, other);
+      playStep(board, other);
+      const reply = describeStep(board, other.reply);
+      playStep(board, other.reply);
+      const mate = findAllImmediateMatingMoves(board)[0];
+      if (first && reply && mate) line = [first, reply, mate];
+    }
+  }
+  if (line) puzzleState.currentPuzzle = { ...puzzle, solution: line };
 }
 
 export function requestHint(): PuzzleMove | null {

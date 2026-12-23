@@ -7,6 +7,20 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Matt-Puzzles spielbar gemacht
+
+- **Befund:** Bei „Matt in 2“ musste der Spieler den Gegenzug selbst ziehen, und zwar genau
+  den gespeicherten. Bei „Matt in 1“ stand die Lösung sichtbar im „Lösungsweg“.
+- **Mehrere Lösungen:** Bei 53 der 67 „Matt in 2“ erzwingt mindestens ein weiterer erster Zug
+  das Matt, bei 14 gibt es am Ende mehrere Mattzüge. Alles außer der gespeicherten Folge galt
+  als falsch. `hasUniqueSolution` prüft bei zwei Zügen nur, dass es kein sofortiges Matt gibt.
+- **Lösung:** `scripts/puzzle-alternatives.ts` rechnet alle weiteren ersten Züge samt Antwort
+  aus und legt sie als `alternatives` in `puzzles.json` ab (gut eine Minute auf 60 Kernen).
+  Nach neuen Puzzles muss es laufen. Den letzten Zug prüft das Spiel selbst.
+- **Entfernt:** `self-m2-nature-nature_queen_33-1,5` und `…--5,5`, dort ist das Matt nicht
+  erzwungen. Es bleiben 130 Puzzles.
+- Puzzle-Züge landen nicht mehr im Verlauf der Hauptpartie.
+
 ## 2026-12-23 — Leichter Einstieg
 
 Der erste Versuch mit Stufen wollte die Engine schwächen, das war nicht messbar (siehe
