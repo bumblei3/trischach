@@ -10,6 +10,7 @@ import {
   setAIDepth,
 } from "./ai.ts";
 import { FACTION, getRPSResult } from "./board.ts";
+import { attackResult, isDuelCapture } from "./duel.ts";
 import { t, factionName } from "./i18n.ts";
 import { simulateMove, undoMove, rebuildOccupiedMap } from "./ai-core.ts";
 import type { AIAction, Faction, IGame, Piece } from "./types.ts";
@@ -211,7 +212,10 @@ export function explainRPS(game: IGame, move: AIAction): string | null {
   if (move.type === "attack") {
     const target = game.getPieceAt(move.target);
     if (!target) return null;
-    const rps = getRPSResult(move.piece.faction, target.faction);
+    if (isDuelCapture(game, move.piece, target)) {
+      return t("rpsExplainDuel", { faction: factionName(target.faction) });
+    }
+    const rps = attackResult(game, move.piece, target);
     if (rps === "advantage") {
       return t("rpsExplainAdvantage", { faction: factionName(target.faction) });
     }

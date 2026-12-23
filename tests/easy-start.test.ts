@@ -16,6 +16,7 @@ import type { AIAction, IGame } from "../js/types.ts";
 function blunder(): Game {
   const game = new Game();
   game.init(generateBoard(), "fire", 0);
+  game.legacyDuel = true; // else Fire could capture its way out
   game.handleCellClick(new Hex(-5, 7));
   game.handleCellClick(new Hex(-3, 3));
   return game;

@@ -1,7 +1,8 @@
 /** Legal moves, playing and taking back a move, and repetition checks. */
 
 import { getValidMoves, PIECE_TYPE, isPromotionCell } from "./pieces.ts";
-import { getRPSResult, FACTION } from "./board.ts";
+import { FACTION } from "./board.ts";
+import { attackResult } from "./duel.ts";
 import { Hex } from "./hex.ts";
 import { isKingdomCheck, breaksGrace } from "./game-check.ts";
 import { computeZobristHash, updateZobristHash } from "./ai-transposition.ts";
@@ -19,9 +20,7 @@ export function getAllActions(game: IGame, faction: Faction): AIAction[] {
     for (const target of attacks) {
       const defender = game.pieces.find((p) => p.alive && p.pos.equals(target));
       if (!defender) continue;
-      const rps = game.rpsEnabled
-        ? getRPSResult(faction, defender.faction)
-        : "advantage";
+      const rps = attackResult(game, piece, defender);
       actions.push({ piece, target, type: "attack", rps });
     }
     for (const target of moves) {
@@ -373,9 +372,7 @@ export function simulateMove(
     undo.wasAttack = true;
     undo.defender = defender;
 
-    const rps = game.rpsEnabled
-      ? getRPSResult(piece.faction, defender.faction)
-      : "advantage";
+    const rps = attackResult(game, piece, defender);
 
     if (rps === "advantage" || rps === "neutral") {
       defender.alive = false;

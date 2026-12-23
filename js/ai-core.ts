@@ -7,6 +7,7 @@
 
 import { getValidMoves } from "./pieces.ts";
 import { getRPSResult, FACTION } from "./board.ts";
+import { attackResult } from "./duel.ts";
 import { Hex } from "./hex.ts";
 import {
   isKingdomCheck,
@@ -895,9 +896,7 @@ export function captureReplyPenalty(game: IGame, ourFaction: Faction): number {
     for (const target of attacks) {
       const victim = occupied.get(target.key);
       if (!victim || !victim.alive || victim.faction !== ourFaction) continue;
-      const rps = game.rpsEnabled
-        ? getRPSResult(next, victim.faction)
-        : "advantage";
+      const rps = attackResult(game, attacker, victim);
       if (rps === "disadvantage") continue;
       const val = getSeeValue(victim.type);
       if (val > worst) worst = val;

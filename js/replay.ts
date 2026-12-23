@@ -14,7 +14,9 @@
  * match the original JS semantics and keep the migration mechanical.
  */
 
-export const REPLAY_VERSION = "1.3";
+export const REPLAY_VERSION = "1.4";
+/** Up to v1.23.0: no captures by the weaker side of a duel (`Game.legacyDuel`). */
+const OLD_DUEL_REPLAY_VERSION = "1.3";
 /** v1.15.0: a mate could be missed or skip a turn (`Game.legacyMate`). */
 const SKIPPED_MATE_REPLAY_VERSION = "1.2";
 /** v1.13 and v1.14: pawns promoted on the two far corners only. */
@@ -91,6 +93,7 @@ export interface GameLike {
   legacyRules?: boolean;
   cornerPromotion?: boolean;
   legacyMate?: boolean;
+  legacyDuel?: boolean;
   startingFaction?: Faction | string;
   graceMoves?: number;
   graceLeft?: number;
@@ -203,7 +206,9 @@ export function serializeGame(
           ? CORNER_REPLAY_VERSION
           : game.legacyMate
             ? SKIPPED_MATE_REPLAY_VERSION
-            : REPLAY_VERSION,
+            : game.legacyDuel
+              ? OLD_DUEL_REPLAY_VERSION
+              : REPLAY_VERSION,
     ],
   ];
 
@@ -1021,6 +1026,7 @@ export function reconstructGameFromTSPN(
     version === LEGACY_REPLAY_VERSION ||
     version === CORNER_REPLAY_VERSION ||
     version === SKIPPED_MATE_REPLAY_VERSION;
+  game.legacyDuel = game.legacyMate || version === OLD_DUEL_REPLAY_VERSION;
 
   const controller = new ReplayController(game, parsedTSPN.moves);
 

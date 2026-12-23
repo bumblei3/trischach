@@ -7,6 +7,32 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Duell der letzten zwei
+
+Die drei Fraktionen gewinnen gleich oft, aber das Duell am Ende war entschieden, bevor es begann:
+Die im Schere-Stein-Papier unterlegene Fraktion konnte nichts schlagen, ohne die eigene Figur zu
+verlieren. KI gegen KI mit 15 % Zufallszügen, vier Regeln für genau zwei lebende Fraktionen:
+
+| Regel                                        | Partien | Überlegener gewinnt | Duell (Median) | Remis |
+| -------------------------------------------- | ------- | ------------------- | -------------- | ----- |
+| bisher                                       | 446     | 98 % ± 1            | 4 Halbzüge     | 0 %   |
+| beide Figuren fallen                         | 81      | 66 % ± 12           | 13             | 27 %  |
+| ohne Schere-Stein-Papier                     | 204     | 41 % ± 7            | 10             | 2 %   |
+| Gleichwertiges und Stärkeres schlagen (Wahl) | 316     | 61 % ± 6            | 13             | 7 %   |
+| dieselbe, neun zufällige Halbzüge am Anfang  | 500     | 74 % ± 4            | 10             | 3 %   |
+
+Hat der Unterlegene mindestens drei Punkte mehr, gewinnt der Überlegene mit der neuen Regel noch
+34 % ± 15 und 58 % ± 9, vorher 91 % ± 7. Ohne Schere-Stein-Papier gewann der Startspieler jede
+zweite Partie.
+
+- `attackResult` in `js/duel.ts` entscheidet jetzt jeden Angriff, im Spiel und in der Engine.
+- Dateien bis Version 1.3 laden mit `Game.legacyDuel`, neue heißen 1.4. Ein alter Spielstand im
+  Browser geht nur weiter, wenn kein Angriff darin heute anders ausginge.
+- Setzt ein Zug zwei Fraktionen zugleich matt, scheidet nur die erste aus, wenn die zweite im
+  Duell noch einen Ausweg hat.
+- Puzzles: Fast alle spielen im Duell. 59 fielen weg (kein Matt mehr oder nicht erzwungen), 49 neue
+  stammen aus Duellen im Selbstspiel. Alle 120 bestehen `scripts/validate-puzzles.ts`.
+
 ## 2026-12-23 — Kurzliste aus STATUS.md
 
 Bisherige Zeilen aus „Erledigt“, aus [`STATUS.md`](../STATUS.md) hierher verschoben.

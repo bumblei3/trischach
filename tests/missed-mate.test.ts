@@ -66,9 +66,20 @@ test.each([
   ({ legacyMate, eliminated, gameOver }) => {
     const game = load(DOUBLE_MATE);
     game.legacyMate = legacyMate;
+    game.legacyDuel = true;
     game.handleCellClick(new Hex(-2, 0));
     const result = game.handleCellClick(new Hex(0, 2));
     expect([...game.eliminatedFactions]).toEqual(eliminated);
     expect(result?.gameOver ?? false).toBe(gameOver);
   },
 );
+
+test("fällt die erste Fraktion, darf sich die zweite im Duell noch wehren", () => {
+  const game = load(DOUBLE_MATE);
+  game.handleCellClick(new Hex(-2, 0));
+  game.handleCellClick(new Hex(0, 2));
+  expect([...game.eliminatedFactions]).toEqual(["fire"]);
+  expect(game.isKingInCheck("water")).toBe(true);
+  expect(game.isCheckmate("water")).toBe(false);
+  expect(game.currentFaction).toBe("water");
+});

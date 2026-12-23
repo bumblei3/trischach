@@ -9,6 +9,7 @@ async function quietMate(page: Page, waterIsOut: boolean): Promise<void> {
     const g = window.game!;
     g.graceLeft = 0;
     if (!out) return;
+    g.legacyDuel = true; // else Nature could capture its way out
     g.eliminatedFactions.add("water");
     for (const p of g.pieces) if (p.faction === "water") p.alive = false;
     g._rebuildOccupiedMap();
@@ -23,7 +24,7 @@ test("mate without a capture clears the army and is announced", async ({
   await quietMate(page, false);
   await expect(page.locator(".puzzle-hint-toast")).toContainText("Schachmatt");
   await expect(page.locator("#board-svg .piece-nature")).toHaveCount(0);
-  await expect(page.locator("#status")).toContainText("Wähle eine Figur");
+  await expect(page.locator("#status")).toContainText("Duell:");
 });
 
 test("mate without a capture that ends the game names the winner", async ({

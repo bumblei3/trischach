@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Duell der letzten zwei:** Sind nur noch zwei Fraktionen übrig, darf auch die unterlegene schlagen,
+  und zwar alles, was gleich viel oder mehr wert ist als die eigene Figur. Bisher konnte sie gar nichts
+  schlagen und verlor fast immer. Ein Hinweis über dem Brett erklärt es im Spiel. Gespeicherte
+  Dateien laufen weiter nach der alten Regel.
+- **Puzzles:** 59 passten nicht zur neuen Regel und sind durch 49 neue ersetzt. Es gibt jetzt 120,
+  davon 30 schwere (vorher 13).
+
 ## [1.23.0] - 2026-12-23
 
 ### Added

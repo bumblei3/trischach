@@ -34,7 +34,7 @@ describe("other right moves", () => {
     const others = twoMovers.flatMap((p) =>
       (p.alternatives ?? []).map((a) => ({ p, a })),
     );
-    expect(others.length).toBeGreaterThan(100);
+    expect(others.length).toBeGreaterThan(50);
     for (const { p, a } of others) {
       const game = reconstructGameFromHash(p.fen)!;
       play(game, a);
