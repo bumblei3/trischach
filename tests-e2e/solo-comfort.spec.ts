@@ -73,6 +73,45 @@ test("undo goes back to the human's own last move", async ({ page }) => {
   await expect(page.locator("#move-log .move-entry")).toHaveCount(0);
 });
 
+test("a mated human is shown the last way out", async ({ page }) => {
+  await start(page, "fire");
+  await page.evaluate(() => {
+    window.game.graceLeft = 0;
+  });
+  await cell(page, -5, 7).click({ force: true });
+  await cell(page, -3, 3).click({ force: true });
+  const dialog = page.locator("#solo-result-overlay.visible");
+  await expect(dialog).toContainText("Bei deinem letzten Zug", {
+    timeout: 25000,
+  });
+  await page.getByRole("button", { name: "Zeig mir den Ausweg" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(() => state(page))
+    .toEqual({ turn: "fire", moves: 0, alive: 45, shown: 45 });
+  await expect(page.locator("#status")).toContainText("bleibst du im Spiel");
+  // Start and target of the saving move are marked, and it can be played.
+  const marked = page.locator("#board-svg .hex-cell:has(.highlight-log-move)");
+  await expect(marked).toHaveCount(2);
+  const legal = await marked.evaluateAll((els) => {
+    const { game } = window;
+    const at = els.map((e) => ({
+      q: Number((e as SVGElement).dataset.q),
+      r: Number((e as SVGElement).dataset.r),
+    }));
+    return game.pieces.some(
+      (p) =>
+        p.alive &&
+        p.faction === "fire" &&
+        at.some((h) => h.q === p.pos.q && h.r === p.pos.r) &&
+        [...game.getLegalMoves(p).moves, ...game.getLegalMoves(p).attacks].some(
+          (m) => at.some((h) => h.q === m.q && h.r === m.r),
+        ),
+    );
+  });
+  expect(legal).toBe(true);
+});
+
 test("a mated human can take the move back", async ({ page }) => {
   await start(page, "fire");
   // Without the grace period Water mates after this move.

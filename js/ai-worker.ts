@@ -49,6 +49,7 @@ import {
   quickSee,
 } from "./ai-core.ts";
 import { deserializeGame } from "./ai.ts";
+import { findLastChance, type PastTurn } from "./last-chance.ts";
 import { calculateSparingMove } from "./easy-start.ts";
 import type { SerializedGameState } from "./ai.ts";
 import type { Faction, AIAction, AIPersonality } from "./types.ts";
@@ -65,6 +66,8 @@ interface WorkerRequest {
   timeBudget?: number;
   /** Faction the move must leave in the game ("Leichter Einstieg"). */
   spare?: Faction | null;
+  /** Own turns to look through for "lastChance". */
+  turns?: PastTurn[];
   /** Echoed on the result so the main thread can drop a stale search. */
   callId?: number;
 }
@@ -185,6 +188,11 @@ ctx.onmessage = function (e: MessageEvent) {
           }
         : null,
       ...(msg.callId !== undefined ? { callId: msg.callId } : {}),
+    });
+  } else if (type === "lastChance") {
+    ctx.postMessage({
+      type: "lastChance",
+      result: findLastChance(msg.turns ?? [], faction!),
     });
   } else if (type === "setDepth") {
     setAIDepth(depth ?? getAIDepth());

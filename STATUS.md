@@ -13,8 +13,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-23 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-23 |
-| Unit-Tests | `npm test`                    | **1033/1033** (74 Files)                     | lokal, 2026-12-23 |
-| E2E        | `npm run test:e2e`            | **82/82**                                    | lokal, 2026-12-23 |
+| Unit-Tests | `npm test`                    | **1036/1036** (75 Files)                     | lokal, 2026-12-23 |
+| E2E        | `npm run test:e2e`            | **83/83**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 23,7 KB                        | gzip, 2026-12-23  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.20.0           |
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: Letzter Ausweg, nach dem Matt zurück zur entscheidenden Stelle.
 - 2026-12-23: v1.20.0 veröffentlicht.
 - 2026-12-23: `main.ts` weiter aufgeteilt (1770 statt 2567 Zeilen), Figurenmenü repariert.
 - 2026-12-23: Kampffenster wegklickbar, „Leichter Einstieg“ läuft langsam aus.

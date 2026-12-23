@@ -779,6 +779,23 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   soloDrawTitle: { de: "Unentschieden", en: "Draw" },
   soloNewGame: { de: "Neue Partie", en: "New game" },
   soloTakeBack: { de: "Zug zurücknehmen", en: "Take back move" },
+  soloSearching: {
+    de: "Ich suche deinen letzten Ausweg …",
+    en: "Looking for your last way out …",
+  },
+  soloChanceLast: {
+    de: "Bei deinem letzten Zug gab es noch einen Ausweg.",
+    en: "Your last move still had a way out.",
+  },
+  soloChanceEarlier: {
+    de: "Den letzten Ausweg gab es vor {n} Zügen.",
+    en: "Your last way out was {n} moves ago.",
+  },
+  soloChanceBack: { de: "Zeig mir den Ausweg", en: "Show me the way out" },
+  soloChanceHint: {
+    de: "Mit dem markierten Zug bleibst du im Spiel",
+    en: "The marked move keeps you in the game",
+  },
   soloWatch: { de: "Weiter zuschauen", en: "Keep watching" },
   soloShowBoard: { de: "Brett ansehen", en: "Show board" },
   tutorialRpsTitle: { de: "Schere-Stein-Papier", en: "Rock-paper-scissors" },
