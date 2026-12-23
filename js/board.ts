@@ -579,6 +579,18 @@ export class BoardRenderer {
     this.boardGroup.insertBefore(line, firstPiece);
   }
 
+  /** Marks the cells of a move in the history. Without arguments: clears it. */
+  public highlightLogMove(from?: Hex | string, to?: Hex | string): void {
+    for (const [, e] of this.hexElements) {
+      e.polygon.classList.remove("highlight-log-move");
+    }
+    for (const h of [from, to]) {
+      if (h == null) continue;
+      const key = typeof h === "string" ? h : h.key;
+      this.hexElements.get(key)?.polygon.classList.add("highlight-log-move");
+    }
+  }
+
   public clearLastMove(): void {
     for (const [, e] of this.hexElements) {
       e.polygon.classList.remove("highlight-last-move");

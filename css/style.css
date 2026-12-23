@@ -387,6 +387,18 @@ header h1 {
 .coach-strip--flash {
   animation: coach-flash 0.45s ease-out;
 }
+/* Room for the longest text, so that the board stays put when one wraps. */
+@media (max-width: 600px) {
+  #turn-bar {
+    min-height: calc(2.7em + 0.4rem + 1rem + 2px);
+    align-content: center;
+  }
+}
+@media (max-width: 429px) {
+  #turn-bar {
+    min-height: calc(4.05em + 0.4rem + 1rem + 2px);
+  }
+}
 @keyframes coach-pulse {
   0%,
   100% {
@@ -1020,6 +1032,13 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   stroke-width: 2 !important;
 }
 
+/* Move under the pointer in the history */
+.highlight-log-move {
+  fill: rgba(120, 210, 255, 0.35) !important;
+  stroke: rgb(140, 220, 255) !important;
+  stroke-width: 3 !important;
+}
+
 .last-move-trail {
   stroke: rgba(255, 210, 110, 0.7);
   stroke-width: 5;
@@ -1094,6 +1113,10 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
 [data-theme="light"] .highlight-last-move {
   fill: rgba(240, 180, 40, 0.35) !important;
   stroke: rgb(205, 145, 20) !important;
+}
+[data-theme="light"] .highlight-log-move {
+  fill: rgba(0, 120, 200, 0.3) !important;
+  stroke: rgb(0, 100, 180) !important;
 }
 [data-theme="light"] .last-move-trail {
   stroke: rgba(205, 145, 20, 0.8);

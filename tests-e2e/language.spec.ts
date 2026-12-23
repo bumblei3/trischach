@@ -19,7 +19,7 @@ test.describe("UI language (stage 1: static texts)", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     // Dynamic texts refreshed on switch (stage 2).
     await expect(page.locator("#auto-battle-btn")).toContainText("Auto-play");
-    await expect(page.locator("#depth-label")).toContainText("AI: Hard");
+    await expect(page.locator("#depth-label")).toContainText("Depth: high");
     await expect(page.locator("#turn-indicator")).toContainText("Fire");
   });
 

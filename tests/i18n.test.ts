@@ -134,12 +134,12 @@ describe("i18n: dynamic texts (stage 2)", () => {
   test("t() resolves by current language, with params and key fallback", () => {
     expect(t("autoBattleStart")).toBe("🤖 Automatisch");
     expect(t("autoGamesLabel")).toBe("🤖 Automatisch:");
-    expect(t("depth3")).toBe("Schwer");
+    expect(t("depth3")).toBe("hoch");
     setUiLanguage("en");
     expect(getUiLanguage()).toBe("en");
     expect(t("autoBattleStart")).toBe("🤖 Auto-play");
     expect(t("autoBattleStop")).toBe("⏹ Stop auto-play");
-    expect(t("depth3")).toBe("Hard");
+    expect(t("depth3")).toBe("high");
     expect(t("faction-fire")).toBe("Fire 🔥");
     expect(t("winner", { faction: t("faction-fire") })).toBe(
       "🏆 Fire 🔥 wins!",

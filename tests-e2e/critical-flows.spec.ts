@@ -175,9 +175,9 @@ test.describe("TriSchach - Critical User Flows", () => {
     const depthSlider = page.locator("#depth-slider");
     const depthLabel = page.locator("#depth-label");
 
-    // Check initial value (default is 3 = Schwer)
+    // Check initial value (default is 3 = hoch)
     await expect(depthSlider).toHaveValue("3");
-    await expect(depthLabel).toContainText("Schwer");
+    await expect(depthLabel).toContainText("hoch");
     await expect(page.locator("#depth-hint")).toBeVisible();
     await expect(page.locator("#depth-hint")).toContainText(
       "weniger als 25 Figuren",
@@ -185,11 +185,11 @@ test.describe("TriSchach - Critical User Flows", () => {
 
     // Change to depth 4
     await depthSlider.fill("4");
-    await expect(depthLabel).toContainText("Extrem");
+    await expect(depthLabel).toContainText("sehr hoch");
 
     // Change to depth 1
     await depthSlider.fill("1");
-    await expect(depthLabel).toContainText("Leicht");
+    await expect(depthLabel).toContainText("niedrig");
   });
 
   test("AI Personality selector works", async ({ page }) => {

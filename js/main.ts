@@ -165,7 +165,7 @@ const PERSONALITY_KEYS: GameSettings["aiPersonality"][] = [
  * written by saveSettings, but a truncated/hand-edited value must not
  * poison the session forever: boardRotation "abc" becomes NaN and
  * NaN + 120 stays NaN (rotation broken until storage is manually
- * cleared), aiDepth "x" renders "KI: undefined" and sets MAX_DEPTH=NaN.
+ * cleared), aiDepth "x" renders "Tiefe: undefined" and sets MAX_DEPTH=NaN.
  * Same pattern as parseHumanFaction for humanFaction.
  */
 function sanitizeSettings(raw: Partial<GameSettings>): GameSettings {
@@ -1072,6 +1072,8 @@ function updateUI(): void {
         (r.from != null || r.to != null),
     );
   renderer.highlightLastMove(lastResult?.from, lastResult?.to);
+  // The entry may be gone (undo, new game) without a pointerleave.
+  renderer.highlightLogMove();
 
   for (const fac of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
     const el = document.getElementById(`panel-${fac}`);
@@ -1168,6 +1170,12 @@ function addToLog(result: GameResult): void {
       console.error("jumpToMove failed:", err),
     );
   });
+  const mark = () => renderer.highlightLogMove(result.from, result.to);
+  const unmark = () => renderer.highlightLogMove();
+  entry.addEventListener("pointerenter", mark);
+  entry.addEventListener("pointerleave", unmark);
+  entry.addEventListener("focus", mark);
+  entry.addEventListener("blur", unmark);
   moveLogEl.appendChild(entry);
   moveLogEl.scrollTop = moveLogEl.scrollHeight;
 }
