@@ -7,6 +7,66 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Kurzliste aus STATUS.md
+
+Bisherige Zeilen aus „Erledigt“, aus [`STATUS.md`](../STATUS.md) hierher verschoben.
+
+- 2026-12-23: Letzter Ausweg hält länger, kein falsches Remis nach Rückgängig.
+- 2026-12-23: v1.21.0 veröffentlicht.
+- 2026-12-23: Puzzles in drei Stufen, freitags ein schweres Tagespuzzle.
+- 2026-12-23: Letzter Ausweg, nach dem Matt zurück zur entscheidenden Stelle.
+- 2026-12-23: v1.20.0 veröffentlicht.
+- 2026-12-23: `main.ts` weiter aufgeteilt (1770 statt 2567 Zeilen), Figurenmenü repariert.
+- 2026-12-23: Kampffenster wegklickbar, „Leichter Einstieg“ läuft langsam aus.
+- 2026-12-23: Matt-Puzzles: Gegner antwortet selbst, alle richtigen Züge zählen.
+- 2026-12-23: v1.19.0 veröffentlicht.
+- 2026-12-23: Verlauf markiert Felder, Brett am Handy ruhig, KI-Tiefe umbenannt.
+- 2026-12-23: „Leichter Einstieg“, die KI setzt anfangs nicht matt.
+- 2026-12-23: Partie gegen die KI aus `main.ts` nach `js/solo-game.ts` gezogen.
+- 2026-12-23: Brett dreht sich auch bei früher gewählter Fraktion.
+- 2026-12-23: v1.18.0 veröffentlicht.
+- 2026-12-23: Rückgängig gegen die KI, Meldung beim Ausscheiden, Brett dreht sich mit.
+- 2026-12-23: KI wandelt Bauern nicht mehr sofort um (#254 zurückgenommen).
+- 2026-12-22: v1.17.0 veröffentlicht.
+- 2026-12-22: Matt-Warnung, gefährliche Zielfelder sind gestrichelt.
+- 2026-12-22: v1.16.0 veröffentlicht.
+- 2026-12-22: Toter Code entfernt, der Compiler meldet jetzt Ungenutztes.
+- 2026-12-22: Übersehenes Matt behoben, KI zählt Bauern bis zum nächsten Rand.
+- 2026-12-22: v1.15.0 veröffentlicht.
+- 2026-12-22: Bauern wandeln sich am ganzen Brettrand um.
+- 2026-12-22: Ruhigeres Brett, heller Modus, Partieende richtig angezeigt.
+- 2026-12-22: v1.14.0 veröffentlicht.
+- 2026-12-22: Schonfrist, in den ersten zwei Runden kein Schach.
+- 2026-12-22: Spielstart gegen die KI als Knöpfe, klarere Hinweise, Kampfleiste oben.
+- 2026-12-22: v1.13.0 veröffentlicht.
+- 2026-12-22: Startspieler wechselt mit jeder Partie.
+- 2026-12-22: Wiedergabe zeigt exakt die gespielte Partie, Balken gedrittelt.
+- 2026-12-22: Aufstellung für alle gleich, Eröffnungsbuch entfernt.
+- 2026-12-22: v1.12.0 veröffentlicht.
+- 2026-12-22: Brett und Knöpfe passen ohne Scrollen, Umwandlung für alle gleich.
+- 2026-12-22: CI installiert den Browser in Sekunden statt Minuten, Cache verkleinert.
+- 2026-12-22: v1.11.0 veröffentlicht.
+- 2026-12-22: Toten Code und Push-Attrappen entfernt.
+- 2026-12-22: Matt-Regel geklärt, der König darf nicht mehr in den eigenen Tod ziehen.
+- 2026-12-22: Züge gleiten, Linie für den letzten Zug, Kampfleiste statt Fenster.
+- 2026-12-22: Solo-Gegner kennt den Partieverlauf, weniger Hin- und Herziehen.
+- 2026-12-22: v1.10.1 veröffentlicht.
+- 2026-12-22: Lernlauf entfernt, er erreichte den Solo-Gegner nie.
+- 2026-12-22: Solo-Gegner bleibt im Endspiel nicht mehr stehen (Suche ohne Zug).
+- 2026-12-22: NNUE-Code entfernt (vom Spiel nie genutzt).
+- 2026-12-22: Statistik und Feedback nach `js/stats-feedback.ts` gezogen.
+- 2026-12-22: Replay-Steuerung nach `js/replay-controls.ts` gezogen.
+- 2026-12-22: Lernlauf speichert nach jeder Partie, Fortsetzen ist wiederholbar.
+- 2026-12-22: Auto-Battle-Lernen (zwei Kopien → eine) und Buch-Tab ausgelagert.
+- 2026-12-22: Puzzle-Modus aus `main.ts` nach `js/puzzle-mode.ts` gezogen.
+- 2026-12-22: Dependabot-Konfiguration repariert (#218), Altlasten entfernt.
+- 2026-12-10: v1.10.0 getaggt; base3 nachgezogen. STATUS auf eine Seite,
+  Historie nach `docs/HISTORY.md`.
+- 2026-12-10: i18n Stufe 4 — Menüs, Tutorial, Puzzles, Analyse und
+  Brett-Beschriftungen zweisprachig; Sweep-Skript (191 → 0).
+- 2026-12-08: i18n Stufen 1–3, Matt-Brett per Tastatur/Maus,
+  Lazy-Book-Guard, deterministische Engine-Tests, Tagespuzzle-E2E.
+
 ## 2026-12-23 — Zufällig geklickt
 
 Ein Skript hat in bis zu 16 Browsern zufällig gezogen, zurückgenommen, geladen, neu gestartet,

@@ -9,7 +9,7 @@
 - **3 Fraktionen:** 🔥 Feuer, 🌊 Wasser und 🌿 Natur.
 - **Symmetrisches Spielfeld:** Ein perfektes Hexagon-Dreieck mit 3 angedockten Startzonen, basierend auf Cube-Koordinaten.
 - **🤖 Engine mit Suchtiefe & Persönlichkeiten:**
-  - Alpha-Beta Minimax mit iterativem Tiefgang (1–12)
+  - Alpha-Beta-Suche mit iterativer Vertiefung, Suchtiefe im Endspiel in vier Stufen einstellbar
   - Zobrist Transposition Table (262.144 Entries, ~2 MB)
   - Schlagzüge sortiert nach Beute und Einsatz (MVV-LVA), RPS-aware
   - Futility Pruning, Razoring, Null-Move Pruning (R=2)
@@ -71,10 +71,10 @@ Fällt ein König, scheidet die gesamte Fraktion sofort aus. Wer als Letzter noc
    cd trischach
    ```
 
-2. Dependencies installieren (nur für Build und Tests nötig):
+2. Abhängigkeiten installieren (Node 26):
 
    ```bash
-   npm install
+   npm ci
    ```
 
 3. Builden und lokal servieren:
@@ -119,11 +119,13 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 
 **Engine**
 
-- `js/ai-core.ts`: **Shared AI Core** (Main Thread + Web Worker)
-  - Zobrist TT, MVV-LVA, Futility/Razoring, NMP, LMR, Probcut
-  - Check-Escape Move Ordering, Dynamic Piece Values (RPS-aware)
-  - Aspiration Windows, Killer Moves, History Heuristic
-  - **Endgame Evaluation**, Pawn Structure, Personality Weights
+- `js/ai-core.ts`: die Suche, Einstieg für Hauptthread und Web Worker
+- `js/ai-eval.ts`: Bewertung einer Stellung
+- `js/ai-moves.ts`: erlaubte Züge, Ziehen und Zurücknehmen, Wiederholung
+- `js/ai-transposition.ts`: Hash der Stellung und Speicher bekannter Stellungen
+- `js/ai-values.ts`: Figurenwerte, RPS und Abtausch
+- `js/ai-personality.ts`: Spielweisen und ihre Gewichte
+- `js/engine-client.ts`: startet die Worker und fragt sie nach Zügen
 - `js/ai.ts`: Main Thread Entry Point
 - `js/ai-worker.ts`: Web Worker Wrapper für non-blocking Search
 
@@ -147,6 +149,14 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/replay-controls.ts`: Partie laden, Replay-Steuerung, Stellungsanalyse
 - `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
 - `js/solo-game.ts`: Partie gegen die KI (KI-Züge, Rückgängig, Meldung am Ende)
+- `js/solo.ts`: welche Fraktion der Mensch spielt
+- `js/saved-game.ts`: laufende Partie übersteht das Neuladen
+- `js/last-chance.ts`: „Letzter Ausweg“, sucht nach dem Matt die entscheidende Stelle
+- `js/settings.ts`: gespeicherte Einstellungen
+- `js/i18n.ts`: Texte, Deutsch und Englisch
+- `js/dark-mode.ts`: heller und dunkler Modus
+- `js/context-menu.ts`, `js/tutorial-dialog.ts`, `js/dialog-focus.ts`, `js/hint-toast.ts`: Figurenmenü, Tutorial-Fenster, Fokus in Dialogen, kurze Hinweise
+- `js/*-loader.ts`, `js/lazy-retry.ts`: laden Teile erst bei Bedarf
 - `js/easy-start.ts`: „Leichter Einstieg“ (die KI setzt den Menschen anfangs nicht matt)
 
 **Build Pipeline (Production):** Vite bundelt ES Modules → `dist/` + `scripts/copy-assets.mjs` kopiert PWA-Assets.
@@ -172,11 +182,8 @@ npm run lint
 - **TypeScript Strict Mode** ✅ (0 Errors)
 - **ESLint** ✅ (0 Errors)
 - **Coverage Gates:** 80% Thresholds
-  - Overall: **99.8%** Statements / **92.7%** Branches / **100%** Functions / **99.9%** Lines
-  - `ai-core.ts`: 99.7% Lines · `game.ts`: 100% Lines (99.7% Statements, 100% Functions) · `game-check.ts`: 100% · `board.ts`: 100% Lines/Statements/Functions
-  - `js/main.ts`, `js/puzzle-mode.ts`, `js/solo-game.ts`, `js/replay-controls.ts`, `js/stats-feedback.ts`, `js/puzzle.ts`, `js/types.ts`, `js/ai-worker.ts` sind von der
-    Unit-Coverage ausgenommen (UI/Event-Code bzw. engine-getrieben) und werden über E2E abgedeckt.
-  - `js/sounds.ts` ist mit Mock-AudioContext-Tests jetzt in der Coverage (100% Statements/Functions).
+  - Aktuelle Werte in [`STATUS.md`](STATUS.md)
+  - Oberflächen-Code wie `js/main.ts` ist ausgenommen (Liste in `vitest.config.js`), den decken die E2E-Tests ab.
 
 ## 🤖 CI/CD
 
@@ -197,7 +204,8 @@ Dieses Projekt nutzt **GitHub Actions** (Node 26) mit parallelen Jobs:
 
 - **Bundle Size Check** (im `e2e-tests`-Job, läuft _vor_ den E2E-Tests):
   `main.js ≤ 33000 B` gzip, `ai.js ≤ 18000 B`, `ai-worker.js ≤ 2000 B`.
-  Aktueller Stand: main ≈ 21.3 KB, ai-core ≈ 7.6 KB, ai-worker ≈ 0.7 KB.
+  `ai.js` ist nur noch der Einstieg, die Suche selbst liegt in `ai-core.js` und wird nicht geprüft.
+  Aktuelle Größe in [`STATUS.md`](STATUS.md).
 - **Coverage enforcement** ≥80% auf PRs
 - **Lint + Typecheck** blocking (fail on errors)
 - **Deploy** hängt an `typecheck`, `lint`, `unit-tests`, `e2e-tests` und `codeql` —
@@ -207,8 +215,7 @@ Dieses Projekt nutzt **GitHub Actions** (Node 26) mit parallelen Jobs:
 **Hinweis zum Bundle-Gate:** Die Schwellenwerte müssen bei legitimen Feature-Zuwächsen
 mitgezogen werden — sonst bricht der `e2e-tests`-Job ab, _bevor_ die E2E-Tests
 überhaupt starten, und alle offenen PRs erben den Fehler. Der echte Puffer liegt
-im Code-Splitting: `js/game.ts` wird statisch _und_ dynamisch importiert, deshalb
-kann Rollup es nicht in einen eigenen Chunk heben.
+im Code-Splitting: Puzzle, Replay und Analyse laden schon erst bei Bedarf.
 
 ## 📜 Lizenz
 
@@ -220,6 +227,8 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
+- [✅] **Weiterspielen** – die laufende Partie übersteht das Neuladen, „Ab hier spielen“ aus der Wiederholung
+- [✅] **Für Einsteiger** – „Leichter Einstieg“, Matt-Warnung und „Letzter Ausweg“
 - [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (130 Puzzles: je 65 Mate-in-1 und Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
