@@ -1,4 +1,4 @@
-# trischach — Status (Stand: 2026-12-22)
+# trischach — Status (Stand: 2026-12-23)
 
 Kurze Ist-Seite des Repos `bumblei3/trischach`. Wie es dazu kam (Ursachen,
 Messungen, Verifikation jeder Runde): [`docs/HISTORY.md`](docs/HISTORY.md).
@@ -16,18 +16,18 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1033/1033** (74 Files)                     | lokal, 2026-12-23 |
 | E2E        | `npm run test:e2e`            | **82/82**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 23,6 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.19.0           |
+| Build      | `npm run build`               | grün; main.js 23,7 KB                        | gzip, 2026-12-23  |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.20.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                                                        | Stand                   |
-| ----------- | ----------------------------------------------------------------------------- | ----------------------- |
-| v1.18.0     | Rückgängig gegen die KI, Meldung beim Ausscheiden, keine Damen im zweiten Zug | 2026-12-23              |
-| **v1.19.0** | „Leichter Einstieg“ für Anfänger, Verlauf markiert Felder                     | **2026-12-23, aktuell** |
+| Version     | Inhalt                                                                    | Stand                   |
+| ----------- | ------------------------------------------------------------------------- | ----------------------- |
+| v1.19.0     | „Leichter Einstieg“ für Anfänger, Verlauf markiert Felder                 | 2026-12-23              |
+| **v1.20.0** | Matt-Puzzles spielbar, Kampffenster wegklickbar, Einstieg läuft sanft aus | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.20.0 veröffentlicht.
 - 2026-12-23: `main.ts` weiter aufgeteilt (1770 statt 2567 Zeilen), Figurenmenü repariert.
 - 2026-12-23: Kampffenster wegklickbar, „Leichter Einstieg“ läuft langsam aus.
 - 2026-12-23: Matt-Puzzles: Gegner antwortet selbst, alle richtigen Züge zählen.
