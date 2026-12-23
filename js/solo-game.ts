@@ -10,6 +10,7 @@ import { GAME_STATE } from "./game-constants.ts";
 import type { Game, GameResult } from "./game.ts";
 import { Hex } from "./hex.ts";
 import { t } from "./i18n.ts";
+import type { LastChance } from "./last-chance.ts";
 import { isSoloAiTurn } from "./solo.ts";
 import { sounds } from "./sounds.ts";
 import type { Faction } from "./types.ts";
@@ -35,6 +36,11 @@ interface SoloGameDeps {
   announceQuietMove: (result: GameResult) => void;
   restartGame: () => void;
   resumeAutoBattle: () => void;
+  /** Looks for the move that could have saved the human; returns a stop. */
+  searchLastChance: (
+    faction: Faction,
+    onFound: (result: LastChance | null) => void,
+  ) => () => void;
 }
 
 export interface SoloGame {
@@ -66,6 +72,7 @@ export function createSoloGame({
   announceQuietMove,
   restartGame,
   resumeAutoBattle,
+  searchLastChance,
 }: SoloGameDeps): SoloGame {
   let humanFaction: Faction | null = null;
   let generation = 0;
@@ -76,6 +83,7 @@ export function createSoloGame({
   let gaveUp = false;
   /** Result already announced to the human, so that it is shown only once. */
   let resultShown = false;
+  let stopSearch = () => {};
 
   function cancelSearch(): void {
     generation += 1;
@@ -192,6 +200,7 @@ export function createSoloGame({
   }
 
   function hideResult(): void {
+    stopSearch();
     const overlay = document.getElementById("solo-result-overlay");
     overlay?.classList.remove("visible");
     overlay?.setAttribute("aria-hidden", "true");
@@ -231,6 +240,7 @@ export function createSoloGame({
     <div class="tutorial-box" role="dialog" aria-modal="true" aria-labelledby="solo-result-title">
       <h2 class="tutorial-title" id="solo-result-title">${escapeHtml(t(title))}</h2>
       <p class="tutorial-body">${escapeHtml(body)}</p>
+      ${out ? `<p class="tutorial-body" id="solo-result-lesson" aria-live="polite">${t("soloSearching")}</p>` : ""}
       <div class="tutorial-actions">
         <button type="button" class="tutorial-btn primary" id="solo-result-new">${t("soloNewGame")}</button>
         ${out ? `<button type="button" class="tutorial-btn" id="solo-result-undo">${t("soloTakeBack")}</button>` : ""}
@@ -243,10 +253,41 @@ export function createSoloGame({
         action();
       });
     on("solo-result-new", restartGame);
-    on("solo-result-undo", undoLastMove);
+    let chance: LastChance | null = null;
+    on("solo-result-undo", () => {
+      if (chance) returnTo(chance);
+      else undoLastMove();
+    });
     on("solo-result-close", updateUI);
     overlay.classList.add("visible");
     overlay.setAttribute("aria-hidden", "false");
+    if (!out) return;
+    stopSearch = searchLastChance(humanFaction, (found) => {
+      chance = found;
+      const lesson = document.getElementById("solo-result-lesson");
+      const button = document.getElementById("solo-result-undo");
+      if (!lesson || !button) return;
+      if (!found) {
+        lesson.remove();
+        return;
+      }
+      lesson.textContent =
+        found.back === 1
+          ? t("soloChanceLast")
+          : t("soloChanceEarlier", { n: String(found.back) });
+      button.textContent = t("soloChanceBack");
+    });
+  }
+
+  /** Back to the move that decided the game, with a better one marked. */
+  function returnTo({ back, move }: LastChance): void {
+    takeBack(back);
+    const piece = game.pieces.find((p) => p.alive && p.id === move.pieceId);
+    if (!piece) return;
+    renderer.highlightLogMove(piece.pos, new Hex(move.q, move.r));
+    // Not a toast: it would cover the marked piece at the bottom.
+    const status = document.getElementById("status");
+    if (status) status.textContent = t("soloChanceHint");
   }
 
   /**
@@ -254,16 +295,23 @@ export function createSoloGame({
    * last move, because the engine would only repeat its own.
    */
   function undoLastMove(): void {
-    const before = game.moveHistory.length;
+    takeBack(1);
+  }
+
+  /** Takes back the human's last `times` moves and all that followed. */
+  function takeBack(times: number): void {
     const own = (f: Faction | undefined) => !humanFaction || f === humanFaction;
     if (!game.moveHistory.some((m) => own(m.piece?.faction))) return;
     // Selecting another piece also leaves a snapshot, so go on until a move is gone.
-    do {
-      if (!game.undo()) break;
-    } while (
-      game.moveHistory.length === before ||
-      !own(game.currentFaction as Faction)
-    );
+    for (let i = 0; i < times; i++) {
+      const before = game.moveHistory.length;
+      do {
+        if (!game.undo()) break;
+      } while (
+        game.moveHistory.length === before ||
+        !own(game.currentFaction as Faction)
+      );
+    }
     document
       .querySelectorAll<HTMLElement>("#move-log .move-entry")
       .forEach((el) => {

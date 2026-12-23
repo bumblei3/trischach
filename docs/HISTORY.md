@@ -7,6 +7,21 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Letzter Ausweg nach dem Matt
+
+„Zug zurücknehmen“ führte nach einem Matt meist in eine verlorene Stellung. Mit Matt-Warnung
+hatte der simulierte Mensch in 99 von 117 Niederlagen beim letzten Zug keinen sicheren Zug
+mehr. `js/last-chance.ts` geht deshalb eigene Züge zurück, bis ein anderer Zug hält: Beide
+Gegner antworten mit ihrem Engine-Zug, und danach gibt es noch einen sicheren Zug.
+
+| Letzter Ausweg vor … Zügen | 1   | 2   | 3   | 4 und mehr | keiner |
+| -------------------------- | --- | --- | --- | ---------- | ------ |
+| 326 Niederlagen            | 29  | 144 | 116 | 30         | 7      |
+
+- Die Suche dauert im Mittel 1 s, in 90 % der Fälle unter 4 s. Sie läuft in einem eigenen
+  Worker und endet nach 8 s oder acht Zügen. Ohne Fund bleibt „Zug zurücknehmen“.
+- Grenze: „Hält“ heißt eine Runde lang gegen die Antworten der Engine, nicht für die Partie.
+
 ## 2026-12-23 — main.ts aufteilen, Schritt 6
 
 - `main.ts` rund 1770 statt 2567 Zeilen. Eigene Dateien haben jetzt: Einstellungen

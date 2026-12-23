@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Letzter Ausweg:** Bist du raus, sagt dir das Spiel, wann du das Matt noch verhindern
+  konntest. „Zeig mir den Ausweg“ führt dorthin zurück und markiert einen Zug, der hält.
+
 ## [1.20.0] - 2026-12-23
 
 ### Changed

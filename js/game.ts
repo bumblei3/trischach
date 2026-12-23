@@ -730,6 +730,11 @@ export class Game {
     return snap;
   }
 
+  /** Positions that can be taken back to, the oldest first. */
+  get undoSnapshots(): readonly Snapshot[] {
+    return this._undoStack;
+  }
+
   /** Clear the undo stack (e.g., for new game or puzzle mode) */
   clearUndoStack(): void {
     this._undoStack = [];

@@ -58,6 +58,7 @@ import {
   calculateBestMoveWorker,
   initAIWorker,
   requestEngineMove,
+  searchLastChance,
 } from "./engine-client.ts";
 import { loadSettings, saveSettings, type GameSettings } from "./settings.ts";
 import { createTutorialDialog } from "./tutorial-dialog.ts";
@@ -231,6 +232,8 @@ const solo = createSoloGame({
   announceQuietMove,
   restartGame,
   resumeAutoBattle: triggerAutoMove,
+  searchLastChance: (faction, onFound) =>
+    searchLastChance(game, faction, onFound),
 });
 
 function isAutoBattleActive(): boolean {

@@ -14,6 +14,7 @@ import {
 } from "./ai.ts";
 import { calculateSparingMove } from "./easy-start.ts";
 import type { Game } from "./game.ts";
+import { pastTurns, type LastChance } from "./last-chance.ts";
 import type { Faction } from "./types.ts";
 
 interface WorkerMove {
@@ -417,4 +418,32 @@ function workerMoveFromAction(
     moveType: move.type,
     rps: String(move.rps ?? ""),
   };
+}
+
+/**
+ * Looks for the last own move that could have saved `faction`. Uses a worker
+ * of its own, so that the engines can go on playing meanwhile.
+ */
+export function searchLastChance(
+  game: Game,
+  faction: Faction,
+  onFound: (result: LastChance | null) => void,
+): () => void {
+  const turns = pastTurns(game, faction);
+  const worker = turns.length > 0 ? spawnWorker() : null;
+  if (!worker) {
+    onFound(null);
+    return () => {};
+  }
+  const finish = (result: LastChance | null) => {
+    worker.terminate();
+    onFound(result);
+  };
+  worker.onmessage = (e: MessageEvent) => {
+    const data = e.data as { type?: string; result?: LastChance | null };
+    if (data.type === "lastChance") finish(data.result ?? null);
+  };
+  worker.onerror = () => finish(null);
+  worker.postMessage({ type: "lastChance", turns, faction });
+  return () => worker.terminate();
 }
