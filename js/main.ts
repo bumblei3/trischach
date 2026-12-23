@@ -183,14 +183,12 @@ const game = await createGame();
 
 // Record finished games for the statistics dashboard. Auto-Battle games are
 // tagged "auto"; every other finished game counts as human-played.
-let lastMoveCountAtGameStart = 0;
 const recordFinishedGame = (winner: Faction | null) => {
   recordGameResult({
     winner,
     mode: (isAutoBattleActive() ? "auto" : "manual") as GameMode,
-    moves: Math.max(0, game.moveHistory.length - lastMoveCountAtGameStart),
+    moves: game.moveHistory.length,
   });
-  lastMoveCountAtGameStart = game.moveHistory.length;
 };
 game.onGameOver = (winner) => {
   recordFinishedGame(winner);
@@ -381,6 +379,7 @@ function offerSavedGame(settings: GameSettings): void {
 }
 
 function resumeGame(saved: SavedGame): void {
+  leaveReplay();
   game.init(renderer.cells, saved.starter, GRACE_MOVES);
   game.clearUndoStack();
   if (!unpackGame(saved, game, addToLog)) {
@@ -1327,6 +1326,25 @@ function autoPromote(result: GameResult): void {
   });
 }
 
+/** Ends the replay, before another game is set up. */
+function leaveReplay(): void {
+  const moveLogEl = document.getElementById("move-log");
+  if (moveLogEl) moveLogEl.innerHTML = "";
+  // A loaded file brings its own setting.
+  game.rpsEnabled = loadSettings().rpsEnabled;
+  // Replay-Modus beenden: Die Replay-Leiste gehört zur geladenen Partie,
+  // nicht zur frischen. Bliebe sie sichtbar (display:flex), blockierte
+  // soloUiBlocked() die Solo-KI für den Rest der Sitzung, und der alte
+  // ReplayController würde weiter in die frische Partie steppen. Den
+  // Controller löschen lässt auch den Playback-Timer stoppen (sein
+  // Guard wirft bei fehlendem Controller aus).
+  const replayControls = document.getElementById(
+    "replay-controls",
+  ) as HTMLElement | null;
+  if (replayControls) replayControls.style.display = "none";
+  window.replayController = undefined;
+}
+
 // ─── PWA-Shortcuts ──────────────────────────────────────────────────
 
 /**
@@ -1352,8 +1370,6 @@ function restartGame(): void {
   renderer.pieceElements.clear();
   game.init(renderer.cells, loadNextStarter(), GRACE_MOVES);
   game.clearUndoStack();
-  const moveLogEl = document.getElementById("move-log") as HTMLElement;
-  moveLogEl.innerHTML = "";
   // Veraltete Positionsanalyse der alten Partie nicht stehen lassen — das
   // Panel steht jetzt außerhalb der Replay-Controls und wäre sonst sichtbar.
   const analysisPanel = document.getElementById(
@@ -1364,17 +1380,7 @@ function restartGame(): void {
   ) as HTMLElement | null;
   if (analysisPanel) analysisPanel.hidden = true;
   if (analysisText) analysisText.textContent = "–";
-  // Replay-Modus beenden: Die Replay-Leiste gehört zur geladenen Partie,
-  // nicht zur frischen. Bliebe sie sichtbar (display:flex), blockierte
-  // soloUiBlocked() die Solo-KI für den Rest der Sitzung, und der alte
-  // ReplayController würde weiter in die frische Partie steppen. Den
-  // Controller löschen lässt auch den Playback-Timer stoppen (sein
-  // Guard wirft bei fehlendem Controller aus).
-  const replayControls = document.getElementById(
-    "replay-controls",
-  ) as HTMLElement | null;
-  if (replayControls) replayControls.style.display = "none";
-  window.replayController = undefined;
+  leaveReplay();
   for (const p of game.getAlivePieces()) renderer.renderPiece(p);
   for (const fac of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
     const el = document.getElementById(`panel-${fac}`);
@@ -1619,6 +1625,7 @@ function initEventListeners(): void {
     renderer,
     updateUI,
     stopAutoPlay,
+    resumeGame,
   }).jumpToMove;
 
   // Personality Selector

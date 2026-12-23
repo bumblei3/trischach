@@ -1554,6 +1554,8 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   }
   .replay-btn-group {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.2rem;
   }
   .replay-btn-group button {
@@ -1596,6 +1598,22 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 44px;
+}
+
+#replay-back {
+  padding: 0.35rem 0.8rem;
+  background: var(--nature);
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#replay-back[hidden] {
+  display: none;
 }
 
 .replay-btn-group button:hover:not(:disabled) {

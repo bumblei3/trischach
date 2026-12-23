@@ -12,6 +12,7 @@ import { Hex } from "./hex.ts";
 import { t } from "./i18n.ts";
 import type { Piece } from "./pieces.ts";
 import { loadReplayModule } from "./replay-loader.ts";
+import { packGame, type SavedGame } from "./saved-game.ts";
 import type { ReplayStateSnapshot } from "./replay.ts";
 import type { Faction, GameState } from "./types.ts";
 
@@ -21,6 +22,8 @@ interface ReplayControlsDeps {
   updateUI: () => void;
   /** Beendet Solo-Suche und Auto-Battle, bevor eine Partie geladen wird. */
   stopAutoPlay: () => void;
+  /** Leaves the replay and puts this game back on the board. */
+  resumeGame: (saved: SavedGame) => void;
 }
 
 export function initReplayControls({
@@ -28,7 +31,39 @@ export function initReplayControls({
   renderer,
   updateUI,
   stopAutoPlay,
+  resumeGame,
 }: ReplayControlsDeps): { jumpToMove: (moveIndex: number) => Promise<void> } {
+  /** The game that was on the board before the replay, to go back to. */
+  let ownGame: SavedGame | null = null;
+  const backBtn = document.getElementById("replay-back");
+
+  function keepOwnGame(): void {
+    // From one replay to the next, the board no longer shows the own game.
+    if (!window.replayController) {
+      ownGame = game.moveHistory.length > 0 ? packGame(game) : null;
+    }
+    if (backBtn) backBtn.hidden = !ownGame;
+  }
+
+  /** Puts the replayed game on the board; the listeners of the UI stay. */
+  function takeOver(replayGame: object): void {
+    const { onUpdate, onElimination, onGameOver, onPromotion, onDraw } = game;
+    Object.assign(game, replayGame, {
+      onUpdate,
+      onElimination,
+      onGameOver,
+      onPromotion,
+      onDraw,
+    });
+  }
+
+  backBtn?.addEventListener("click", () => {
+    if (!ownGame) return;
+    stopReplayPlay();
+    clearReplayAnalysis();
+    resumeGame(ownGame);
+  });
+
   const loadBtn = document.getElementById("load-btn") as HTMLButtonElement;
   const fileInput = document.createElement("input");
   fileInput.type = "file";
@@ -54,9 +89,10 @@ export function initReplayControls({
       const { game: replayGame, controller: replayController } =
         reconstructGameFromTSPN(parsed, GameCtor, renderer.cells);
 
+      keepOwnGame();
       stopAutoPlay();
 
-      Object.assign(game, replayGame);
+      takeOver(replayGame);
       game.clearUndoStack();
 
       window.replayController = replayController;
@@ -119,13 +155,14 @@ export function initReplayControls({
       const { game: replayGame, controller: replayController } =
         reconstructGameFromTSPN(parsed, GameCtor, renderer.cells);
 
+      keepOwnGame();
       stopAutoPlay();
 
       const clamped = Math.min(
         Math.max(moveIndex, -1),
         parsed.moves.length - 1,
       );
-      Object.assign(game, replayGame);
+      takeOver(replayGame);
       game.clearUndoStack();
       window.replayController = replayController;
       replayController.goTo(clamped);
