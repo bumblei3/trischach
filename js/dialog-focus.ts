@@ -180,7 +180,14 @@ export function watchDialogOverlay(
   const resolveInitial = () =>
     options?.resolveInitialFocus?.(container) ?? null;
 
+  // A closed overlay is only transparent: keep Tab away from its buttons.
+  const syncInert = () => {
+    container.inert = !container.classList.contains("visible");
+  };
+  syncInert();
+
   const observer = new MutationObserver(() => {
+    syncInert();
     if (!container.classList.contains("visible")) {
       deactivateDialogFocus(container);
       return;
@@ -217,6 +224,7 @@ export function watchDialogOverlay(
 
   return () => {
     observer.disconnect();
+    container.inert = false;
     watched.delete(container);
     deactivateDialogFocus(container);
   };

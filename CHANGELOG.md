@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Kampffenster:** Ein Klick, Enter, Leertaste oder Escape schließt es sofort.
+- **Leichter Einstieg** endet nicht mehr schlagartig. Nach deinem 10. Zug hält sich die KI
+  immer seltener zurück, ab dem 20. spielt sie normal.
+- Das Tutorial weist auf „Leichter Einstieg“ hin.
 - **Matt-Puzzles:** Der Gegner antwortet jetzt selbst. Du kannst jede eigene Figur anfassen,
   und die Lösung steht nicht mehr von Anfang an da.
 - **Hinweis im Puzzle:** Er markiert erst die Figur, beim zweiten Klick auch das Zielfeld.
@@ -16,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Umwandlung:** Die Tasten Q, R, B und N wirken auch, wenn du erst kurz überlegst.
+- Tab erreicht keine Knöpfe in geschlossenen Fenstern mehr.
 - **Richtige Züge zählen:** Führen in einem Puzzle mehrere Züge zum Matt, gelten jetzt alle.
   Vorher war das bei den meisten „Matt in 2“ nicht so.
 - Zwei Puzzles ohne erzwungenes Matt sind entfernt.

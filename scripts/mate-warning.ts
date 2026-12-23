@@ -15,7 +15,7 @@ import {
   TURN_ORDER,
 } from "../js/ai-core.ts";
 import { mateThreatAfter } from "../js/mate-danger.ts";
-import { calculateSparingMove, EASY_START_MOVES } from "../js/easy-start.ts";
+import { calculateSparingMove, sparingChance } from "../js/easy-start.ts";
 import type { AIAction, IGame } from "../js/types.ts";
 
 function flag(name: string, fallback: number): number {
@@ -104,7 +104,7 @@ for (let i = 0; i < games && Date.now() - started < seconds * 1000; i++) {
       move =
         rng() < aiRandom
           ? pick(getAllActions(g, f))
-          : easy && own < EASY_START_MOVES
+          : easy && rng() < sparingChance(own)
             ? calculateSparingMove(g, f, human)
             : calculateBestMove(g, f);
     }

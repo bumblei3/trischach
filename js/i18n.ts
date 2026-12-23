@@ -220,8 +220,14 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
     en: { title: "You play Water, the AI plays the others" },
   },
   "easy-start-btn": {
-    de: { title: "Die KI setzt dich in deinen ersten 10 Zügen nicht matt" },
-    en: { title: "The AI does not checkmate you during your first 10 moves" },
+    de: {
+      title:
+        "Die KI setzt dich in deinen ersten 10 Zügen nicht matt, danach hält sie sich immer seltener zurück",
+    },
+    en: {
+      title:
+        "The AI does not checkmate you during your first 10 moves, then holds back less and less",
+    },
   },
   "opt-play-as-empty": {
     de: { title: "Ohne KI: alle drei Fraktionen selbst ziehen" },
@@ -434,6 +440,7 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Choose promotion (Q/R/B/N)",
   },
   coachTurn: { de: "{faction} am Zug", en: "{faction} to move" },
+  combatContinue: { de: "Tippen für weiter", en: "Tap to continue" },
   combatWon: {
     de: "{attacker} besiegt {defender}!",
     en: "{attacker} defeats {defender}!",
@@ -814,8 +821,8 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "The remaining pieces of that faction leave the board",
   },
   tutorialVictory3: {
-    de: "Zuletzt stehender König = Sieg. Viel Erfolg!",
-    en: "Last king standing = victory. Good luck!",
+    de: "Neu hier? Mit „🌱 Leichter Einstieg“ setzt dich die KI anfangs nicht matt",
+    en: "New here? With “🌱 Easy start” the AI does not checkmate you early on",
   },
 };
 
