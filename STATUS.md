@@ -57,6 +57,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: Partie gegen die KI aus `main.ts` nach `js/solo-game.ts` gezogen.
 - 2026-12-23: Brett dreht sich auch bei früher gewählter Fraktion.
 - 2026-12-23: v1.18.0 veröffentlicht.
 - 2026-12-23: Rückgängig gegen die KI, Meldung beim Ausscheiden, Brett dreht sich mit.
