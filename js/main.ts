@@ -68,7 +68,8 @@ import { createStatsFeedback } from "./stats-feedback.ts";
 import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
-import { isSoloAiTurn, parseHumanFaction } from "./solo.ts";
+import { parseHumanFaction } from "./solo.ts";
+import { createSoloGame, MOVE_PAUSE_MS } from "./solo-game.ts";
 import { Piece, PIECE_TYPE, getValidMoves } from "./pieces.ts";
 import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
 import {
@@ -236,8 +237,8 @@ function currentFeedbackContext(): FeedbackContext {
   return {
     version: APP_VERSION,
     player: getStoredPlayerName() ?? undefined,
-    mode: humanFaction
-      ? t("feedbackModeSolo", { faction: factionName(humanFaction) })
+    mode: solo.human
+      ? t("feedbackModeSolo", { faction: factionName(solo.human) })
       : t("feedbackModeThree"),
     auto: autoBattleActive,
     moves: game.moveHistory.length,
@@ -701,127 +702,22 @@ function workerMoveFromAction(
   };
 }
 
-function cancelSoloSearch(): void {
-  soloGeneration += 1;
-  aiMoveInFlight = false;
-  soloGaveUp = false;
-}
-
-function soloGameOver(): boolean {
-  return (
-    game.state === GAME_STATE.GAME_OVER ||
-    game.state === GAME_STATE.DRAW_REPETITION ||
-    game.state === GAME_STATE.DRAW_50MOVE
-  );
-}
-
-function soloUiBlocked(): boolean {
-  if (game.state === GAME_STATE.PROMOTION) return true;
-  for (const id of [
-    "combat-overlay",
-    "promotion-overlay",
-    "puzzle-overlay",
-    "tutorial-overlay",
-    "solo-result-overlay",
-  ]) {
-    const el = document.getElementById(id);
-    if (el?.classList.contains("visible")) return true;
-  }
-  const replay = document.getElementById("replay-controls");
-  return replay?.style.display === "flex";
-}
-
-function maybePlaySoloMove(): void {
-  if (soloGaveUp) return;
-  if (
-    !isSoloAiTurn({
-      humanFaction,
-      currentFaction: game.currentFaction,
-      autoBattle: autoBattleActive,
-      gameOver: soloGameOver(),
-      blocked: soloUiBlocked(),
-      inFlight: aiMoveInFlight,
-    })
-  ) {
-    return;
-  }
-  void playSoloMove();
-}
-
-async function playSoloMove(): Promise<void> {
-  if (aiMoveInFlight) return;
-  const gen = soloGeneration;
-  aiMoveInFlight = true;
-  updateUI();
-  try {
-    const faction = game.currentFaction;
-    const historyBefore = game.moveHistory.length;
-    const move = await requestEngineMove(game, faction);
-    // Two engine moves in a row would overlap: let the last slide finish.
-    const wait = lastSoloMoveAt + MOVE_PAUSE_MS - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    if (gen !== soloGeneration) return;
-    if (
-      autoBattleActive ||
-      game.currentFaction !== faction ||
-      soloGameOver() ||
-      soloUiBlocked()
-    ) {
-      return;
-    }
-    if (!move) {
-      soloGaveUp = true;
-      return;
-    }
-    const piece = game.pieces.find((p) => p.id === move.pieceId);
-    if (!piece) {
-      soloGaveUp = true;
-      return;
-    }
-    game.handleCellClick(piece.pos);
-    const target = new Hex(move.targetQ, move.targetR);
-    const result = game.handleCellClick(target);
-    renderer.clearHighlights();
-    renderer.clearSelection();
-    if (!result || !result.piece || game.moveHistory.length === historyBefore) {
-      soloGaveUp = true;
-      return;
-    }
-    soloGaveUp = false;
-    lastSoloMoveAt = Date.now();
-    const played = result.piece;
-    if (result.action === "combat") {
-      addToLog(result);
-      autoPromote(result);
-      showCombat(result);
-      return;
-    }
-    if (result.action === "move") {
-      sounds.playMove();
-      addToLog(result);
-      autoPromote(result);
-      renderer.renderPiece(played);
-      announceQuietMove(result);
-    }
-  } finally {
-    if (gen === soloGeneration) {
-      aiMoveInFlight = false;
-      updateUI();
-    }
-  }
-}
-
 // ─── Global State ───────────────────────────────────────────────────
 
 let autoBattleActive = false;
-/** Faction the human plays. Null keeps the hotseat (all three are human). */
-let humanFaction: Faction | null = null;
-let soloGeneration = 0;
-let aiMoveInFlight = false;
-/** When the solo opponent last moved, to space out two engine moves. */
-let lastSoloMoveAt = 0;
-/** Stops a failed engine search from immediately scheduling itself again. */
-let soloGaveUp = false;
+const solo = createSoloGame({
+  game,
+  renderer,
+  isAutoBattleActive,
+  requestMove: (faction) => requestEngineMove(game, faction),
+  updateUI,
+  addToLog,
+  autoPromote,
+  showCombat,
+  announceQuietMove,
+  restartGame,
+  resumeAutoBattle: triggerAutoMove,
+});
 
 function isAutoBattleActive(): boolean {
   return autoBattleActive;
@@ -921,7 +817,7 @@ function applySettings(settings: GameSettings): void {
   ) as HTMLInputElement | null;
   if (mateToggle) mateToggle.checked = mateWarningEnabled;
 
-  humanFaction = parseHumanFaction(settings.humanFaction);
+  solo.human = parseHumanFaction(settings.humanFaction);
   updatePlayAsButtons();
 
   updateUI();
@@ -965,7 +861,7 @@ function updatePlayAsButtons(): void {
     .forEach((btn) => {
       btn.setAttribute(
         "aria-pressed",
-        String(btn.dataset.playAs === (humanFaction ?? "")),
+        String(btn.dataset.playAs === (solo.human ?? "")),
       );
     });
 }
@@ -990,7 +886,7 @@ function updateCoachStrip(flash = false): void {
     graceLeft: game.graceLeft,
     isAIFaction: (fac) =>
       autoBattleActive ||
-      (humanFaction != null && fac !== humanFaction && !soloGaveUp),
+      (solo.human != null && fac !== solo.human && !solo.gaveUp),
   });
   const msg =
     mateDangerShown && game.state === GAME_STATE.SELECT_TARGET
@@ -1086,98 +982,6 @@ function markMateDanger(): void {
   setTimeout(next, 0);
 }
 
-/** Result already announced to the human, so that it is shown only once. */
-let soloResultShown = false;
-
-function hideSoloResult(): void {
-  const overlay = document.getElementById("solo-result-overlay");
-  overlay?.classList.remove("visible");
-  overlay?.setAttribute("aria-hidden", "true");
-}
-
-/** Tells the human that they are out or that the game is over. */
-function maybeShowSoloResult(): void {
-  const overlay = document.getElementById("solo-result-overlay");
-  if (!overlay) return;
-  const out = humanFaction != null && game.eliminatedFactions.has(humanFaction);
-  const over = soloGameOver();
-  if (!out && !over) {
-    soloResultShown = false;
-    return;
-  }
-  if (!humanFaction || soloResultShown || autoBattleActive || soloUiBlocked())
-    return;
-  soloResultShown = true;
-
-  const winner = [FACTION.FIRE, FACTION.WATER, FACTION.NATURE].find(
-    (f) => !game.eliminatedFactions.has(f),
-  );
-  const drawn = over && game.state !== GAME_STATE.GAME_OVER;
-  const title = out ? "soloOutTitle" : drawn ? "soloDrawTitle" : "soloWonTitle";
-  const body =
-    out && !over
-      ? t("soloOutBody")
-      : drawn
-        ? t("gameDrawn")
-        : t("winner", { faction: t(`faction-${winner ?? humanFaction}`) });
-  overlay.innerHTML = `
-    <div class="tutorial-box" role="dialog" aria-modal="true" aria-labelledby="solo-result-title">
-      <h2 class="tutorial-title" id="solo-result-title">${escapeHtml(t(title))}</h2>
-      <p class="tutorial-body">${escapeHtml(body)}</p>
-      <div class="tutorial-actions">
-        <button type="button" class="tutorial-btn primary" id="solo-result-new">${t("soloNewGame")}</button>
-        ${out ? `<button type="button" class="tutorial-btn" id="solo-result-undo">${t("soloTakeBack")}</button>` : ""}
-        <button type="button" class="tutorial-btn ghost" id="solo-result-close">${t(over ? "soloShowBoard" : "soloWatch")}</button>
-      </div>
-    </div>`;
-  const on = (id: string, action: () => void) =>
-    document.getElementById(id)?.addEventListener("click", () => {
-      hideSoloResult();
-      action();
-    });
-  on("solo-result-new", restartGame);
-  on("solo-result-undo", undoLastMove);
-  on("solo-result-close", updateUI);
-  overlay.classList.add("visible");
-  overlay.setAttribute("aria-hidden", "false");
-}
-
-/**
- * Takes back the last move; against the engine everything since the human's
- * last move, because the engine would only repeat its own.
- */
-function undoLastMove(): void {
-  const before = game.moveHistory.length;
-  const own = (f: Faction | undefined) => !humanFaction || f === humanFaction;
-  if (!game.moveHistory.some((m) => own(m.piece?.faction))) return;
-  // Selecting another piece also leaves a snapshot, so go on until a move is gone.
-  do {
-    if (!game.undo()) break;
-  } while (
-    game.moveHistory.length === before ||
-    !own(game.currentFaction as Faction)
-  );
-  document
-    .querySelectorAll<HTMLElement>("#move-log .move-entry")
-    .forEach((el) => {
-      if (Number(el.dataset.moveIndex) > game.moveHistory.length) el.remove();
-    });
-  // Captured and eliminated pieces are off the board: put them back.
-  for (const p of game.pieces) if (p.alive) renderer.renderPiece(p);
-  renderer.clearHighlights();
-  renderer.clearSelection();
-  // Undo invalidates in-flight async continuations (engine search,
-  // combat overlay timer): bump the generation like restartGame does
-  // so their stale guards drop results computed for the pre-undo
-  // position instead of applying them to the reverted one. Then
-  // restart the auto-battle chain — the dropped search would
-  // otherwise leave it silently dead while the button claims active.
-  cancelSoloSearch();
-  document.getElementById("combat-overlay")?.classList.remove("visible");
-  updateUI();
-  if (autoBattleActive) triggerAutoMove();
-}
-
 /** Final line of a finished game: the winner, or a draw. */
 function showResultText(): void {
   const winner = [FACTION.FIRE, FACTION.WATER, FACTION.NATURE].find(
@@ -1210,7 +1014,7 @@ function announceQuietMove(result: GameResult): void {
     else sounds.playElimination();
   }
   if (result.gameOver) sounds.playWin();
-  if (soloGameOver() && autoBattleActive) stopAutoPlay();
+  if (solo.isOver() && autoBattleActive) stopAutoPlay();
 }
 
 function updateUI(): void {
@@ -1222,7 +1026,7 @@ function updateUI(): void {
     turnEl.style.color = fc.primary;
   }
 
-  if (soloGameOver()) showResultText();
+  if (solo.isOver()) showResultText();
   else updateCoachStrip();
 
   clearCheckHighlight();
@@ -1250,11 +1054,11 @@ function updateUI(): void {
     const el = document.getElementById(`panel-${fac}`);
     if (!el) continue;
     el.classList.toggle("eliminated", game.eliminatedFactions.has(fac));
-    el.classList.toggle("solo-human", humanFaction === fac);
+    el.classList.toggle("solo-human", solo.human === fac);
   }
 
-  maybeShowSoloResult();
-  maybePlaySoloMove();
+  solo.maybeShowResult();
+  solo.maybePlayMove();
 
   const rpsInfoEl = document.getElementById("rps-info") as HTMLElement | null;
   if (game.rpsEnabled) {
@@ -1354,7 +1158,7 @@ renderer.onCellHover = (hex: { q: number; r: number } | null) => {
     renderer.showMovePreview(undefined, undefined);
     return;
   }
-  if (humanFaction && game.currentFaction !== humanFaction) {
+  if (solo.human && game.currentFaction !== solo.human) {
     renderer.clearMovePreview();
     return;
   }
@@ -1368,10 +1172,9 @@ renderer.onCellHover = (hex: { q: number; r: number } | null) => {
 };
 
 renderer.onCellClick = (hex: { q: number; r: number }) => {
-  if (aiMoveInFlight) return;
-  if (humanFaction && game.currentFaction !== humanFaction) {
-    soloGaveUp = false;
-    maybePlaySoloMove();
+  if (solo.moveInFlight) return;
+  if (solo.human && game.currentFaction !== solo.human) {
+    solo.retryMove();
     return;
   }
   const hexObj = new Hex(hex.q, hex.r);
@@ -1666,7 +1469,6 @@ function hideContextMenu(): void {
 // ─── Auto-Battle ────────────────────────────────────────────────────
 
 /** Pause after an engine move, so that the slide (0.6 s) can be followed. */
-const MOVE_PAUSE_MS = 1000;
 /** The combat box appears after the attacker's slide (delay in style.css). */
 const COMBAT_REVEAL_MS = 700;
 
@@ -1686,10 +1488,10 @@ function triggerAutoMove(delay = 400): void {
     }
 
     // Capture the search context BEFORE any await: a restart (or stop)
-    // during the search bumps soloGeneration / clears autoBattleActive,
+    // during the search bumps solo.generation / clears autoBattleActive,
     // and the stale result must never be applied to the fresh game.
-    // (playSoloMove already guards this way; auto-battle did not.)
-    const gen = soloGeneration;
+    // (solo-game.ts already guards this way; auto-battle did not.)
+    const gen = solo.generation;
     const factionAtStart = game.currentFaction;
 
     const action = await calculateBestMoveWorker(game, game.currentFaction, 2);
@@ -1697,7 +1499,7 @@ function triggerAutoMove(delay = 400): void {
     // Stale result? (restart/stop during the search, or the turn moved
     // on) — drop it instead of applying it to whatever game is live now.
     if (
-      gen !== soloGeneration ||
+      gen !== solo.generation ||
       !autoBattleActive ||
       game.currentFaction !== factionAtStart
     ) {
@@ -1763,7 +1565,7 @@ function triggerAutoMove(delay = 400): void {
 // ─── Combat Overlay ─────────────────────────────────────────────────
 
 function showCombat(result: GameResult): void {
-  const gen = soloGeneration;
+  const gen = solo.generation;
   const piece = result.piece;
   const defender = result.defender;
   if (!piece || !defender) return;
@@ -1851,7 +1653,7 @@ function showCombat(result: GameResult): void {
     // Restarted during the combat display? The captured result belongs
     // to the old game — don't re-render, play sounds, overwrite the
     // fresh status, learn from it, or resume auto-battle on top of it.
-    if (gen !== soloGeneration) return;
+    if (gen !== solo.generation) return;
     if (boardGroup) {
       boardGroup.querySelectorAll(".piece").forEach((el) => el.remove());
     }
@@ -2073,8 +1875,8 @@ function autoPromote(result: GameResult): void {
  * tat — die Shortcuts hätten gelogen.
  */
 function restartGame(): void {
-  cancelSoloSearch();
-  hideSoloResult();
+  solo.cancelSearch();
+  solo.hideResult();
   const combatOverlay = document.getElementById(
     "combat-overlay",
   ) as HTMLElement;
@@ -2132,7 +1934,7 @@ function restartGame(): void {
 
 function startAutoBattleFromShortcut(): void {
   if (game.state === "game_over") return;
-  cancelSoloSearch();
+  solo.cancelSearch();
   autoBattleActive = true;
   const autoBattleBtn = document.getElementById(
     "auto-battle-btn",
@@ -2164,7 +1966,7 @@ function applyShortcutParams(): void {
 
 /** Beendet Solo-Suche und Auto-Battle, bevor eine Partie geladen wird. */
 function stopAutoPlay(): void {
-  cancelSoloSearch();
+  solo.cancelSearch();
   autoBattleActive = false;
   const autoBattleBtn = document.getElementById(
     "auto-battle-btn",
@@ -2213,7 +2015,7 @@ function initEventListeners(): void {
   ) as HTMLButtonElement;
   autoBattleBtn?.addEventListener("click", () => {
     if (game.state === "game_over") return;
-    cancelSoloSearch();
+    solo.cancelSearch();
     autoBattleActive = !autoBattleActive;
     if (autoBattleActive) {
       autoBattleBtn.textContent = autoBattleButtonText();
@@ -2229,7 +2031,7 @@ function initEventListeners(): void {
   });
 
   const undoBtn = document.getElementById("undo-btn") as HTMLButtonElement;
-  undoBtn?.addEventListener("click", undoLastMove);
+  undoBtn?.addEventListener("click", solo.undoLastMove);
 
   const rpsToggle = document.getElementById("rps-toggle") as HTMLInputElement;
   rpsToggle?.addEventListener("change", (e: Event) => {
@@ -2310,14 +2112,14 @@ function initEventListeners(): void {
       "[data-play-as]",
     );
     if (!btn) return;
-    cancelSoloSearch();
-    humanFaction = parseHumanFaction(btn.dataset.playAs);
+    solo.cancelSearch();
+    solo.human = parseHumanFaction(btn.dataset.playAs);
     updatePlayAsButtons();
-    if (humanFaction) {
-      currentBoardRotation = HOME_ROTATION[humanFaction];
+    if (solo.human) {
+      currentBoardRotation = HOME_ROTATION[solo.human];
       renderer.setRotation(currentBoardRotation);
     }
-    if (humanFaction && autoBattleActive) {
+    if (solo.human && autoBattleActive) {
       autoBattleActive = false;
       clearTimeout(autoBattleTimer!);
       const autoBtn = document.getElementById(
@@ -2330,7 +2132,7 @@ function initEventListeners(): void {
     }
     saveSettings({
       ...loadSettings(),
-      humanFaction,
+      humanFaction: solo.human,
       autoBattle: autoBattleActive,
       boardRotation: currentBoardRotation,
       homeTurned: true,
@@ -2341,7 +2143,7 @@ function initEventListeners(): void {
   // Overlay close buttons hide themselves and do not call updateUI. A click
   // that bubbles here resumes an engine turn once the overlay is gone.
   document.addEventListener("click", () => {
-    maybePlaySoloMove();
+    solo.maybePlayMove();
   });
 
   const saveBtn = document.getElementById("save-btn") as HTMLButtonElement;
