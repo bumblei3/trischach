@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Brett dreht sich mit:** Auch wer Natur oder Wasser schon vor v1.18.0 gewählt hatte,
+  sieht seine Fraktion jetzt unten.
+
 ## [1.18.0] - 2026-12-23
 
 ### Added
