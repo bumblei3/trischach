@@ -59,13 +59,17 @@ export function rpsCaptureTitleFromPieces(
 function duelText(game: {
   currentFaction: Faction;
   eliminatedFactions: Set<Faction>;
+  duelThreats?: number;
 }): string {
   const rival = (["fire", "water", "nature"] as Faction[]).find(
     (f) => f !== game.currentFaction && !game.eliminatedFactions.has(f),
   )!;
-  return getRPSResult(game.currentFaction, rival) === "disadvantage"
-    ? t("coachDuelWeaker")
-    : t("coachDuelStronger", { faction: t(`faction-${rival}`) });
+  if (getRPSResult(game.currentFaction, rival) === "disadvantage") {
+    return t("coachDuelWeaker");
+  }
+  return t(game.duelThreats ? "coachDuelThreat" : "coachDuelStronger", {
+    faction: t(`faction-${rival}`),
+  });
 }
 
 /** Prompt to pick a piece; at the start with the moves left without check. */
@@ -93,6 +97,8 @@ export function getCoachMessage(game: {
   graceLeft?: number;
   eliminatedFactions: Set<Faction>;
   legacyDuel?: boolean;
+  /** Pieces marked as capturable by the weaker side of a duel. */
+  duelThreats?: number;
 }): CoachMessage {
   const f = game.currentFaction;
   const name = t(`faction-${f}`);

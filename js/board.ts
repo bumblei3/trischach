@@ -135,6 +135,9 @@ interface HexElement {
   cell: Cell;
 }
 
+/** "loses": attacking here costs your piece. "threat": can be captured. */
+export type BadgeKind = "loses" | "threat";
+
 interface PieceElement {
   id: string;
   element: SVGGElement;
@@ -177,6 +180,11 @@ export class BoardRenderer {
   private _cellPieceLabels = new Map<
     string,
     { faction: Faction; type: PieceType }
+  >();
+  /** Hex key → badge on that cell. */
+  private _badges = new Map<
+    string,
+    { kind: BadgeKind; element: SVGGElement }
   >();
   public currentRotation = 0;
   private _touchState: TouchState = {
@@ -330,6 +338,12 @@ export class BoardRenderer {
   }
 
   private _cellAriaLabel(cell: Cell): string {
+    const badge = this._badges.get(cell.hex.key);
+    const label = this._cellBaseLabel(cell);
+    return badge ? `${label}, ${t(`badge-${badge.kind}`)}` : label;
+  }
+
+  private _cellBaseLabel(cell: Cell): string {
     const piece = this._cellPieceLabels.get(cell.hex.key);
     // Mit Figur nennt das Label direkt Figur+Faktion („Feuer König“) — die
     // Zonennennung davor wäre dieselbe Information noch einmal.
@@ -410,6 +424,7 @@ export class BoardRenderer {
     this.svg.innerHTML = "";
     this._focusedCellKey = null;
     this._cellPieceLabels.clear();
+    this._badges.clear();
     // DOM wird unten neu aufgebaut — stale Figuren-Einträge (alte Hex-Keys)
     // würden sonst beim nächsten renderPiece Labels fremder Zellen löschen.
     this.pieceElements.clear();
@@ -518,6 +533,7 @@ export class BoardRenderer {
   }
 
   public clearHighlights(): void {
+    this.setBadges("loses", []);
     for (const [, e] of this.hexElements) {
       e.polygon.classList.remove(
         "highlight-move",
@@ -529,6 +545,54 @@ export class BoardRenderer {
         "highlight-mate-danger",
       );
     }
+  }
+
+  /** Puts a small symbol on the cells; replaces earlier ones of that kind. */
+  public setBadges(kind: BadgeKind, hexes: Hex[]): void {
+    for (const [key, badge] of this._badges) {
+      if (badge.kind !== kind) continue;
+      badge.element.remove();
+      this._badges.delete(key);
+      this._refreshCellLabel(key);
+    }
+    for (const h of hexes) {
+      if (!this.boardGroup || !this.hexElements.has(h.key)) continue;
+      const element = this._drawBadge(kind, h);
+      this.boardGroup.appendChild(element);
+      this._badges.set(h.key, { kind, element });
+      this._refreshCellLabel(h.key);
+    }
+  }
+
+  private _drawBadge(kind: BadgeKind, hex: Hex): SVGGElement {
+    const make = <K extends keyof SVGElementTagNameMap>(tag: K) =>
+      document.createElementNS("http://www.w3.org/2000/svg", tag);
+    const px = hexToPixel(hex, this.hexSize);
+    const outer = make("g");
+    outer.classList.add("hex-badge", `hex-badge-${kind}`);
+    outer.setAttribute("aria-hidden", "true");
+    outer.setAttribute("transform", `translate(${px.x},${px.y})`);
+    // Turned back around the cell centre: always top right on the screen.
+    const inner = make("g");
+    inner.classList.add("hex-badge-upright");
+    inner.style.transform = `rotate(${-this.currentRotation}deg)`;
+    inner.style.transformOrigin = "0 0";
+    inner.style.transition = "transform 0.5s ease";
+    const at = this.hexSize * 0.4;
+    const circle = make("circle");
+    circle.setAttribute("cx", String(at));
+    circle.setAttribute("cy", String(-at));
+    circle.setAttribute("r", String(this.hexSize * 0.22));
+    const text = make("text");
+    text.setAttribute("x", String(at));
+    text.setAttribute("y", String(-at));
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "central");
+    text.setAttribute("font-size", String(this.hexSize * 0.32));
+    text.textContent = kind === "loses" ? "✕" : "!";
+    inner.append(circle, text);
+    outer.appendChild(inner);
+    return outer;
   }
 
   public clearSelection(): void {
@@ -744,7 +808,7 @@ export class BoardRenderer {
     this.svg.style.transform = `rotate(${this.currentRotation}deg)`;
     this.svg.style.transition = "transform 0.5s ease";
     document
-      .querySelectorAll(".piece-symbol, .hex-label")
+      .querySelectorAll(".piece-symbol, .hex-label, .hex-badge-upright")
       .forEach((txt: Element) => {
         (txt as HTMLElement).style.transform =
           `rotate(${-this.currentRotation}deg)`;

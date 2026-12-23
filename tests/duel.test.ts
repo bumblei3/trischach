@@ -5,6 +5,7 @@ import { deserializeGame, serializeGameForWorker } from "../js/ai.ts";
 import { generateBoard } from "../js/board.ts";
 import { getCoachMessage } from "../js/coach.ts";
 import { attackResult } from "../js/duel.ts";
+import { duelThreats } from "../js/duel-threats.ts";
 import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
 import {
@@ -168,3 +169,49 @@ function fighters(game: Game) {
     game.getPieceAt(new Hex(0, 3))!,
   ] as const;
 }
+
+describe("Bedrohte Figuren im Duell", () => {
+  const threats = (game: Game, faction: Faction) =>
+    duelThreats(game as IGame, faction).map((h) => h.key);
+  const at = new Hex(0, 3).key;
+
+  test.each([
+    ["queen", true],
+    ["rook", true],
+    ["bishop", false],
+    ["pawn", false],
+  ] as const)("Wassers %s vor Feuers Turm: markiert %s", (type, marked) => {
+    expect(threats(duel(type), "water")).toEqual(marked ? [at] : []);
+  });
+
+  test("nur im Duell und nur für die überlegene Fraktion", () => {
+    expect(threats(duel("queen"), "fire")).toEqual([]);
+    expect(threats(duel("queen", []), "water")).toEqual([]);
+    const legacy = duel("queen");
+    legacy.legacyDuel = true;
+    expect(threats(legacy, "water")).toEqual([]);
+    const noRps = duel("queen");
+    noRps.rpsEnabled = false;
+    expect(threats(noRps, "water")).toEqual([]);
+  });
+
+  test("die Hinweiszeile verweist auf die Markierung", () => {
+    const game = duel("queen");
+    game.currentFaction = "water";
+    const text = (duelThreats: number) =>
+      getCoachMessage({
+        state: game.state,
+        currentFaction: game.currentFaction,
+        rpsEnabled: game.rpsEnabled,
+        selectedPiece: null,
+        validMoves: [],
+        validAttacks: [],
+        isKingInCheck: () => false,
+        getPieceAt: (h) => game.getPieceAt(h),
+        eliminatedFactions: game.eliminatedFactions,
+        duelThreats,
+      }).text;
+    expect(text(1)).toContain("mit !");
+    expect(text(0)).not.toContain("mit !");
+  });
+});
