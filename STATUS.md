@@ -16,18 +16,18 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1052/1052** (79 Files)                     | lokal, 2026-12-23 |
 | E2E        | `npm run test:e2e`            | **99/99**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 24,6 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.22.1           |
+| Build      | `npm run build`               | grün; main.js 24,8 KB                        | gzip, 2026-12-23  |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.23.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                        | Stand                   |
-| ----------- | --------------------------------------------- | ----------------------- |
-| v1.22.0     | Weiterspielen nach dem Neuladen               | 2026-12-23              |
-| **v1.22.1** | Zurück zur Partie, Export und Laden repariert | **2026-12-23, aktuell** |
+| Version     | Inhalt                                                | Stand                   |
+| ----------- | ----------------------------------------------------- | ----------------------- |
+| v1.22.1     | Zurück zur Partie, Export und Laden repariert         | 2026-12-23              |
+| **v1.23.0** | Ab hier spielen, Wiederholung und Automatik repariert | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.23.0 veröffentlicht.
 - 2026-12-23: Zufallstest im Browser, Wiederholung und Automatik repariert.
 - 2026-12-23: v1.22.1 veröffentlicht.
 - 2026-12-23: Zurück zur Partie, Export und Laden repariert.

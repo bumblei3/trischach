@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-23
+
 ### Added
 
 - **Ab hier spielen:** Aus der Wiederholung oder einer geladenen Datei kannst du von der
