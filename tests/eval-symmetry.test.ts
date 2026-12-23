@@ -5,7 +5,6 @@ import {
   getPSTValue,
   hexDistFromCenter,
   pawnAdvance,
-  pawnStepsLeft,
   pawnFile,
 } from "../js/ai-core.ts";
 import { FACTION, generateBoard } from "../js/board.ts";
@@ -81,23 +80,6 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
     expect(goals).toHaveLength(16);
   });
 
-  test("Schritte bis zur Umwandlung stimmen mit den Zügen überein", () => {
-    const rows = [...cells.values()].map(({ hex }) => hex);
-    for (const f of [FACTION.FIRE, FACTION.WATER, FACTION.NATURE]) {
-      for (const hex of rows) {
-        const at = (h: Hex) => new Piece(PIECE_TYPE.PAWN, f, h);
-        const left = pawnStepsLeft(at(hex));
-        // Pawns never stand behind their own starting row.
-        if (left <= 0 || pawnAdvance(at(hex)) < 0) continue;
-        const { moves } = getValidMoves(at(hex), cells, new Map());
-        const next = moves
-          .filter((m) => hex.distance(m) === 1)
-          .map((m) => (isPromotionCell(at(m), m) ? 0 : pawnStepsLeft(at(m))));
-        if (next.length > 0) expect(Math.min(...next)).toBe(left - 1);
-      }
-    }
-  });
-
   test("jede Figur ist auf jedem gedrehten Feld gleich viel wert", () => {
     for (const type of Object.values(PIECE_TYPE) as PieceType[]) {
       for (const c of cells.values()) {
@@ -126,7 +108,7 @@ describe("Bewertung behandelt alle drei Fraktionen gleich", () => {
       );
       expect(pawns.map(pawnAdvance)).toEqual(Array(7).fill(0));
       expect(new Set(pawns.map(pawnFile)).size).toBe(7);
-      expect(evaluatePawnStructure(pawns, f)).toBe(59); // 35 für 7 verbundene, 24 für Randnähe
+      expect(evaluatePawnStructure(pawns, f)).toBe(35); // 7 verbundene Bauern
     }
   });
 });

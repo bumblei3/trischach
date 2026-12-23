@@ -30,6 +30,20 @@ Partien exportieren Version 1.3, ältere laden mit `Game.legacyMate`. Die Puzzle
 baute auf dem übersehenen Matt auf und zählte normale Matts nicht. Richtig gezählt
 haben 30 Puzzles mehrere Lösungen oder keine; sie sind entfernt.
 
+## 2026-12-23 — KI-Bauern zurückgenommen
+
+#254 (`pawnStepsLeft`) ist zurückgenommen, `promotionDepth` misst wieder den Weg zur fernen
+Ecke. Beim Durchspielen fiel auf, dass Eckbauern sofort zur nächsten Grundreihe liefen.
+KI gegen KI mit 15 % Zufallszügen, Schonfrist an:
+
+| Bewertung      | Partien | mit Umwandlung | erste (Median) | Siege als 1. / 2. / 3. |
+| -------------- | ------- | -------------- | -------------- | ---------------------- |
+| #254           | 195     | 96 %           | Zug 4          | 36 / 33 / 30 %         |
+| zurückgenommen | 215     | 33 %           | Zug 19         | 37 / 32 / 32 %         |
+
+Die Messung zu #254 nannte 0,36 Umwandlungen je Partie und hatte das nicht gezeigt. Wer die
+Bauernbewertung wieder anfasst, sollte den Zeitpunkt der ersten Umwandlung mitmessen.
+
 ## 2026-12-22 — Matt-Warnung für Menschen
 
 `js/mate-danger.ts` prüft nach dem Auswählen einer Figur jedes Zielfeld: Könnte ein Gegner

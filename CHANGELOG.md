@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Zu frühe Damen:** Seit v1.16.0 wandelte die KI in fast jeder Partie schon im zweiten
+  eigenen Zug einen Bauern um. Jetzt kommt das wieder selten und meist erst spät vor.
+
 ## [1.17.0] - 2026-12-22
 
 ### Added
