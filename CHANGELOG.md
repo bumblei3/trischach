@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Leichter Einstieg:** Mit dem neuen Knopf bei „Gegen die KI spielen“ setzt dich die KI in
+  deinen ersten 10 Zügen nicht matt. Danach spielt sie wie immer.
+
 ### Fixed
 
 - **Brett dreht sich mit:** Auch wer Natur oder Wasser schon vor v1.18.0 gewählt hatte,

@@ -147,6 +147,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/replay-controls.ts`: Partie laden, Replay-Steuerung, Stellungsanalyse
 - `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
 - `js/solo-game.ts`: Partie gegen die KI (KI-Züge, Rückgängig, Meldung am Ende)
+- `js/easy-start.ts`: „Leichter Einstieg“ (die KI setzt den Menschen anfangs nicht matt)
 
 **Build Pipeline (Production):** Vite bundelt ES Modules → `dist/` + `scripts/copy-assets.mjs` kopiert PWA-Assets.
 

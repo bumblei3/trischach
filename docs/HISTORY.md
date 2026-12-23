@@ -7,6 +7,24 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Leichter Einstieg
+
+Der erste Versuch mit Stufen wollte die Engine schwächen, das war nicht messbar (siehe
+„Schwierigkeitsstufen“). Diesmal bleibt sie gleich stark und lässt nur eins: In den ersten
+10 eigenen Zügen des Menschen wählt sie statt eines Matts gegen ihn ihren besten anderen
+Zug (`js/easy-start.ts`). Simulierter Mensch mit Matt-Warnung gegen zwei Gegner, zwei Läufe
+zusammengezählt (`scripts/mate-warning.ts --warn=1 --easy=1`):
+
+| Zufallszüge des Menschen | normal, Siege | Leichter Einstieg, Siege |
+| ------------------------ | ------------- | ------------------------ |
+| 25 %                     | 40 % (220)    | 52 % (135)               |
+| 50 %                     | 21 % (222)    | 33 % (150)               |
+
+In Klammern die Partien. In den ersten fünf eigenen Zügen flog der Mensch normal in 10 bis
+11 % und 22 bis 29 % der Partien raus, mit dem Einstieg nie, das ist so gebaut. 15 statt 10
+Züge brachten in einem kleinen Lauf noch etwas mehr (57 und 48 %). Daten von echten
+Spielern gibt es nicht.
+
 ## 2026-12-22 — KI zählt den Weg zum nächsten Rand
 
 `promotionDepth` in `js/ai-core.ts` misst jetzt die Schritte zum nächsten Umwandlungsfeld

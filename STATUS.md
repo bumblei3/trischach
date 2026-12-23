@@ -13,8 +13,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-23 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-23 |
-| Unit-Tests | `npm test`                    | **1024/1024** (72 Files)                     | lokal, 2026-12-23 |
-| E2E        | `npm run test:e2e`            | **73/73**                                    | lokal, 2026-12-23 |
+| Unit-Tests | `npm test`                    | **1028/1028** (73 Files)                     | lokal, 2026-12-23 |
+| E2E        | `npm run test:e2e`            | **74/74**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 22,9 KB                        | gzip, 2026-12-23  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.18.0           |
@@ -51,12 +51,14 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
   Bei dieser Größe bewusst nicht gemacht.
 - **Schwierigkeitsstufen:** Die KI-Tiefe wirkt kaum. Ein Versuch mit
   absichtlichen Fehlern trennte die Stufen nicht messbar (Historie, 2026-12-22).
-  Auch ein Matt-Schutz allein bringt zu wenig. Ohne neue Idee nicht anfassen.
+  Auch ein Matt-Schutz allein bringt zu wenig. Für Anfänger gibt es stattdessen
+  „Leichter Einstieg“ (Historie, 2026-12-23).
 - **Engine:** Eine Suche, die zum Kingmaker-Spiel passt (etwa Maxⁿ mit
   besserer Eval), ist der einzige offene Hebel. Ohne neue Idee nicht anfassen.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: „Leichter Einstieg“, die KI setzt anfangs nicht matt.
 - 2026-12-23: Partie gegen die KI aus `main.ts` nach `js/solo-game.ts` gezogen.
 - 2026-12-23: Brett dreht sich auch bei früher gewählter Fraktion.
 - 2026-12-23: v1.18.0 veröffentlicht.

@@ -1,7 +1,8 @@
 /**
  * Does the mate warning help? One simulated human (random moves mixed into the
  * engine's) against two engines. With --warn=1 the human takes a warned move
- * back and picks again among the moves without a warning.
+ * back and picks again among the moves without a warning. --easy=1 switches on
+ * "Leichter Einstieg" for the engines.
  *
  *   npx tsx scripts/mate-warning.ts --games=60 --warn=1 --seed=1
  */
@@ -14,6 +15,7 @@ import {
   TURN_ORDER,
 } from "../js/ai-core.ts";
 import { mateThreatAfter } from "../js/mate-danger.ts";
+import { calculateSparingMove, EASY_START_MOVES } from "../js/easy-start.ts";
 import type { AIAction, IGame } from "../js/types.ts";
 
 function flag(name: string, fallback: number): number {
@@ -22,6 +24,7 @@ function flag(name: string, fallback: number): number {
 }
 const games = flag("games", 60);
 const warn = flag("warn", 0) === 1;
+const easy = flag("easy", 0) === 1;
 const humanRandom = flag("human-random", 0.25);
 const aiRandom = flag("ai-random", 0);
 const seconds = flag("seconds", 1e9);
@@ -99,7 +102,11 @@ for (let i = 0; i < games && Date.now() - started < seconds * 1000; i++) {
       out.humanMoves++;
     } else {
       move =
-        rng() < aiRandom ? pick(getAllActions(g, f)) : calculateBestMove(g, f);
+        rng() < aiRandom
+          ? pick(getAllActions(g, f))
+          : easy && own < EASY_START_MOVES
+            ? calculateSparingMove(g, f, human)
+            : calculateBestMove(g, f);
     }
     if (!move) break;
     game.handleCellClick(move.piece.pos);
