@@ -30,6 +30,7 @@ function engine(game: Game): void {
 function blunder(): Game {
   const game = new Game();
   game.init(generateBoard(), "fire", 0);
+  game.legacyDuel = true; // else Fire could capture its way out
   move(game, new Hex(-5, 7), new Hex(-3, 3));
   engine(game);
   return game;

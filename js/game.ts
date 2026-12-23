@@ -1,5 +1,6 @@
 import { Hex } from "./hex.ts";
-import { FACTION, getRPSResult, FACTION_COLORS } from "./board.ts";
+import { FACTION, FACTION_COLORS } from "./board.ts";
+import { attackResult } from "./duel.ts";
 import {
   getValidMoves,
   createInitialPieces,
@@ -68,6 +69,8 @@ export class Game {
   public legacyMate = false;
   /** Replay from before v1.15: pawns promoted on the two far corners only. */
   public cornerPromotion = false;
+  /** Replay from up to v1.23.0: the weaker side of a duel could not capture. */
+  public legacyDuel = false;
   public startingFaction: Faction = FACTION.FIRE;
   /** Length of the grace period without check; 0 for puzzles and old files. */
   public graceMoves = 0;
@@ -102,6 +105,7 @@ export class Game {
     this.legacyRules = false;
     this.cornerPromotion = false;
     this.legacyMate = false;
+    this.legacyDuel = false;
     this.startingFaction = startingFaction;
     this.graceMoves = graceMoves;
     this.graceLeft = graceMoves;
@@ -314,9 +318,7 @@ export class Game {
     if (isAttack) {
       const from = this.selectedPiece!.pos; // pos zeigt nach dem Schlagen aufs Ziel
       const defender = this.getPieceAt(hex)!;
-      const rps = this.rpsEnabled
-        ? getRPSResult(this.selectedPiece!.faction, defender.faction)
-        : "advantage";
+      const rps = attackResult(this, this.selectedPiece!, defender);
       result.action = "combat";
       result.defender = defender;
       result.rpsResult = rps;
@@ -511,9 +513,7 @@ export class Game {
       undo.wasAttack = true;
       undo.defender = defender;
 
-      const rps = this.rpsEnabled
-        ? getRPSResult(piece.faction, defender.faction)
-        : "advantage";
+      const rps = attackResult(this, piece, defender);
 
       if (rps === "advantage" || rps === "neutral") {
         // Attacker wins
@@ -814,7 +814,7 @@ function categorizeAttacks(
   for (const target of attacks) {
     const defender = game.getPieceAt(target);
     if (!defender) continue;
-    const rps = getRPSResult(piece.faction, defender.faction);
+    const rps = attackResult(game, piece, defender);
     if (rps === "advantage") result.advantage.push(target);
     else result.disadvantage.push(target);
   }

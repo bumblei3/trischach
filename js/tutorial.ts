@@ -34,6 +34,7 @@ export function getTutorialSteps(): TutorialStep[] {
         t("tutorialRps2"),
         t("tutorialRps3"),
         t("tutorialRps4"),
+        t("tutorialRpsDuel"),
       ],
     },
     {

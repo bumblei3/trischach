@@ -3,6 +3,7 @@
  * Pure functions — no DOM dependency (easy to unit-test).
  */
 import { getRPSResult } from "./board.ts";
+import { attackResult, isDuel, isDuelCapture } from "./duel.ts";
 import { t } from "./i18n.ts";
 import type { Faction, RPSResult, Piece } from "./types.ts";
 import type { Hex } from "./hex.ts";
@@ -43,13 +44,28 @@ export function rpsCaptureTitle(
   return `${a} → ${d}: ${describeRps(rps)}`;
 }
 
-/** Build title from pieces via getRPSResult. */
+/** Build title from pieces; with `game` a duel is taken into account. */
 export function rpsCaptureTitleFromPieces(
   attacker: Piece,
   defender: Piece,
+  game?: Parameters<typeof isDuel>[0],
 ): string {
+  if (game && isDuelCapture(game, attacker, defender)) return t("rpsDuel");
   const rps = getRPSResult(attacker.faction, defender.faction);
   return rpsCaptureTitle(attacker.faction, defender.faction, rps);
+}
+
+/** In a duel: what the weaker side may capture now, or has to fear. */
+function duelText(game: {
+  currentFaction: Faction;
+  eliminatedFactions: Set<Faction>;
+}): string {
+  const rival = (["fire", "water", "nature"] as Faction[]).find(
+    (f) => f !== game.currentFaction && !game.eliminatedFactions.has(f),
+  )!;
+  return getRPSResult(game.currentFaction, rival) === "disadvantage"
+    ? t("coachDuelWeaker")
+    : t("coachDuelStronger", { faction: t(`faction-${rival}`) });
 }
 
 /** Prompt to pick a piece; at the start with the moves left without check. */
@@ -75,6 +91,8 @@ export function getCoachMessage(game: {
   getPieceAt: (_h: Hex) => Piece | null | undefined;
   isAIFaction?: (_f: Faction) => boolean;
   graceLeft?: number;
+  eliminatedFactions: Set<Faction>;
+  legacyDuel?: boolean;
 }): CoachMessage {
   const f = game.currentFaction;
   const name = t(`faction-${f}`);
@@ -96,7 +114,7 @@ export function getCoachMessage(game: {
 
   if (game.state === "select_piece" || game.state === "SELECT_PIECE") {
     return {
-      text: graceText(game.graceLeft ?? 0),
+      text: isDuel(game) ? duelText(game) : graceText(game.graceLeft ?? 0),
       tone: "info",
     };
   }
@@ -112,7 +130,7 @@ export function getCoachMessage(game: {
       for (const h of game.validAttacks) {
         const def = game.getPieceAt(h);
         if (!def) continue;
-        const r = getRPSResult(piece.faction, def.faction);
+        const r = attackResult(game, piece, def);
         if (r === "advantage") adv++;
         else if (r === "disadvantage") dis++;
       }

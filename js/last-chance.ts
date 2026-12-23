@@ -66,6 +66,7 @@ export function pastTurns(game: Game, faction: Faction, limit = 8): PastTurn[] {
         state: "select_piece",
         eliminatedFactions: [...snap.eliminatedFactions],
         rpsEnabled: game.rpsEnabled,
+        legacyDuel: game.legacyDuel,
         capturedPieces: { ...snap.capturedPieces },
         graceLeft: snap.graceLeft ?? 0,
       },

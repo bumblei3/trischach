@@ -404,6 +404,10 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Nachteil — DU wirst geschlagen!",
     en: "Disadvantage — YOU get beaten!",
   },
+  rpsDuel: {
+    de: "Duell — gleich viel oder mehr wert, du schlägst",
+    en: "Duel — worth as much or more, you capture",
+  },
   rpsNeutral: {
     de: "Neutral — klassischer Schlag",
     en: "Neutral — classic hit",
@@ -416,6 +420,14 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   coachSelectFigure: {
     de: "Wähle eine Figur",
     en: "Select a piece",
+  },
+  coachDuelWeaker: {
+    de: "Duell: Du schlägst, was gleich viel oder mehr wert ist als deine Figur",
+    en: "Duel: you can capture whatever is worth as much as your piece or more",
+  },
+  coachDuelStronger: {
+    de: "Duell: {faction} kann jetzt gleich starke oder stärkere Figuren schlagen",
+    en: "Duel: {faction} can now capture pieces of equal or higher value",
   },
   coachGrace: {
     de: "Wähle eine Figur · noch {n} Züge ohne Schach",
@@ -662,6 +674,10 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Greift eine {faction}-Figur an, gegen die du im RPS-Zyklus im Nachteil bist (Risiko: du verlierst im Tausch).",
     en: "Attacks a {faction} piece that beats you in the RPS cycle (risk: you lose the exchange).",
   },
+  rpsExplainDuel: {
+    de: "Schlägt eine {faction}-Figur, die gleich viel oder mehr wert ist. Das geht nur im Duell.",
+    en: "Captures a {faction} piece worth as much or more. Only possible in a duel.",
+  },
   rpsExplainNeutral: {
     de: "Greift eine {faction}-Figur an (neutral im RPS-Zyklus).",
     en: "Attacks a {faction} piece (neutral in the RPS cycle).",
@@ -851,6 +867,10 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   tutorialRps4: {
     de: "Vorteil: normaler Schlag. Nachteil: Konter — der Angreifer fällt!",
     en: "Advantage: normal capture. Disadvantage: counter — the attacker falls!",
+  },
+  tutorialRpsDuel: {
+    de: "Sind nur noch zwei übrig, schlägt auch der Schwächere: alles, was gleich viel oder mehr wert ist",
+    en: "Once only two are left, the weaker one can capture too: anything worth as much or more",
   },
   tutorialVictoryTitle: { de: "Siegbedingung", en: "How to win" },
   tutorialVictoryBody: {

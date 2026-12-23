@@ -49,6 +49,7 @@ Das Herzstück von TriSchach:
 
 - **Vorteil (z.B. Feuer → Natur):** Normaler Schlag. Angreifer besiegt Verteidiger.
 - **Nachteil (z.B. Feuer → Wasser):** Konter-Schlag! Verteidiger bleibt, **Angreifer wird geschlagen**.
+- **Duell (nur noch zwei Fraktionen):** Auch die unterlegene Fraktion schlägt, wenn das Ziel gleich viel oder mehr wert ist als die eigene Figur (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9). Für den König gilt das nicht.
 - **Neutral (Gleiche Fraktion oder RPS deaktiviert):** Klassischer Schach-Schlag.
 
 ### Schach und Matt
@@ -149,6 +150,7 @@ Die Codebase ist modular aufgebaut (Module in `js/`):
 - `js/replay-controls.ts`: Partie laden, Replay-Steuerung, Stellungsanalyse
 - `js/puzzle-mode.ts`: Puzzle-Oberfläche (Menü, Matt-Puzzles, RPS-Taktik)
 - `js/solo-game.ts`: Partie gegen die KI (KI-Züge, Rückgängig, Meldung am Ende)
+- `js/duel.ts`: wer einen Angriff gewinnt, mit der Sonderregel für das Duell
 - `js/solo.ts`: welche Fraktion der Mensch spielt
 - `js/saved-game.ts`: laufende Partie übersteht das Neuladen
 - `js/last-chance.ts`: „Letzter Ausweg“, sucht nach dem Matt die entscheidende Stelle
@@ -229,7 +231,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 - [✅] **Weiterspielen** – die laufende Partie übersteht das Neuladen, „Ab hier spielen“ aus der Wiederholung
 - [✅] **Für Einsteiger** – „Leichter Einstieg“, Matt-Warnung und „Letzter Ausweg“
-- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (130 Puzzles: je 65 Mate-in-1 und Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (120 Puzzles: 65 Mate-in-1 und 55 Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings

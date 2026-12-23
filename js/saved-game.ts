@@ -6,6 +6,7 @@
  * everything else too: history, undo, captures and the draw counters.
  */
 
+import { isDuelCapture } from "./duel.ts";
 import { escapeHtml } from "./escape-html.ts";
 import { GAME_STATE, GRACE_MOVES } from "./game-constants.ts";
 import type { Game, GameResult } from "./game.ts";
@@ -24,6 +25,8 @@ type SavedMove = [number, number, number, number, (PieceType | null)?, 1?];
 export interface SavedGame {
   starter: Faction;
   moves: SavedMove[];
+  /** Missing if played up to v1.23.0, before the weaker side could capture. */
+  duel?: 1;
 }
 
 interface PlayedMove {
@@ -66,7 +69,8 @@ export function packMoves(
     if (m.rpsOff) move.push(null, 1);
     moves.push(move);
   }
-  return { starter: game.startingFaction, moves };
+  const saved: SavedGame = { starter: game.startingFaction, moves };
+  return game.legacyDuel ? saved : { ...saved, duel: 1 };
 }
 
 /**
@@ -86,6 +90,17 @@ export function unpackGame(
     for (const [q, r, toQ, toR, promotion, rpsOff] of saved.moves) {
       game.rpsEnabled = !rpsOff;
       const before = game.moveHistory.length;
+      const attacker = game.getPieceAt(new Hex(q, r));
+      const target = game.getPieceAt(new Hex(toQ, toR));
+      // This attack failed when it was played.
+      if (
+        !saved.duel &&
+        attacker &&
+        target &&
+        isDuelCapture(game, attacker, target)
+      ) {
+        return false;
+      }
       game.handleCellClick(new Hex(q, r));
       const result = game.handleCellClick(new Hex(toQ, toR));
       if (!result || game.moveHistory.length !== before + 1) return false;

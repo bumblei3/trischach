@@ -430,6 +430,8 @@ function updateCoachStrip(flash = false): void {
     validAttacks: game.validAttacks,
     isKingInCheck: (fac) => game.isKingInCheck(fac),
     getPieceAt: (h) => game.getPieceAt(h),
+    eliminatedFactions: game.eliminatedFactions,
+    legacyDuel: game.legacyDuel,
     graceLeft: game.graceLeft,
     isAIFaction: (fac) =>
       autoBattleActive ||
@@ -478,6 +480,7 @@ function applyRpsHexTitles(
         coachApi().rpsCaptureTitleFromPieces(
           attacker as import("./types.ts").Piece,
           def,
+          game,
         ),
       );
     }
@@ -770,7 +773,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
     const def = game.getPieceAt(hexObj);
     const title =
       def && isCoachLoaded()
-        ? coachApi().rpsCaptureTitleFromPieces(game.selectedPiece, def)
+        ? coachApi().rpsCaptureTitleFromPieces(game.selectedPiece, def, game)
         : "RPS-Nachteil";
     const ok = window.confirm(`${title}\n\n${t("confirmDisadvantage")}`);
     if (!ok) {

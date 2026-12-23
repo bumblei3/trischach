@@ -2,6 +2,7 @@
 
 import { PIECE_STRENGTH } from "./pieces.ts";
 import { getRPSResult, FACTION } from "./board.ts";
+import { attackResult } from "./duel.ts";
 import type {
   IGame,
   Faction,
@@ -80,11 +81,7 @@ export function quickSee(game: IGame, action: AIAction): number {
   );
   if (!defender) return 0;
 
-  const attackerFaction = action.piece.faction;
-  const victimFaction = defender.faction;
-  const rps = game.rpsEnabled
-    ? getRPSResult(attackerFaction, victimFaction)
-    : "advantage";
+  const rps = attackResult(game, action.piece, defender);
 
   if (rps === "disadvantage") return -10000; // Suicidal
 

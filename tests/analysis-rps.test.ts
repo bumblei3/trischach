@@ -86,13 +86,23 @@ describe("explainRPS — attack moves classify the RPS cycle", () => {
 
   it("disadvantage attack (Fire→Water) reports Risk/Nachteil, never Vorteil", () => {
     const g = buildGame([
-      { type: "pawn", faction: FACTION.FIRE, key: "0,0" },
+      { type: "rook", faction: FACTION.FIRE, key: "0,0" },
       { type: "pawn", faction: FACTION.WATER, key: "0,1" },
     ]);
-    const out = explainRPS(g, attackAction("0,0", "0,1", FACTION.FIRE));
+    const out = explainRPS(g, attackAction("0,0", "0,1", FACTION.FIRE, "rook"));
     expect(out).not.toBeNull();
     expect(out).toMatch(/Risiko|Nachteil/);
     expect(out).not.toContain("Vorteil");
+  });
+
+  it("im Duell schlägt der Schwächere Gleichwertiges", () => {
+    const g = buildGame([
+      { type: "pawn", faction: FACTION.FIRE, key: "0,0" },
+      { type: "pawn", faction: FACTION.WATER, key: "0,1" },
+    ]);
+    g.eliminatedFactions = new Set([FACTION.NATURE]);
+    const out = explainRPS(g, attackAction("0,0", "0,1", FACTION.FIRE));
+    expect(out).toContain("nur im Duell");
   });
 
   it("neutral attack (same faction) reports neutral, not Vorteil/Risiko", () => {

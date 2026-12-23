@@ -37,6 +37,7 @@ export interface SerializedGameState {
   state: GameState | string;
   eliminatedFactions: (Faction | string)[];
   rpsEnabled: boolean;
+  legacyDuel?: boolean;
   capturedPieces: Record<string, unknown[]> | unknown[];
   _halfmoveClock?: number;
   graceLeft?: number;
@@ -64,6 +65,7 @@ export function serializeGameForWorker(game: IGame): SerializedGameState {
     state: game.state,
     eliminatedFactions: Array.from(game.eliminatedFactions),
     rpsEnabled: game.rpsEnabled,
+    legacyDuel: game.legacyDuel ?? false,
     capturedPieces: {
       fire: ids("fire"),
       water: ids("water"),
@@ -107,6 +109,7 @@ export function deserializeGame(state: SerializedGameState): IGame {
     state: state.state,
     eliminatedFactions: new Set(state.eliminatedFactions),
     rpsEnabled: state.rpsEnabled,
+    legacyDuel: state.legacyDuel ?? false,
     _occupiedMap: new Map(),
     capturedPieces: state.capturedPieces,
     moveHistory: (state.moveHistory ?? []).map((m) => ({

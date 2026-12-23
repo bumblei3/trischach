@@ -104,7 +104,7 @@ function createMoveHistory() {
 
 describe("Replay: Constants", () => {
   test("REPLAY_VERSION is defined", () => {
-    expect(REPLAY_VERSION).toBe("1.3");
+    expect(REPLAY_VERSION).toBe("1.4");
   });
 });
 
@@ -442,7 +442,7 @@ describe("Replay: serializeGame", () => {
     expect(tspn).toContain('[Result "*"]');
     expect(tspn).toContain('[RPS "on"]');
     expect(tspn).toContain('[Variant "TriSchach"]');
-    expect(tspn).toContain('[Version "1.3"]');
+    expect(tspn).toContain('[Version "1.4"]');
   });
 
   test("includes move list", () => {
@@ -1102,7 +1102,7 @@ describe("Replay: Dateien vor v1.13", () => {
     old.init(generateBoard());
     expect(old.legacyRules).toBe(false);
     expect([old.cornerPromotion, old.legacyMate]).toEqual([false, false]);
-    expect(serializeGame(old as never)).toContain('[Version "1.3"]');
+    expect(serializeGame(old as never)).toContain('[Version "1.4"]');
   });
 
   test("Version 1.1 startet mit der heutigen Aufstellung", () => {

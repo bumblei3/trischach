@@ -77,6 +77,7 @@ test("a mated human is shown the last way out", async ({ page }) => {
   await start(page, "fire");
   await page.evaluate(() => {
     window.game.graceLeft = 0;
+    window.game.legacyDuel = true; // else Fire could capture its way out
   });
   await cell(page, -5, 7).click({ force: true });
   await cell(page, -3, 3).click({ force: true });
@@ -132,6 +133,7 @@ test("a mated human can take the move back", async ({ page }) => {
   // Without the grace period Water mates after this move.
   await page.evaluate(() => {
     window.game.graceLeft = 0;
+    window.game.legacyDuel = true; // else Fire could capture its way out
   });
   await cell(page, -5, 7).click({ force: true });
   await cell(page, -3, 3).click({ force: true });

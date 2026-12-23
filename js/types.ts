@@ -187,6 +187,8 @@ export interface IGame {
   selectedPiece: Piece | null;
   validMoves: Hex[];
   validAttacks: Hex[];
+  /** Replay from up to v1.23.0, see duel.ts. */
+  legacyDuel?: boolean;
   eliminatedFactions: Set<Faction>;
   moveHistory: GameResult[];
   onUpdate: (() => void) | null;
