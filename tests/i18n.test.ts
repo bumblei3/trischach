@@ -144,7 +144,7 @@ describe("i18n: dynamic texts (stage 2)", () => {
     expect(t("winner", { faction: t("faction-fire") })).toBe(
       "🏆 Fire 🔥 wins!",
     );
-    expect(t("hintMove", { san: "Qa1#" })).toBe("Move: Qa1#");
+    expect(t("puzzleTaskMany", { n: "2" })).toBe("Checkmate in 2 moves.");
     expect(t("unknown-key")).toBe("unknown-key");
   });
 });

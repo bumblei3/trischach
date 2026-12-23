@@ -1139,8 +1139,7 @@ let jumpToMoveImpl: ((moveIndex: number) => Promise<void>) | null = null;
 
 function addToLog(result: GameResult): void {
   if (!result.piece) return;
-  // Puzzle moves are logged too, but leave this game's history empty.
-  if (game.moveHistory.length > 0) saveNextStarter(game.startingFaction);
+  saveNextStarter(game.startingFaction);
   const moveLogEl = document.getElementById("move-log") as HTMLElement | null;
   if (!moveLogEl) return; // DOM may be gone if called from a deferred timer
   const index = game.moveHistory.length; // this result is about to be/appended
@@ -2014,7 +2013,7 @@ function initEventListeners(): void {
     puzzleOverlay,
     getContext: currentFeedbackContext,
   });
-  const { showPuzzleMenu } = createPuzzleMode({ puzzleOverlay, addToLog });
+  const { showPuzzleMenu } = createPuzzleMode({ puzzleOverlay });
 
   // Fokus-Fallen für alle modalen Overlays: Settings, Puzzle-/Stats-/
   // Feedback-Dialoge (ein Element, viele Öffnungsstellen), Promotion und

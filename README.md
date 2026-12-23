@@ -220,7 +220,7 @@ WTFPL – Do What The F*** You Want To Public License. Erstellt von [bumblei3](h
 
 ### Erledigt
 
-- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (132 Puzzles: 65 Mate-in-1, 67 Mate-in-2)
+- [✅] **Puzzle Mode** – "Mate in N" aus Selbstspielen (130 Puzzles: je 65 Mate-in-1 und Mate-in-2)
 - [✅] **Mate-in-N Detection** – Quiescence erweitert, Eval Bar "Matt in 3"
 - [✅] **Parallel Search** – Root-Move-Splitting über Web Worker (ohne SharedArrayBuffer)
 - [✅] **Tutorial** – 3 Screens (Brett, RPS, Sieg), First-Run + Settings
