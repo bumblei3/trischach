@@ -11,23 +11,23 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate       | Befehl                        | Ergebnis                                     | Gemessen          |
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
-| Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-22 |
-| Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-22 |
-| Unit-Tests | `npm test`                    | **1024/1024** (72 Files)                     | lokal, 2026-12-22 |
-| E2E        | `npm run test:e2e`            | **72/72**                                    | lokal, 2026-12-22 |
+| Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-23 |
+| Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-23 |
+| Unit-Tests | `npm test`                    | **1024/1024** (72 Files)                     | lokal, 2026-12-23 |
+| E2E        | `npm run test:e2e`            | **72/72**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 21,3 KB                        | gzip, 2026-12-22  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.17.0           |
+| Build      | `npm run build`               | grün; main.js 22,0 KB                        | gzip, 2026-12-23  |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.18.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                                | Stand                   |
-| ----------- | ----------------------------------------------------- | ----------------------- |
-| v1.16.0     | Keine hängenden Partien nach Matt, eindeutige Puzzles | 2026-12-22              |
-| **v1.17.0** | Matt-Warnung: gefährliche Zielfelder sind gestrichelt | **2026-12-22, aktuell** |
+| Version     | Inhalt                                                                        | Stand                   |
+| ----------- | ----------------------------------------------------------------------------- | ----------------------- |
+| v1.17.0     | Matt-Warnung: gefährliche Zielfelder sind gestrichelt                         | 2026-12-22              |
+| **v1.18.0** | Rückgängig gegen die KI, Meldung beim Ausscheiden, keine Damen im zweiten Zug | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -57,6 +57,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.18.0 veröffentlicht.
 - 2026-12-23: Rückgängig gegen die KI, Meldung beim Ausscheiden, Brett dreht sich mit.
 - 2026-12-23: KI wandelt Bauern nicht mehr sofort um (#254 zurückgenommen).
 - 2026-12-22: v1.17.0 veröffentlicht.

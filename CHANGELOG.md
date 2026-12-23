@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-23
+
 ### Added
 
 - **Du bist raus:** Scheidest du gegen die KI aus oder ist die Partie zu Ende, sagt das
