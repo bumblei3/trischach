@@ -36,6 +36,26 @@ for (const faction of ["fire", "water", "nature"]) {
   });
 }
 
+test("a faction chosen in an older version turns the board once", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "trischach-settings",
+      JSON.stringify({ humanFaction: "nature", boardRotation: 0 }),
+    ),
+  );
+  await page.reload();
+  const board = page.locator("#board-svg");
+  await expect(board).toHaveAttribute("style", /rotate\(240deg\)/);
+  // Turning it back by hand lasts.
+  await page.locator("#rotate-btn").click();
+  await expect(board).toHaveAttribute("style", /rotate\(360deg\)/);
+  await page.reload();
+  await expect(board).toHaveAttribute("style", /rotate\(0deg\)/);
+});
+
 test("undo goes back to the human's own last move", async ({ page }) => {
   await start(page, "fire");
   await cell(page, -3, 6).click({ force: true });

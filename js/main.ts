@@ -110,6 +110,8 @@ interface GameSettings {
   mateWarning?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
+  /** The board was turned once so that the human sits at the bottom. */
+  homeTurned?: boolean;
 }
 
 const DEFAULT_SETTINGS: GameSettings = {
@@ -856,6 +858,17 @@ function applySettings(settings: GameSettings): void {
     depthLabel.textContent = `${t("aiDepthPrefix")}: ${depthName(settings.aiDepth)}`;
 
   currentBoardRotation = settings.boardRotation % 360;
+  // Factions chosen before v1.18.0 never turned the board. Do it once, unless
+  // the player has turned it themselves.
+  const home = parseHumanFaction(settings.humanFaction);
+  if (home && settings.homeTurned !== true) {
+    if (currentBoardRotation === 0) currentBoardRotation = HOME_ROTATION[home];
+    saveSettings({
+      ...loadSettings(),
+      boardRotation: currentBoardRotation,
+      homeTurned: true,
+    });
+  }
   renderer.setRotation(currentBoardRotation);
 
   autoBattleActive = settings.autoBattle;
@@ -2320,6 +2333,7 @@ function initEventListeners(): void {
       humanFaction,
       autoBattle: autoBattleActive,
       boardRotation: currentBoardRotation,
+      homeTurned: true,
     });
     updateUI();
   });
