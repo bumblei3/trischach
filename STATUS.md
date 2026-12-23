@@ -16,7 +16,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1024/1024** (72 Files)                     | lokal, 2026-12-23 |
 | E2E        | `npm run test:e2e`            | **72/72**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 22,0 KB                        | gzip, 2026-12-23  |
+| Build      | `npm run build`               | grün; main.js 22,9 KB                        | gzip, 2026-12-23  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.18.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
