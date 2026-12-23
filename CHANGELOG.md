@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Letzter Ausweg:** Das Spiel sucht nach dem ersten Fund weiter und zeigt dir, wenn möglich,
+  einen Zug, der drei Runden hält statt nur einer.
+
+### Fixed
+
+- **Rückgängig:** Wer denselben Zug zweimal zurücknahm und noch einmal spielte, bekam ein
+  falsches Remis durch Stellungswiederholung.
+
 ## [1.21.0] - 2026-12-23
 
 ### Added

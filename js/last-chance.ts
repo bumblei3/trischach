@@ -75,6 +75,12 @@ export function pastTurns(game: Game, faction: Faction, limit = 8): PastTurn[] {
   return turns;
 }
 
+/**
+ * Rounds a good way out has to hold. Of the simulated players, 50 % were
+ * still in after five more moves; with one round it was 35 %.
+ */
+export const LASTING_ROUNDS = 3;
+
 /** Other moves tried per position, the most promising first. */
 const TRIES = 6;
 
@@ -95,22 +101,35 @@ function* safeMoves(game: IGame, faction: Faction): Generator<AIAction> {
   }
 }
 
-/** Both opponents answer; is the human still in and has a safe move? */
-function holds(game: IGame, faction: Faction): boolean {
-  for (let i = 0; i < 2 && game.currentFaction !== faction; i++) {
-    const reply = calculateBestMove(game, game.currentFaction as Faction);
-    if (!reply) return false;
-    play(game, reply);
-    if (game.eliminatedFactions.has(faction)) return false;
+/**
+ * Both opponents answer, `rounds` times; is the human still in and has a safe
+ * move? In between the human plays the most promising safe move.
+ */
+function holds(game: IGame, faction: Faction, rounds: number): boolean {
+  for (let round = 1; ; round++) {
+    for (let i = 0; i < 2 && game.currentFaction !== faction; i++) {
+      const reply = calculateBestMove(game, game.currentFaction as Faction);
+      if (!reply) return false;
+      play(game, reply);
+      if (game.eliminatedFactions.has(faction)) return false;
+    }
+    if (game.eliminatedFactions.size === 2) return true; // won
+    const [next] = safeMoves(game, faction);
+    if (!next) return false;
+    if (round >= rounds) return true;
+    play(game, next);
   }
-  return !safeMoves(game, faction).next().done;
 }
 
-/** @param turns own turns of `faction`, the last one first */
+/**
+ * @param turns own turns of `faction`, the last one first
+ * @param rounds how long the other move has to hold
+ */
 export function findLastChance(
   turns: PastTurn[],
   faction: Faction,
   budgetMs = 8000,
+  rounds = 1,
 ): LastChance | null {
   const end = Date.now() + budgetMs;
   for (let n = 0; n < turns.length; n++) {
@@ -130,7 +149,7 @@ export function findLastChance(
       const board = deserializeGame(turns[n]!.before);
       const same = board.pieces.find((p) => p.id === piece.id)!;
       play(board, { piece: same, target: new Hex(target.q, target.r) });
-      if (holds(board, faction)) {
+      if (holds(board, faction, rounds)) {
         return {
           back: n + 1,
           move: { pieceId: piece.id, q: target.q, r: target.r },

@@ -7,6 +7,24 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Letzter Ausweg hält länger, falsches Remis nach Rückgängig
+
+Der gezeigte Zug musste nur eine Runde halten. Jetzt sucht der Worker nach dem schnellen Fund
+bis zu 10 s weiter nach einem Zug, der drei Runden hält. Dieselben 67 Stellen, je vier
+Wiederholungen, simulierter Mensch mit 50 % Zufallszügen:
+
+| Zug an dieser Stelle | nach 5 weiteren Zügen noch im Spiel |
+| -------------------- | ----------------------------------- |
+| selbst gewählt       | 21 % (± 6)                          |
+| hält eine Runde      | 35 % (± 9)                          |
+| hält drei Runden     | 50 % (± 9)                          |
+
+- Der Vorteil je Stelle beträgt 14 Punkte (± 9). Ein erster, kleiner Lauf hatte 43 und 75 %
+  ergeben, das war zu optimistisch.
+- **Dabei gefunden:** `undo()` setzte die Zähler für Stellungswiederholung und 50-Züge-Regel
+  nicht zurück. Dreimal derselbe Zug nach „Rückgängig“ war Remis. Die Zähler stehen jetzt im
+  Snapshot.
+
 ## 2026-12-23 — Frühere Matt-Warnung gemessen, nicht gebaut
 
 Idee: schon warnen, wenn nach den Antworten beider Gegner kein sicherer Zug mehr bleibt

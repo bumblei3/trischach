@@ -422,7 +422,8 @@ function workerMoveFromAction(
 
 /**
  * Looks for the last own move that could have saved `faction`. Uses a worker
- * of its own, so that the engines can go on playing meanwhile.
+ * of its own, so that the engines can go on playing meanwhile. `onFound` may
+ * be called again with a better move.
  */
 export function searchLastChance(
   game: Game,
@@ -435,15 +436,22 @@ export function searchLastChance(
     onFound(null);
     return () => {};
   }
-  const finish = (result: LastChance | null) => {
-    worker.terminate();
-    onFound(result);
-  };
+  let best: LastChance | null = null;
   worker.onmessage = (e: MessageEvent) => {
-    const data = e.data as { type?: string; result?: LastChance | null };
-    if (data.type === "lastChance") finish(data.result ?? null);
+    const data = e.data as {
+      type?: string;
+      result?: LastChance | null;
+      done?: boolean;
+    };
+    if (data.type !== "lastChance") return;
+    best = data.result ?? null;
+    if (data.done) worker.terminate();
+    onFound(best);
   };
-  worker.onerror = () => finish(null);
+  worker.onerror = () => {
+    worker.terminate();
+    onFound(best);
+  };
   worker.postMessage({ type: "lastChance", turns, faction });
   return () => worker.terminate();
 }

@@ -49,7 +49,11 @@ import {
   quickSee,
 } from "./ai-core.ts";
 import { deserializeGame } from "./ai.ts";
-import { findLastChance, type PastTurn } from "./last-chance.ts";
+import {
+  findLastChance,
+  LASTING_ROUNDS,
+  type PastTurn,
+} from "./last-chance.ts";
 import { calculateSparingMove } from "./easy-start.ts";
 import type { SerializedGameState } from "./ai.ts";
 import type { Faction, AIAction, AIPersonality } from "./types.ts";
@@ -190,9 +194,16 @@ ctx.onmessage = function (e: MessageEvent) {
       ...(msg.callId !== undefined ? { callId: msg.callId } : {}),
     });
   } else if (type === "lastChance") {
+    // Answer quickly first, then look for a move that holds for longer.
+    const turns = msg.turns ?? [];
+    const quick = findLastChance(turns, faction!);
+    ctx.postMessage({ type: "lastChance", result: quick, done: !quick });
+    if (!quick) return;
+    const better = findLastChance(turns, faction!, 10000, LASTING_ROUNDS);
     ctx.postMessage({
       type: "lastChance",
-      result: findLastChance(msg.turns ?? [], faction!),
+      result: better ?? quick,
+      done: true,
     });
   } else if (type === "setDepth") {
     setAIDepth(depth ?? getAIDepth());
