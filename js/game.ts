@@ -362,6 +362,7 @@ export class Game {
       this.selectedPiece!.hasMoved = true;
     }
 
+    if (!this.rpsEnabled) result.rpsOff = true;
     this.moveHistory.push(result);
     if (this.graceLeft) this.graceLeft--;
     this._rebuildOccupiedMap();

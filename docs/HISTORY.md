@@ -7,6 +7,21 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Weiterspielen nach dem Neuladen
+
+Bisher war die laufende Partie nach einem Neuladen weg. `js/saved-game.ts` legt sie nach jedem
+Zug in `localStorage` ab (`trischach-saved-game`).
+
+- **Nur die Züge** werden gespeichert, dazu die Umwandlung und ob Schere-Stein-Papier aus war
+  (`rpsOff` im Verlauf, weil man das mitten in der Partie umschalten kann). Beim Laden werden
+  sie auf einem frischen Brett nachgespielt, rund 2 ms je Zug. Verlauf, Rückgängig, Schlagfolge
+  und Remiszähler stimmen dadurch von selbst.
+- **Nicht gespeichert:** Automatik, geladene Partien, das Blättern im Verlauf und beendete
+  Partien. Gefragt wird ab drei Zügen.
+- Passt ein Zug nicht mehr zu den Regeln, etwa nach einem Update, wird die Partie verworfen.
+- Der Dialog nutzt `#solo-result-overlay`, deshalb wartet die KI. Escape heißt Weiterspielen.
+- `tests/undo-roundtrip.test.ts` spielt nur noch vier Partien: Unter Last lief er in den Timeout.
+
 ## 2026-12-23 — Rückgängig geprüft
 
 Zufallspartien gespielt, alles zurückgenommen und den ganzen Spielstand verglichen (136

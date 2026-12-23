@@ -13,8 +13,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-23 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-23 |
-| Unit-Tests | `npm test`                    | **1041/1041** (77 Files)                     | lokal, 2026-12-23 |
-| E2E        | `npm run test:e2e`            | **86/86**                                    | lokal, 2026-12-23 |
+| Unit-Tests | `npm test`                    | **1048/1048** (78 Files)                     | lokal, 2026-12-23 |
+| E2E        | `npm run test:e2e`            | **91/91**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 23,8 KB                        | gzip, 2026-12-23  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.2           |
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: Weiterspielen nach dem Neuladen.
 - 2026-12-23: v1.21.2 veröffentlicht.
 - 2026-12-23: Rückgängig nimmt eine Umwandlung ganz zurück.
 - 2026-12-23: v1.21.1 veröffentlicht.

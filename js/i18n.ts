@@ -777,6 +777,16 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   },
   soloWonTitle: { de: "Du hast gewonnen!", en: "You won!" },
   soloDrawTitle: { de: "Unentschieden", en: "Draw" },
+  resumeTitle: { de: "Weiterspielen?", en: "Keep playing?" },
+  resumeBody: {
+    de: "Deine letzte Partie ist noch offen. Züge bisher: {n}",
+    en: "Your last game is still open. Moves so far: {n}",
+  },
+  resumeGo: { de: "Weiterspielen", en: "Keep playing" },
+  resumeFailed: {
+    de: "Die letzte Partie passt nicht mehr zu den neuen Regeln",
+    en: "Your last game no longer fits the new rules",
+  },
   soloNewGame: { de: "Neue Partie", en: "New game" },
   soloTakeBack: { de: "Zug zurücknehmen", en: "Take back move" },
   soloSearching: {

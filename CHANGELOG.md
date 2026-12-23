@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Weiterspielen nach dem Neuladen:** Das Spiel merkt sich die laufende Partie nach jedem Zug.
+  Beim nächsten Öffnen fragt es, ob du weiterspielen oder neu anfangen willst. Verlauf und
+  „Rückgängig“ sind dann auch wieder da.
+
 ## [1.21.2] - 2026-12-23
 
 ### Fixed

@@ -95,6 +95,8 @@ export interface GameResult {
   notation?: string;
   defender?: Piece;
   rpsResult?: RPSResult;
+  /** Rock-paper-scissors was switched off for this move. */
+  rpsOff?: boolean;
   winner?: Piece;
   loser?: Piece;
   promotion?: boolean;
