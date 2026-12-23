@@ -109,15 +109,15 @@ test("serializeSubsetActions produces the worker wire format", () => {
   expect(wire[0]).toHaveProperty("targetR");
 });
 
-// Regression: the single-thread fallback in main.ts called
+// Regression: the single-thread fallback in engine-client.ts called
 // `calculateBestMoveParallel(game, faction, searchDepth)` — i.e. it passed the
 // DEPTH into the `workerCount` slot (signature is (game, faction, workerCount,
 // depth)). The fallback therefore split into `searchDepth` groups and searched at
 // an unintended depth. Pin the corrected argument order so it cannot drift back.
-test("main.ts fallback passes depth as the fourth argument, not the third", () => {
+test("engine-client.ts fallback passes depth as the fourth argument, not the third", () => {
   // eslint-disable-next-line no-undef
   const main = fs.readFileSync(
-    path.resolve(__dirname, "../js/main.ts"),
+    path.resolve(__dirname, "../js/engine-client.ts"),
     "utf8",
   );
   expect(main).toContain(
