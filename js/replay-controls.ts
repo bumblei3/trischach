@@ -59,6 +59,7 @@ export function initReplayControls({
     // Marks of a piece that was selected before.
     renderer.clearHighlights();
     renderer.clearSelection();
+    renderer.setBadges("threat", []);
   }
 
   /** The moves up to the position shown; null if the file has older rules. */

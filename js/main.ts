@@ -33,6 +33,7 @@ import {
   PROMOTION_CHOICES,
 } from "./game-constants.ts";
 import { givesCheck } from "./game-check.ts";
+import { duelThreats } from "./duel-threats.ts";
 import { mateThreatAfter } from "./mate-danger.ts";
 import type { Game, GameResult } from "./game.ts";
 import { createGame } from "./game-loader.ts";
@@ -141,6 +142,8 @@ let easyStartEnabled = false;
 /** The turn bar shows the mate warning until the selection changes. */
 let mateDangerShown = false;
 let mateDangerRun = 0;
+/** Marked pieces of the human to move that the rival of a duel can capture. */
+let duelThreatCount = 0;
 
 /** Last select's RPS buckets — used for disadvantage confirm + hex titles */
 let lastRpsAttacks: RpsBuckets | null = null;
@@ -413,6 +416,23 @@ function updatePlayAsButtons(): void {
     });
 }
 
+function isPlayedByAI(fac: Faction): boolean {
+  return (
+    autoBattleActive ||
+    (solo.human != null && fac !== solo.human && !solo.gaveUp)
+  );
+}
+
+function updateDuelThreats(): void {
+  const show =
+    !solo.isOver() &&
+    !window.replayController &&
+    !isPlayedByAI(game.currentFaction);
+  const cells = show ? duelThreats(game as IGame, game.currentFaction) : [];
+  duelThreatCount = cells.length;
+  renderer.setBadges("threat", cells);
+}
+
 function updateCoachStrip(flash = false): void {
   if (!coachStripEl) return;
   if (!isCoachLoaded()) {
@@ -433,9 +453,8 @@ function updateCoachStrip(flash = false): void {
     eliminatedFactions: game.eliminatedFactions,
     legacyDuel: game.legacyDuel,
     graceLeft: game.graceLeft,
-    isAIFaction: (fac) =>
-      autoBattleActive ||
-      (solo.human != null && fac !== solo.human && !solo.gaveUp),
+    duelThreats: duelThreatCount,
+    isAIFaction: isPlayedByAI,
   });
   const msg =
     mateDangerShown && game.state === GAME_STATE.SELECT_TARGET
@@ -576,6 +595,7 @@ function updateUI(): void {
     turnEl.style.color = fc.primary;
   }
 
+  updateDuelThreats();
   if (solo.isOver()) showResultText();
   else updateCoachStrip();
 
@@ -723,6 +743,7 @@ function showSelection(result: GameResult, hex: Hex): void {
       result.rpsAttacks.disadvantage ?? [],
       "highlight-attack-disadvantage",
     );
+    renderer.setBadges("loses", result.rpsAttacks.disadvantage ?? []);
     applyRpsHexTitles(result.piece ?? game.selectedPiece, lastRpsAttacks);
   } else {
     lastRpsAttacks = null;
@@ -815,6 +836,10 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
 
   renderer.clearHighlights();
   renderer.clearSelection();
+  // The position has changed; updateUI marks the new one.
+  if (result.action === "move" || result.action === "combat") {
+    renderer.setBadges("threat", []);
+  }
 
   if (result.action === "select") {
     sounds.playSelect();

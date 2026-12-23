@@ -429,6 +429,12 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     de: "Duell: {faction} kann jetzt gleich starke oder stärkere Figuren schlagen",
     en: "Duel: {faction} can now capture pieces of equal or higher value",
   },
+  coachDuelThreat: {
+    de: "Duell: {faction} kann deine Figuren mit ! schlagen",
+    en: "Duel: {faction} can capture your pieces marked !",
+  },
+  "badge-loses": { de: "hier verlierst du", en: "you lose here" },
+  "badge-threat": { de: "kann geschlagen werden", en: "can be captured" },
   coachGrace: {
     de: "Wähle eine Figur · noch {n} Züge ohne Schach",
     en: "Select a piece · no check for {n} more moves",
@@ -446,12 +452,12 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Nobody may give check in the first two rounds.",
   },
   coachOnlyBadAttacks: {
-    de: "Ziel wählen — ⚠️ Rot: deine Figur verliert den Kampf",
-    en: "Choose a target — ⚠️ Red: your piece loses the fight",
+    de: "Ziel wählen — ⚠️ Rot mit ✕: deine Figur verliert den Kampf",
+    en: "Choose a target — ⚠️ Red with ✕: your piece loses the fight",
   },
   coachMixedAttacks: {
-    de: "Ziel wählen — Grün: du gewinnst · Rot: du verlierst",
-    en: "Choose a target — Green: you win · Red: you lose",
+    de: "Ziel wählen — Grün: du gewinnst · Rot mit ✕: du verlierst",
+    en: "Choose a target — Green: you win · Red with ✕: you lose",
   },
   coachGoodAttacks: {
     de: "Ziel wählen — Grün: du gewinnst den Kampf",

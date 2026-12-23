@@ -7,6 +7,16 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Zeichen für Duell und verlorene Kämpfe
+
+Gewonnene und verlorene Kämpfe unterschieden sich nur durch Grün und Rot. Und wer im Duell überlegen
+ist, erfuhr nur aus der Hinweiszeile, dass er geschlagen werden kann, nicht welche Figur es trifft.
+
+- `duelThreats` in `js/duel-threats.ts` nennt die Felder, die erst die Duell-Regel angreifbar macht.
+  Für die unterlegene Fraktion ist die Liste leer, denn ihr Gegner durfte immer schlagen.
+- `setBadges` im Renderer zeichnet „!“ und „✕“ und ergänzt die Beschriftung der Zelle. Die Zeichen
+  bleiben beim Drehen oben rechts. In der Wiederholung und bei KI-Zügen gibt es kein „!“.
+
 ## 2026-12-23 — Duell der letzten zwei
 
 Die drei Fraktionen gewinnen gleich oft, aber das Duell am Ende war entschieden, bevor es begann:

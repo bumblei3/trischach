@@ -13,8 +13,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | ---------- | ----------------------------- | -------------------------------------------- | ----------------- |
 | Typecheck  | `npm run typecheck`           | grün                                         | lokal, 2026-12-23 |
 | Lint       | `npm run lint`                | grün                                         | lokal, 2026-12-23 |
-| Unit-Tests | `npm test`                    | **1066/1066** (80 Files)                     | lokal, 2026-12-23 |
-| E2E        | `npm run test:e2e`            | **100/100**                                  | lokal, 2026-12-23 |
+| Unit-Tests | `npm test`                    | **1072/1072** (80 Files)                     | lokal, 2026-12-23 |
+| E2E        | `npm run test:e2e`            | **100** grün, 2 übersprungen                 | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 92,0 % Stmts / 87,4 % Branch                 | lokal, 2026-12-23 |
 | Build      | `npm run build`               | grün; main.js 25,0 KB                        | gzip, 2026-12-23  |
 | CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.23.0           |
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: Zeichen „!“ und „✕“ für bedrohte Figuren im Duell und verlorene Kämpfe.
 - 2026-12-23: Duell-Regel, die unterlegene Fraktion darf Gleichwertiges und Stärkeres schlagen.
 - 2026-12-23: README an den Code angepasst, Coverage neu gemessen.
 - 2026-12-23: v1.23.0 veröffentlicht.

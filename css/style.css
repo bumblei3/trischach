@@ -1039,6 +1039,25 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   stroke-width: 3 !important;
 }
 
+/* Symbols on a cell, so that the outcome does not rely on colour alone. */
+.hex-badge {
+  pointer-events: none;
+}
+.hex-badge circle {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.hex-badge text {
+  fill: #fff;
+  font-weight: 700;
+}
+.hex-badge-loses circle {
+  fill: #c40d0d;
+}
+.hex-badge-threat circle {
+  fill: #a84a00;
+}
+
 .last-move-trail {
   stroke: rgba(255, 210, 110, 0.7);
   stroke-width: 5;
