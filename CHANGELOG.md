@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-23
+
 ### Added
 
 - **Letzter Ausweg:** Bist du raus, sagt dir das Spiel, wann du das Matt noch verhindern

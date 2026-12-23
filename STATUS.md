@@ -16,8 +16,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1038/1038** (75 Files)                     | lokal, 2026-12-23 |
 | E2E        | `npm run test:e2e`            | **84/84**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 23,7 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.20.0           |
+| Build      | `npm run build`               | grün; main.js 23,8 KB                        | gzip, 2026-12-23  |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
@@ -26,8 +26,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Version     | Inhalt                                                                    | Stand                   |
 | ----------- | ------------------------------------------------------------------------- | ----------------------- |
-| v1.19.0     | „Leichter Einstieg“ für Anfänger, Verlauf markiert Felder                 | 2026-12-23              |
-| **v1.20.0** | Matt-Puzzles spielbar, Kampffenster wegklickbar, Einstieg läuft sanft aus | **2026-12-23, aktuell** |
+| v1.20.0     | Matt-Puzzles spielbar, Kampffenster wegklickbar, Einstieg läuft sanft aus | 2026-12-23              |
+| **v1.21.0** | Letzter Ausweg nach dem Matt, Puzzles in drei Stufen                      | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.21.0 veröffentlicht.
 - 2026-12-23: Puzzles in drei Stufen, freitags ein schweres Tagespuzzle.
 - 2026-12-23: Letzter Ausweg, nach dem Matt zurück zur entscheidenden Stelle.
 - 2026-12-23: v1.20.0 veröffentlicht.
