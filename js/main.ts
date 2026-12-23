@@ -43,6 +43,14 @@ import {
   setAIPersonality,
 } from "./ai.ts";
 import { sounds } from "./sounds.ts";
+import {
+  askToResume,
+  clearSavedGame,
+  loadSavedGame,
+  saveRunningGame,
+  unpackGame,
+  type SavedGame,
+} from "./saved-game.ts";
 import { loadNextStarter, saveNextStarter } from "./starting-faction.ts";
 import type { ReplayController } from "./replay.ts";
 import { loadReplayModule } from "./replay-loader.ts";
@@ -342,6 +350,8 @@ function init(): void {
 
   initAIWorker();
   const settings = loadSettings();
+  // Before applySettings, which lets the engine move first.
+  offerSavedGame(settings);
   applySettings(settings);
 
   if (game.boardCells) {
@@ -361,6 +371,28 @@ function init(): void {
   // PWA-Shortcuts: erst nach dem Laden der Einstellungen, damit
   // ?autobattle=true nicht von applySettings wieder überschrieben wird.
   applyShortcutParams();
+}
+
+/** Asks on start whether to go on with the game of the last visit. */
+function offerSavedGame(settings: GameSettings): void {
+  if (settings.autoBattle || hasShortcutParams()) return;
+  const saved = loadSavedGame();
+  if (saved) askToResume(saved, () => resumeGame(saved), restartGame);
+}
+
+function resumeGame(saved: SavedGame): void {
+  game.init(renderer.cells, saved.starter, GRACE_MOVES);
+  game.clearUndoStack();
+  if (!unpackGame(saved, game, addToLog)) {
+    restartGame();
+    showHintToast(t("resumeFailed"));
+    return;
+  }
+  for (const p of game.pieces) {
+    if (p.alive) renderer.renderPiece(p);
+    else renderer.removePiece(p.id);
+  }
+  updateUI();
 }
 
 function updateEasyStartButton(): void {
@@ -572,6 +604,9 @@ function updateUI(): void {
     el.classList.toggle("eliminated", game.eliminatedFactions.has(fac));
     el.classList.toggle("solo-human", solo.human === fac);
   }
+
+  // Not while looking at a loaded game or an earlier position.
+  if (!autoBattleActive && !window.replayController) saveRunningGame(game);
 
   solo.maybeShowResult();
   solo.maybePlayMove();
@@ -1301,6 +1336,7 @@ function autoPromote(result: GameResult): void {
  * tat — die Shortcuts hätten gelogen.
  */
 function restartGame(): void {
+  clearSavedGame();
   solo.cancelSearch();
   solo.hideResult();
   const combatOverlay = document.getElementById(
@@ -1359,6 +1395,11 @@ function startAutoBattleFromShortcut(): void {
   updateAutoBattleButton();
   saveSettings({ ...loadSettings(), autoBattle: true });
   triggerAutoMove();
+}
+
+function hasShortcutParams(): boolean {
+  const params = new URLSearchParams(location.search);
+  return params.get("new") === "true" || params.get("autobattle") === "true";
 }
 
 /**
