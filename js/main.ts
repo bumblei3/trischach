@@ -69,6 +69,7 @@ import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
 import { parseHumanFaction } from "./solo.ts";
+import { calculateSparingMove, isEasyStart } from "./easy-start.ts";
 import { createSoloGame, MOVE_PAUSE_MS } from "./solo-game.ts";
 import { Piece, PIECE_TYPE, getValidMoves } from "./pieces.ts";
 import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
@@ -109,6 +110,8 @@ interface GameSettings {
   showCoords?: boolean;
   /** Mark target cells after which an opponent could mate at once. */
   mateWarning?: boolean;
+  /** The engine does not mate the human during their first moves. */
+  easyStart?: boolean;
   /** Faction the human plays. Null is hotseat (everyone is human). */
   humanFaction?: Faction | null;
   /** The board was turned once so that the human sits at the bottom. */
@@ -222,6 +225,7 @@ const statusEl = document.getElementById("status") as HTMLElement;
 const coachStripEl = document.getElementById("turn-bar") as HTMLElement | null;
 
 let mateWarningEnabled = true;
+let easyStartEnabled = false;
 /** The turn bar shows the mate warning until the selection changes. */
 let mateDangerShown = false;
 let mateDangerRun = 0;
@@ -630,7 +634,12 @@ function broadcastPersonality(): void {
 async function requestEngineMove(
   g: Game,
   faction: Faction,
+  spare: Faction | null = null,
 ): Promise<WorkerMove | null> {
+  const onThisThread = () =>
+    spare
+      ? calculateSparingMove(g, faction, spare)
+      : calculateBestMove(g, faction);
   const depth = getAIDepth();
   setAIDepth(depth);
   // The worker posts "ready" after its module loads. Wait briefly so the
@@ -642,7 +651,7 @@ async function requestEngineMove(
     }
   }
   if (!aiWorker || !workerReady) {
-    return workerMoveFromAction(calculateBestMove(g, faction));
+    return workerMoveFromAction(onThisThread());
   }
   const callId = ++engineCallId;
   const worker = aiWorker;
@@ -666,7 +675,7 @@ async function requestEngineMove(
     // A worker that dies mid-search (or never answers) must not leave the
     // human staring at an idle board. Same entry point as the bench.
     const onError = () => {
-      finish(workerMoveFromAction(calculateBestMove(g, faction)));
+      finish(workerMoveFromAction(onThisThread()));
     };
     timer = setTimeout(() => onError(), 15000);
     worker.addEventListener("message", handler);
@@ -676,6 +685,7 @@ async function requestEngineMove(
       gameState: serializeGameForWorker(g),
       faction,
       depth,
+      spare,
       personality: getPersonality(),
       callId,
     });
@@ -709,7 +719,12 @@ const solo = createSoloGame({
   game,
   renderer,
   isAutoBattleActive,
-  requestMove: (faction) => requestEngineMove(game, faction),
+  requestMove: (faction) => {
+    const human = solo.human;
+    const spare =
+      easyStartEnabled && human && isEasyStart(game.moveHistory, human);
+    return requestEngineMove(game, faction, spare ? human : null);
+  },
   updateUI,
   addToLog,
   autoPromote,
@@ -812,6 +827,8 @@ function applySettings(settings: GameSettings): void {
   if (coordsToggle) coordsToggle.checked = showCoords;
 
   mateWarningEnabled = settings.mateWarning !== false;
+  easyStartEnabled = settings.easyStart === true;
+  updateEasyStartButton();
   const mateToggle = document.getElementById(
     "mate-warning-toggle",
   ) as HTMLInputElement | null;
@@ -853,6 +870,12 @@ function init(): void {
   // PWA-Shortcuts: erst nach dem Laden der Einstellungen, damit
   // ?autobattle=true nicht von applySettings wieder überschrieben wird.
   applyShortcutParams();
+}
+
+function updateEasyStartButton(): void {
+  document
+    .getElementById("easy-start-btn")
+    ?.setAttribute("aria-pressed", String(easyStartEnabled));
 }
 
 function updatePlayAsButtons(): void {
@@ -2105,6 +2128,12 @@ function initEventListeners(): void {
     "restart-btn",
   ) as HTMLButtonElement;
   restartBtn?.addEventListener("click", restartGame);
+
+  document.getElementById("easy-start-btn")?.addEventListener("click", () => {
+    easyStartEnabled = !easyStartEnabled;
+    updateEasyStartButton();
+    saveSettings({ ...loadSettings(), easyStart: easyStartEnabled });
+  });
 
   const playAs = document.getElementById("play-as");
   playAs?.addEventListener("click", (event) => {

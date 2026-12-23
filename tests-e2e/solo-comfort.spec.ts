@@ -90,6 +90,27 @@ test("a mated human can take the move back", async ({ page }) => {
     .toEqual({ turn: "fire", moves: 0, alive: 45, shown: 45 });
 });
 
+test("an easy start spares the human and is remembered", async ({ page }) => {
+  await start(page, "fire");
+  const easy = page.locator("#easy-start-btn");
+  await easy.click();
+  await expect(easy).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => {
+    window.game.graceLeft = 0;
+  });
+  // The same move as above, which is mate without the easy start.
+  await cell(page, -5, 7).click({ force: true });
+  await cell(page, -3, 3).click({ force: true });
+  await expect
+    .poll(() => state(page), { timeout: 20000 })
+    .toMatchObject({ turn: "fire", moves: 2 });
+  expect(
+    await page.evaluate(() => window.game.eliminatedFactions.has("fire")),
+  ).toBe(false);
+  await page.reload();
+  await expect(easy).toHaveAttribute("aria-pressed", "true");
+});
+
 test("the engines wait until an eliminated human wants to watch", async ({
   page,
 }) => {

@@ -650,9 +650,16 @@ header h1 {
     font-size: 0.75rem;
   }
   .sidebar .controls #opt-play-as-empty,
+  .sidebar .controls #easy-start-btn,
   .sidebar .controls #auto-battle-btn {
     grid-column: 1 / -1;
     font-size: 0.82rem;
+  }
+}
+/* Ein niedriges Fenster (1280×720) soll alle Knöpfe ohne Scrollen zeigen. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .sidebar .controls button {
+    min-height: 36px;
   }
 }
 

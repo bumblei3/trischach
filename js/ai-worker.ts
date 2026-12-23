@@ -49,6 +49,7 @@ import {
   quickSee,
 } from "./ai-core.ts";
 import { deserializeGame } from "./ai.ts";
+import { calculateSparingMove } from "./easy-start.ts";
 import type { SerializedGameState } from "./ai.ts";
 import type { Faction, AIAction, AIPersonality } from "./types.ts";
 
@@ -62,6 +63,8 @@ interface WorkerRequest {
   subset?: { pieceId: string; targetQ: number; targetR: number }[];
   searchDepth?: number;
   timeBudget?: number;
+  /** Faction the move must leave in the game ("Leichter Einstieg"). */
+  spare?: Faction | null;
   /** Echoed on the result so the main thread can drop a stale search. */
   callId?: number;
 }
@@ -126,7 +129,9 @@ ctx.onmessage = function (e: MessageEvent) {
     const game = deserializeGame(gameState!);
     if (depth !== undefined) setAIDepth(depth);
 
-    const move = calculateBestMove(game, faction!);
+    const move = msg.spare
+      ? calculateSparingMove(game, faction!, msg.spare)
+      : calculateBestMove(game, faction!);
     const result = move
       ? {
           type: "result" as const,

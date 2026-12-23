@@ -97,6 +97,7 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "opt-play-as-fire": { de: "🔥 Feuer", en: "🔥 Fire" },
   "opt-play-as-water": { de: "🌊 Wasser", en: "🌊 Water" },
   "opt-play-as-nature": { de: "🌿 Natur", en: "🌿 Nature" },
+  "easy-start-btn": { de: "🌱 Leichter Einstieg", en: "🌱 Easy start" },
   status: { de: "Wähle eine Figur", en: "Select a piece" },
   "move-history-heading": { de: "📜 Verlauf", en: "📜 History" },
   "faction-panel-fire-name": { de: "🔥 Feuer", en: "🔥 Fire" },
@@ -214,6 +215,10 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
   "opt-play-as-water": {
     de: { title: "Du spielst Wasser, die KI spielt die anderen" },
     en: { title: "You play Water, the AI plays the others" },
+  },
+  "easy-start-btn": {
+    de: { title: "Die KI setzt dich in deinen ersten 10 Zügen nicht matt" },
+    en: { title: "The AI does not checkmate you during your first 10 moves" },
   },
   "opt-play-as-empty": {
     de: { title: "Ohne KI: alle drei Fraktionen selbst ziehen" },
