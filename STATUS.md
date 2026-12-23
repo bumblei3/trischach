@@ -17,17 +17,17 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | E2E        | `npm run test:e2e`            | **85/85**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 23,8 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.1           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                                                    | Stand                   |
-| ----------- | ------------------------------------------------------------------------- | ----------------------- |
-| v1.20.0     | Matt-Puzzles spielbar, Kampffenster wegklickbar, Einstieg läuft sanft aus | 2026-12-23              |
-| **v1.21.0** | Letzter Ausweg nach dem Matt, Puzzles in drei Stufen                      | **2026-12-23, aktuell** |
+| Version     | Inhalt                                                            | Stand                   |
+| ----------- | ----------------------------------------------------------------- | ----------------------- |
+| v1.21.0     | Letzter Ausweg nach dem Matt, Puzzles in drei Stufen              | 2026-12-23              |
+| **v1.21.1** | Kein falsches Remis nach „Rückgängig“, letzter Ausweg hält länger | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.21.1 veröffentlicht.
 - 2026-12-23: Letzter Ausweg hält länger, kein falsches Remis nach Rückgängig.
 - 2026-12-23: v1.21.0 veröffentlicht.
 - 2026-12-23: Puzzles in drei Stufen, freitags ein schweres Tagespuzzle.
