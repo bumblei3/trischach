@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Rückgängig nach einer Umwandlung:** Der Bauer kehrt jetzt auf sein altes Feld zurück und
+  sieht wieder aus wie ein Bauer. Vorher blieb er auf dem letzten Feld stehen, und dieselbe
+  Fraktion war noch einmal am Zug.
+
 ## [1.21.1] - 2026-12-23
 
 ### Changed

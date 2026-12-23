@@ -59,6 +59,28 @@ test("the combat box closes on a tap, but not before it is visible", async ({
   await expect(page.locator("#turn-indicator")).toContainText("Wasser");
 });
 
+test("undo takes back a promotion as one move", async ({ page }) => {
+  await setUp(page, [...kings, ["fire", "pawn", 0, -1]]);
+  await cell(page, 0, -1).click({ force: true });
+  await cell(page, 0, -2).click({ force: true });
+  await expect(page.locator("#promotion-overlay.visible")).toHaveCount(1);
+  await page.keyboard.press("q");
+  await expect(page.locator("#move-log .move-entry")).toHaveCount(2);
+  await page.locator("#undo-btn").click();
+  await expect(page.locator("#move-log .move-entry")).toHaveCount(0);
+  await expect(page.locator("#turn-indicator")).toContainText("Feuer");
+  const pawn = await page.evaluate(() => {
+    const p = window.game.pieces.find(
+      (x) => x.alive && x.faction === "fire" && x.type !== "king",
+    )!;
+    return [p.type, p.pos.q, p.pos.r].join();
+  });
+  expect(pawn).toBe("pawn,0,-1");
+  await expect(
+    page.locator("#board-svg .piece-fire", { hasText: "♟" }),
+  ).toHaveCount(1);
+});
+
 test("promotion: the keys work after the fade-in, and Tab skips closed dialogs", async ({
   page,
 }) => {

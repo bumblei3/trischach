@@ -6,6 +6,7 @@ import {
   PIECE_TYPE,
   isCornerPromotionCell,
   isPromotionCell,
+  SYMBOLS,
 } from "./pieces.ts";
 import {
   isKingdomCheck,
@@ -185,20 +186,13 @@ export class Game {
 
   /** Complete a pending promotion by transforming the pawn into the chosen type. */
   completePromotion(newType: PieceType): GameResult | null {
-    this._undoStack.push(this.snapshot());
     const piece = this.pendingPromotion;
     if (!piece) return null;
+    this._undoStack.push({ ...this.snapshot(), midPromotion: true });
 
     const oldSymbol = piece.symbol;
     piece.type = newType;
-    piece.symbol = {
-      king: "♚",
-      queen: "♛",
-      rook: "♜",
-      bishop: "♝",
-      knight: "♞",
-      pawn: "♟",
-    }[newType];
+    piece.symbol = SYMBOLS[newType];
 
     const result: GameResult = {
       action: "promotion",
@@ -686,6 +680,7 @@ export class Game {
       if (sp) {
         p.faction = sp.faction;
         p.type = sp.type;
+        p.symbol = SYMBOLS[sp.type];
         p.pos = new Hex(sp.pos.q, sp.pos.r);
         p.alive = sp.alive;
         p.hasMoved = sp.hasMoved;
@@ -728,7 +723,11 @@ export class Game {
    */
   undo(): Snapshot | null {
     if (this._undoStack.length === 0) return null;
-    const snap = this._undoStack.pop()!;
+    let snap = this._undoStack.pop()!;
+    // Step and choice of the new piece are one move: never stop in between.
+    while (snap.midPromotion && this._undoStack.length > 0) {
+      snap = this._undoStack.pop()!;
+    }
     this.restore(snap);
     if (this.onUpdate) this.onUpdate();
     return snap;
