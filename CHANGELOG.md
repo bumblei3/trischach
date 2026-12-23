@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-23
+
 ### Added
 
 - **Verlauf:** Zeigst du auf einen Zug, sind seine Felder auf dem Brett markiert.
