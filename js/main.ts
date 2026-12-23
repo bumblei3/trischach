@@ -246,6 +246,8 @@ function isAutoBattleActive(): boolean {
   return autoBattleActive;
 }
 let autoBattleTimer: ReturnType<typeof setTimeout> | null = null;
+/** Counts the calls, so that a search from an older one is dropped. */
+let autoBattleRun = 0;
 let currentBoardRotation = 0;
 /** Rotation that puts a faction at the bottom of the board. */
 const HOME_ROTATION: Record<Faction, number> = {
@@ -667,7 +669,7 @@ function addToLog(result: GameResult): void {
   saveNextStarter(game.startingFaction);
   const moveLogEl = document.getElementById("move-log") as HTMLElement | null;
   if (!moveLogEl) return; // DOM may be gone if called from a deferred timer
-  const index = game.moveHistory.length; // this result is about to be/appended
+  const index = game.moveHistory.length - 1; // the result is already in there
   // Echter Button statt div+Click: Tastatur (Enter/Space) und Screenreader
   // kommen sonst nicht an den Replay-Sprung heran.
   const entry = document.createElement("button");
@@ -749,6 +751,7 @@ renderer.onCellHover = (hex: { q: number; r: number } | null) => {
 };
 
 renderer.onCellClick = (hex: { q: number; r: number }) => {
+  if (refuseInReplay()) return;
   if (solo.moveInFlight) return;
   if (solo.human && game.currentFaction !== solo.human) {
     solo.retryMove();
@@ -855,6 +858,7 @@ renderer.onPieceLongPress = (
   position: { clientX: number; clientY: number },
 ) => {
   if (game.state === GAME_STATE.GAME_OVER) return;
+  if (refuseInReplay()) return;
   if (piece.faction !== game.currentFaction) return;
 
   const { moves, attacks } = game.getLegalMoves(piece);
@@ -932,8 +936,14 @@ const COMBAT_REVEAL_MS = 700;
 
 function triggerAutoMove(delay = 400): void {
   if (autoBattleTimer) clearTimeout(autoBattleTimer);
+  const run = ++autoBattleRun;
   autoBattleTimer = setTimeout(async () => {
-    if (!autoBattleActive || game.state === "game_over") return;
+    if (!autoBattleActive || solo.isOver()) return;
+    // The player is choosing the piece for a pawn: wait for it.
+    if (game.state === "promotion") {
+      triggerAutoMove();
+      return;
+    }
 
     if (game.state === "select_target" && game.selectedPiece) {
       game.handleCellClick(game.selectedPiece.pos);
@@ -956,11 +966,11 @@ function triggerAutoMove(delay = 400): void {
 
     // Stale result? (restart/stop during the search, or the turn moved
     // on) — drop it instead of applying it to whatever game is live now.
-    if (
-      gen !== solo.generation ||
-      !autoBattleActive ||
-      game.currentFaction !== factionAtStart
-    ) {
+    if (!autoBattleActive || run !== autoBattleRun) return;
+    if (gen !== solo.generation || game.currentFaction !== factionAtStart) {
+      // The player moved meanwhile. Go on from there, or it would stop
+      // while the button still says that it is running.
+      triggerAutoMove();
       return;
     }
 
@@ -1111,10 +1121,6 @@ function showCombat(result: GameResult): void {
     document.removeEventListener("keydown", closeEarly, true);
     const boardGroup = document.getElementById("board-group");
     combatOverlay.classList.remove("visible");
-    // Restarted during the combat display? The captured result belongs
-    // to the old game — don't re-render, play sounds, overwrite the
-    // fresh status, learn from it, or resume auto-battle on top of it.
-    if (gen !== solo.generation) return;
     if (boardGroup) {
       boardGroup.querySelectorAll(".piece").forEach((el) => el.remove());
     }
@@ -1126,6 +1132,9 @@ function showCombat(result: GameResult): void {
       return;
     }
     updateUI();
+    // Restarted, taken back or switched to another mode meanwhile? The board
+    // above shows the game as it is now, but this result is out of date.
+    if (gen !== solo.generation) return;
     if (result.elimination) sounds.playElimination();
     if (result.stalemate) sounds.playStalemate();
 
@@ -1326,10 +1335,19 @@ function autoPromote(result: GameResult): void {
   });
 }
 
+/** The position of a replay is only shown; a move would mix it up. */
+function refuseInReplay(): boolean {
+  if (!window.replayController) return false;
+  showHintToast(t("replayNoMoves"));
+  return true;
+}
+
 /** Ends the replay, before another game is set up. */
 function leaveReplay(): void {
   const moveLogEl = document.getElementById("move-log");
   if (moveLogEl) moveLogEl.innerHTML = "";
+  renderer.clearHighlights();
+  renderer.clearSelection();
   // A loaded file brings its own setting.
   game.rpsEnabled = loadSettings().rpsEnabled;
   // Replay-Modus beenden: Die Replay-Leiste gehört zur geladenen Partie,
@@ -1431,6 +1449,7 @@ function stopAutoPlay(): void {
   autoBattleActive = false;
   updateAutoBattleButton();
   clearTimeout(autoBattleTimer!);
+  saveSettings({ ...loadSettings(), autoBattle: false });
 }
 
 function initEventListeners(): void {
@@ -1471,7 +1490,7 @@ function initEventListeners(): void {
     "auto-battle-btn",
   ) as HTMLButtonElement;
   autoBattleBtn?.addEventListener("click", () => {
-    if (game.state === "game_over") return;
+    if (game.state === "game_over" || refuseInReplay()) return;
     solo.cancelSearch();
     autoBattleActive = !autoBattleActive;
     updateAutoBattleButton();

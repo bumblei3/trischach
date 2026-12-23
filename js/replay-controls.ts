@@ -12,7 +12,7 @@ import { Hex } from "./hex.ts";
 import { t } from "./i18n.ts";
 import type { Piece } from "./pieces.ts";
 import { loadReplayModule } from "./replay-loader.ts";
-import { packGame, type SavedGame } from "./saved-game.ts";
+import { packGame, packMoves, type SavedGame } from "./saved-game.ts";
 import type { ReplayStateSnapshot } from "./replay.ts";
 import type { Faction, GameState } from "./types.ts";
 
@@ -36,6 +36,7 @@ export function initReplayControls({
   /** The game that was on the board before the replay, to go back to. */
   let ownGame: SavedGame | null = null;
   const backBtn = document.getElementById("replay-back");
+  const playBtn = document.getElementById("replay-continue");
 
   function keepOwnGame(): void {
     // From one replay to the next, the board no longer shows the own game.
@@ -55,7 +56,28 @@ export function initReplayControls({
       onPromotion,
       onDraw,
     });
+    // Marks of a piece that was selected before.
+    renderer.clearHighlights();
+    renderer.clearSelection();
   }
+
+  /** The moves up to the position shown; null if the file has older rules. */
+  function movesSoFar(): SavedGame | null {
+    const controller = window.replayController;
+    if (!controller) return null;
+    return packMoves(
+      game,
+      controller.moveHistory.slice(0, controller.getCurrentMoveNumber()),
+    );
+  }
+
+  playBtn?.addEventListener("click", () => {
+    const saved = movesSoFar();
+    if (!saved) return;
+    stopReplayPlay();
+    clearReplayAnalysis();
+    resumeGame(saved);
+  });
 
   backBtn?.addEventListener("click", () => {
     if (!ownGame) return;
@@ -96,6 +118,8 @@ export function initReplayControls({
       game.clearUndoStack();
 
       window.replayController = replayController;
+      // The board shows the end of the game, so the counter must, too.
+      replayController.goToEnd();
 
       const boardGroup = document.getElementById("board-group");
       boardGroup?.querySelectorAll(".piece").forEach((el) => el.remove());
@@ -228,6 +252,8 @@ export function initReplayControls({
       });
     }
 
+    if (playBtn) playBtn.hidden = !movesSoFar();
+
     const isAtEnd = !controller.canGoForward();
     const isAtStart = !controller.canGoBack();
 
@@ -326,17 +352,17 @@ export function initReplayControls({
     renderer.pieceElements.clear();
 
     for (const p of state.pieces) {
-      if (p.alive) {
-        const piece = game.pieces.find((pc: Piece) => pc.id === p.id);
-        if (piece) {
-          // state.pieces carries plain {q,r} snapshots — restore a real Hex
-          // so piece.pos.add()/key keep working after Object.assign.
-          const pos = p.pos instanceof Hex ? p.pos : new Hex(p.pos.q, p.pos.r);
-          Object.assign(piece, p, { pos });
-          renderer.renderPiece(piece);
-        }
-      }
+      const piece = game.pieces.find((pc: Piece) => pc.id === p.id);
+      if (!piece) continue;
+      // state.pieces carries plain {q,r} snapshots — restore a real Hex
+      // so piece.pos.add()/key keep working after Object.assign.
+      const pos = p.pos instanceof Hex ? p.pos : new Hex(p.pos.q, p.pos.r);
+      // Captured pieces, too: `game` comes from the end of the game or from
+      // the position shown before, and the analysis counts what is alive.
+      Object.assign(piece, p, { pos });
+      if (piece.alive) renderer.renderPiece(piece);
     }
+    game._rebuildOccupiedMap();
 
     game.currentFaction = state.currentFaction as Faction;
     game.currentFactionIdx = state.currentFactionIdx;
