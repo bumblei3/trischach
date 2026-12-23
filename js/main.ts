@@ -5,7 +5,7 @@
 
 import { BoardRenderer, FACTION_COLORS, FACTION } from "./board.ts";
 import type { Faction, IGame } from "./types.ts";
-import { activateDialogFocus, watchDialogOverlay } from "./dialog-focus.ts";
+import { watchDialogOverlay } from "./dialog-focus.ts";
 import {
   coachApi,
   isCoachLoaded,
@@ -27,8 +27,6 @@ import {
 } from "./i18n.ts";
 import pkg from "../package.json";
 
-/** App version for feedback drafts, read from package.json at build time. */
-const APP_VERSION: string = pkg.version;
 import {
   GAME_STATE,
   GRACE_MOVES,
@@ -39,15 +37,10 @@ import { mateThreatAfter } from "./mate-danger.ts";
 import type { Game, GameResult } from "./game.ts";
 import { createGame } from "./game-loader.ts";
 import {
-  calculateBestMove,
-  calculateBestMoveParallel,
   evaluateBoard,
   setAIDepth,
   getAIDepth,
-  serializeGameForWorker,
-  getAllActions,
   setAIPersonality,
-  getPersonality,
 } from "./ai.ts";
 import { sounds } from "./sounds.ts";
 import { loadNextStarter, saveNextStarter } from "./starting-faction.ts";
@@ -55,21 +48,26 @@ import type { ReplayController } from "./replay.ts";
 import { loadReplayModule } from "./replay-loader.ts";
 import { recordGameResult, type GameMode } from "./game-stats.ts";
 import { loadPuzzleModule } from "./puzzle-loader.ts";
-import {
-  getTutorialSteps,
-  markTutorialDone,
-  shouldShowTutorialOnStartup,
-  resetTutorial,
-} from "./tutorial.ts";
+import { shouldShowTutorialOnStartup, resetTutorial } from "./tutorial.ts";
 import { loadRpsPuzzleModule } from "./rps-puzzle-loader.ts";
 import { createPuzzleMode } from "./puzzle-mode.ts";
+import { showContextMenu } from "./context-menu.ts";
+import { loadDarkModePreference, toggleDarkMode } from "./dark-mode.ts";
+import {
+  broadcastPersonality,
+  calculateBestMoveWorker,
+  initAIWorker,
+  requestEngineMove,
+} from "./engine-client.ts";
+import { loadSettings, saveSettings, type GameSettings } from "./settings.ts";
+import { createTutorialDialog } from "./tutorial-dialog.ts";
 import { initReplayControls } from "./replay-controls.ts";
 import { createStatsFeedback } from "./stats-feedback.ts";
 import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
 import { parseHumanFaction } from "./solo.ts";
-import { calculateSparingMove, ownMoves, sparingChance } from "./easy-start.ts";
+import { ownMoves, sparingChance } from "./easy-start.ts";
 import { createSoloGame, MOVE_PAUSE_MS } from "./solo-game.ts";
 import { Piece, PIECE_TYPE, getValidMoves } from "./pieces.ts";
 import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
@@ -77,6 +75,9 @@ import {
   getStoredPlayerName,
   receivePlayerNameFromUrl,
 } from "./playerProfile.ts";
+
+/** App version for feedback drafts, read from package.json at build time. */
+const APP_VERSION: string = pkg.version;
 
 // ─── Global Type Augmentation ────────────────────────────────────────
 
@@ -94,43 +95,6 @@ declare global {
   }
 }
 
-// ─── Settings Persistence (localStorage) ────────────────────────────────
-
-const STORAGE_KEY = "trischach-settings";
-
-interface GameSettings {
-  rpsEnabled: boolean;
-  soundEnabled: boolean;
-  aiDepth: 1 | 2 | 3 | 4;
-  boardRotation: number;
-  autoBattle: boolean;
-  aiPersonality: "balanced" | "aggressive" | "defensive" | "tactical";
-  autoQueen?: boolean;
-  animationsEnabled?: boolean;
-  showCoords?: boolean;
-  /** Mark target cells after which an opponent could mate at once. */
-  mateWarning?: boolean;
-  /** The engine does not mate the human during their first moves. */
-  easyStart?: boolean;
-  /** Faction the human plays. Null is hotseat (everyone is human). */
-  humanFaction?: Faction | null;
-  /** The board was turned once so that the human sits at the bottom. */
-  homeTurned?: boolean;
-}
-
-const DEFAULT_SETTINGS: GameSettings = {
-  rpsEnabled: true,
-  soundEnabled: true,
-  aiDepth: 3,
-  boardRotation: 0,
-  autoBattle: false,
-  aiPersonality: "balanced",
-  autoQueen: false,
-  animationsEnabled: true,
-  showCoords: false,
-  mateWarning: true,
-};
-
 function depthName(depth: number): string {
   return t(`depth${depth}`);
 }
@@ -139,11 +103,15 @@ function autoBattleButtonText(): string {
   return autoBattleActive ? t("autoBattleStop") : t("autoBattleStart");
 }
 
+function updateAutoBattleButton(): void {
+  const btn = document.getElementById("auto-battle-btn");
+  if (!btn) return;
+  btn.textContent = autoBattleButtonText();
+  btn.classList.toggle("active", autoBattleActive);
+}
+
 function refreshDynamicLanguageTexts(): void {
-  const btn = document.getElementById(
-    "auto-battle-btn",
-  ) as HTMLButtonElement | null;
-  if (btn) btn.textContent = autoBattleButtonText();
+  updateAutoBattleButton();
   const depthLabel = document.getElementById(
     "depth-label",
   ) as HTMLElement | null;
@@ -151,71 +119,6 @@ function refreshDynamicLanguageTexts(): void {
     depthLabel.textContent = `${t("aiDepthPrefix")}: ${depthName(getAIDepth())}`;
   }
   updateUI();
-}
-
-const PERSONALITY_KEYS: GameSettings["aiPersonality"][] = [
-  "balanced",
-  "aggressive",
-  "defensive",
-  "tactical",
-];
-
-/**
- * Validate a stored settings blob field by field. The blob is only ever
- * written by saveSettings, but a truncated/hand-edited value must not
- * poison the session forever: boardRotation "abc" becomes NaN and
- * NaN + 120 stays NaN (rotation broken until storage is manually
- * cleared), aiDepth "x" renders "Tiefe: undefined" and sets MAX_DEPTH=NaN.
- * Same pattern as parseHumanFaction for humanFaction.
- */
-function sanitizeSettings(raw: Partial<GameSettings>): GameSettings {
-  const merged: GameSettings = { ...DEFAULT_SETTINGS, ...raw };
-
-  const depth = Number(merged.aiDepth);
-  merged.aiDepth = (
-    Number.isInteger(depth) && depth >= 1 && depth <= 4
-      ? depth
-      : DEFAULT_SETTINGS.aiDepth
-  ) as GameSettings["aiDepth"];
-
-  const rotation = Number(merged.boardRotation);
-  merged.boardRotation = Number.isFinite(rotation) ? rotation % 360 : 0;
-
-  if (!PERSONALITY_KEYS.includes(merged.aiPersonality)) {
-    merged.aiPersonality = DEFAULT_SETTINGS.aiPersonality;
-  }
-
-  for (const key of ["rpsEnabled", "soundEnabled", "autoBattle"] as const) {
-    if (typeof merged[key] !== "boolean") merged[key] = DEFAULT_SETTINGS[key];
-  }
-  if (typeof merged.autoQueen !== "boolean") {
-    merged.autoQueen = DEFAULT_SETTINGS.autoQueen;
-  }
-  if (typeof merged.animationsEnabled !== "boolean") {
-    merged.animationsEnabled = DEFAULT_SETTINGS.animationsEnabled;
-  }
-
-  return merged;
-}
-
-function loadSettings(): GameSettings {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return sanitizeSettings(JSON.parse(stored) as Partial<GameSettings>);
-    }
-  } catch (e) {
-    console.warn("Failed to load settings:", e);
-  }
-  return { ...DEFAULT_SETTINGS };
-}
-
-function saveSettings(settings: GameSettings): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch (e) {
-    console.warn("Failed to save settings:", e);
-  }
 }
 
 // ─── DOM Elements ───────────────────────────────────────────────────
@@ -306,412 +209,6 @@ window.__trischachTestTypes = {
 };
 window.__trischachTestHex = Hex;
 
-// ─── AI Worker ──────────────────────────────────────────────────────
-
-interface WorkerMove {
-  pieceId: string;
-  targetQ: number;
-  targetR: number;
-  moveType: string;
-  rps: string;
-}
-
-let aiWorker: Worker | null = null;
-let workerReady = false;
-let pendingWorkerCallback: ((move: WorkerMove | null) => void) | null = null;
-
-// Worker pool for parallel root-move search. A single worker is kept for
-// the legacy full-search path; the pool is used for the split search. Sized to the
-// hardware concurrency (capped) so we don't oversubscribe the machine.
-const PARALLEL_WORKERS = Math.max(
-  1,
-  Math.min(
-    4,
-    typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2,
-  ),
-);
-let workerPool: Worker[] = [];
-let poolSpawned = false;
-let poolCallCounter = 0;
-
-// Detect a non-browser test DOM (happy-dom under vitest). Its `Worker` stub
-// tries to fetch/compile a module worker from the `new URL(...)` specifier and
-// hangs the test run, so we must skip real workers there and let the
-// main-thread fallback handle AI moves. happy-dom exposes a `happyDOM`
-// global on the window, which is a reliable in-browser-safe signal (no
-// `process` reference needed, so this also parses cleanly under ESLint).
-const IS_TEST_DOM =
-  typeof globalThis !== "undefined" &&
-  (globalThis as { happyDOM?: unknown }).happyDOM !== undefined;
-
-function spawnWorker(): Worker | null {
-  if (typeof Worker === "undefined" || IS_TEST_DOM) return null;
-  try {
-    // Use `new URL(..., import.meta.url)` so Vite resolves the worker module
-    // relative to THIS module (js/main.ts) instead of the page base. A bare
-    // "./ai-worker.js" is resolved relative to the document URL: in a dev
-    // server that hits the SPA fallback and returns index.html (not JS),
-    // which makes the module worker crash with an empty error event and
-    // silently forces every AI move onto the blocking main thread — freezing
-    // Auto-Battle after the first move. The `new URL` form resolves to
-    // /js/ai-worker.ts in dev and is correctly bundled to the hashed worker
-    // asset in a production build.
-    let w: Worker;
-    try {
-      w = new Worker(new URL("./ai-worker.ts", import.meta.url), {
-        type: "module",
-      });
-    } catch {
-      // Fallback for environments where the URL-constructor form is not
-      // supported (older bundlers): bare specifier relative to the page.
-      w = new Worker("./ai-worker.js", { type: "module" });
-    }
-    w.onerror = (err: ErrorEvent) => {
-      console.warn("AI Worker error, falling back to main thread:", err);
-    };
-    return w;
-  } catch (e) {
-    // Any worker construction failure (unsupported env, module load error) →
-    // gracefully fall back to the main-thread search instead of crashing.
-    console.warn("Web Worker unavailable, using main thread AI:", e);
-    return null;
-  }
-}
-
-function initAIWorker(): void {
-  try {
-    const worker = spawnWorker();
-    if (!worker) {
-      // No worker support in this environment — AI runs on the main thread.
-      aiWorker = null;
-      workerPool = [];
-      return;
-    }
-    aiWorker = worker;
-    worker.onmessage = (e: MessageEvent) => {
-      const { type, move, depth, score, nodes } = e.data;
-      if (type === "result" && pendingWorkerCallback) {
-        pendingWorkerCallback(move);
-        pendingWorkerCallback = null;
-      } else if (type === "progress") {
-        console.log(`AI depth ${depth}: score ${score}, nodes ${nodes}`);
-      } else if (type === "ready") {
-        workerReady = true;
-        // This worker's ai-core copy starts at balanced. Push the saved
-        // personality once its handler is listening.
-        postWorkerPersonality(worker);
-      }
-    };
-    worker.onerror = (err: ErrorEvent) => {
-      console.warn("AI Worker error, falling back to main thread:", err);
-      aiWorker = null;
-    };
-
-    // NOTE: the parallel pool is spawned lazily on first use
-    // (ensureWorkerPool in calculateBestMoveWorker). Most sessions
-    // (hotseat play) never need it, and each pool worker costs a full
-    // ai-core module load at startup.
-  } catch (e) {
-    console.warn("Web Worker not supported, using main thread AI");
-    aiWorker = null;
-    workerPool = [];
-  }
-}
-
-/**
- * Spawn the parallel-search pool on first use (see initAIWorker note).
- * Workers queue messages until their module finishes loading, so posting
- * a searchSubset right after spawning is safe; until the pool exists the
- * caller falls through to the legacy single-worker path.
- */
-function ensureWorkerPool(): void {
-  if (poolSpawned) return;
-  poolSpawned = true;
-  for (let i = 0; i < PARALLEL_WORKERS; i++) {
-    const poolWorker = spawnWorker();
-    if (poolWorker) {
-      poolWorker.addEventListener("message", (e: MessageEvent) => {
-        const kind = (e.data as { type?: string } | null)?.type;
-        if (kind === "ready") {
-          postWorkerPersonality(poolWorker);
-        }
-      });
-      workerPool.push(poolWorker);
-    }
-  }
-}
-
-function calculateBestMoveWorker(
-  game: Game,
-  faction: string,
-  depthOverride?: number,
-): Promise<WorkerMove | null> {
-  const searchDepth = depthOverride ?? getAIDepth();
-  return new Promise((resolve) => {
-    // Legacy/degenerate single-worker calls hang forever if the worker
-    // dies mid-search (pendingWorkerCallback never fires). Arm a 15s
-    // fallback — same pattern as requestEngineMove's onError path.
-    const armLegacyTimeout = (
-      finish: (m: WorkerMove | null) => void,
-    ): ((m: WorkerMove | null) => void) => {
-      const timer = setTimeout(() => {
-        finish(
-          workerMoveFromAction(calculateBestMove(game, faction as Faction)),
-        );
-      }, 15000);
-      return (m) => {
-        clearTimeout(timer);
-        finish(m);
-      };
-    };
-    if (!aiWorker || !workerReady) {
-      // Single-thread fallback — use parallel root-splitting on the main thread
-      // (degrades gracefully to iterativeDeepening for tiny positions).
-      // Argument order matters: (game, faction, workerCount, depth). Passing the
-      // depth as the third argument silently set `workerCount`, so the fallback
-      // searched the wrong number of groups at an unintended depth.
-      const move = calculateBestMoveParallel(
-        game,
-        faction as Faction,
-        2,
-        searchDepth,
-      );
-      if (move) {
-        resolve({
-          pieceId: move.piece.id,
-          targetQ: move.target.q,
-          targetR: move.target.r,
-          moveType: move.type,
-          rps: move.rps as string,
-        });
-      } else {
-        resolve(null);
-      }
-      return;
-    }
-
-    // Real parallel search: split root moves across the worker pool.
-    ensureWorkerPool();
-    if (workerPool.length >= 2) {
-      const callId = ++poolCallCounter;
-      const gameState = serializeGameForWorker(game);
-      const allActions = getAllActions(game, faction as Faction);
-      if (allActions.length === 0) {
-        resolve(null);
-        return;
-      }
-      if (allActions.length === 1) {
-        // Degenerate case — let the legacy worker do a full search.
-        pendingWorkerCallback = armLegacyTimeout(resolve);
-        aiWorker!.postMessage({
-          type: "calculate",
-          gameState,
-          faction,
-          personality: getPersonality(),
-        });
-        return;
-      }
-
-      const n = workerPool.length;
-      const groups: { pieceId: string; targetQ: number; targetR: number }[][] =
-        Array.from({ length: n }, () => []);
-      allActions.forEach((a, i) => {
-        groups[i % n]!.push({
-          pieceId: a.piece.id,
-          targetQ: a.target.q,
-          targetR: a.target.r,
-        });
-      });
-
-      let pending = n;
-      let bestScore = -Infinity;
-      let bestMove: WorkerMove | null = null;
-      let settled = false;
-
-      const handlers: Array<(e: MessageEvent) => void> = [];
-      // Remove EVERY handler registered for this call from its assigned
-      // worker. Pool workers are shared across consecutive auto-battle
-      // calls (we post to all `workerPool.length` workers), so a handler
-      // that is not removed leaks onto the next call and keeps decrementing
-      // a stale `pending` counter (observed as negative pending=-1,-2,…),
-      // corrupting that call's result. Removing only on `pending===0` is
-      // insufficient because a worker assigned to call#1 may also receive
-      // call#2's subset result before call#1 has settled.
-      const cleanup = (): void => {
-        workerPool.forEach((worker, i) => {
-          if (handlers[i]) worker.removeEventListener("message", handlers[i]!);
-        });
-      };
-      let poolTimer: ReturnType<typeof setTimeout>;
-      workerPool.forEach((worker, idx) => {
-        const handler = (e: MessageEvent) => {
-          if (e.data.type !== "subsetResult") return;
-          // Drop results from an earlier pool call sharing this worker.
-          if (e.data.callId !== undefined && e.data.callId !== callId) return;
-          const { score, move } = e.data;
-          if (move && score > bestScore) {
-            bestScore = score;
-            bestMove = {
-              pieceId: move.pieceId,
-              targetQ: move.targetQ,
-              targetR: move.targetR,
-              moveType: move.moveType,
-              rps: move.rps,
-            };
-          }
-          pending--;
-          if (pending <= 0 && !settled) {
-            settled = true;
-            clearTimeout(poolTimer);
-            cleanup();
-            resolve(bestMove);
-          } else if (!settled) {
-          }
-        };
-        handlers.push(handler);
-        // Use addEventListener (not onmessage assignment) so consecutive
-        // auto-battle calls never overwrite each other's handlers on a
-        // shared pool worker.
-        worker.addEventListener("message", handler);
-        worker.postMessage({
-          type: "searchSubset",
-          gameState,
-          faction,
-          depth: searchDepth,
-          personality: getPersonality(),
-          subset: groups[idx],
-          callId,
-        });
-      });
-      // A pool worker that dies mid-search must not hang auto-battle
-      // forever (the single-worker path has a 15s fallback; the pool
-      // path had none). Resolve with the best subset answer so far, or
-      // a main-thread search if none arrived.
-      poolTimer = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        resolve(
-          bestMove ??
-            workerMoveFromAction(calculateBestMove(game, faction as Faction)),
-        );
-      }, 15000);
-      return;
-    }
-
-    // Legacy single-worker path (pool unavailable).
-    pendingWorkerCallback = armLegacyTimeout(resolve);
-    const gameState = serializeGameForWorker(game);
-    aiWorker!.postMessage({
-      type: "calculate",
-      gameState,
-      faction,
-      personality: getPersonality(),
-    });
-  });
-}
-
-/** KI-Modus for one worker. Each worker has its own ai-core copy. */
-function postWorkerPersonality(worker: Worker): void {
-  worker.postMessage({
-    type: "setPersonality",
-    personality: getPersonality(),
-  });
-}
-
-function broadcastPersonality(): void {
-  if (aiWorker) postWorkerPersonality(aiWorker);
-  for (const worker of workerPool) postWorkerPersonality(worker);
-}
-
-/**
- * One engine move through calculateBestMove — the same entry
- * scripts/engine-strength.ts measures. The worker pool's searchSubset path
- * always minimaxes and is a different player, so solo mode does not use it.
- * Passes the KI-Tiefe slider (getAIDepth) into the worker, which has its own
- * module copy of MAX_DEPTH.
- */
-async function requestEngineMove(
-  g: Game,
-  faction: Faction,
-  spare: Faction | null = null,
-): Promise<WorkerMove | null> {
-  const onThisThread = () =>
-    spare
-      ? calculateSparingMove(g, faction, spare)
-      : calculateBestMove(g, faction);
-  const depth = getAIDepth();
-  setAIDepth(depth);
-  // The worker posts "ready" after its module loads. Wait briefly so the
-  // first move of a game does not fall onto the main thread and freeze the UI.
-  if (aiWorker && !workerReady) {
-    const start = Date.now();
-    while (!workerReady && Date.now() - start < 500) {
-      await new Promise((r) => setTimeout(r, 30));
-    }
-  }
-  if (!aiWorker || !workerReady) {
-    return workerMoveFromAction(onThisThread());
-  }
-  const callId = ++engineCallId;
-  const worker = aiWorker;
-  return new Promise((resolve) => {
-    let timer: ReturnType<typeof setTimeout>;
-    const finish = (move: WorkerMove | null) => {
-      clearTimeout(timer);
-      worker.removeEventListener("message", handler);
-      worker.removeEventListener("error", onError);
-      resolve(move);
-    };
-    const handler = (e: MessageEvent) => {
-      const data = e.data as {
-        type?: string;
-        callId?: number;
-        move?: WorkerMove | null;
-      };
-      if (!data || data.type !== "result" || data.callId !== callId) return;
-      finish(data.move ?? null);
-    };
-    // A worker that dies mid-search (or never answers) must not leave the
-    // human staring at an idle board. Same entry point as the bench.
-    const onError = () => {
-      finish(workerMoveFromAction(onThisThread()));
-    };
-    timer = setTimeout(() => onError(), 15000);
-    worker.addEventListener("message", handler);
-    worker.addEventListener("error", onError);
-    worker.postMessage({
-      type: "calculate",
-      gameState: serializeGameForWorker(g),
-      faction,
-      depth,
-      spare,
-      personality: getPersonality(),
-      callId,
-    });
-  });
-}
-
-let engineCallId = 0;
-
-function workerMoveFromAction(
-  move: {
-    piece: { id: string };
-    target: { q: number; r: number };
-    type: string;
-    rps?: string;
-  } | null,
-): WorkerMove | null {
-  if (!move) return null;
-  return {
-    pieceId: move.piece.id,
-    targetQ: move.target.q,
-    targetR: move.target.r,
-    moveType: move.type,
-    rps: String(move.rps ?? ""),
-  };
-}
-
 // ─── Global State ───────────────────────────────────────────────────
 
 let autoBattleActive = false;
@@ -785,18 +282,7 @@ function applySettings(settings: GameSettings): void {
   renderer.setRotation(currentBoardRotation);
 
   autoBattleActive = settings.autoBattle;
-  const autoBattleBtn = document.getElementById(
-    "auto-battle-btn",
-  ) as HTMLButtonElement;
-  if (autoBattleBtn) {
-    if (autoBattleActive) {
-      autoBattleBtn.textContent = autoBattleButtonText();
-      autoBattleBtn.classList.add("active");
-    } else {
-      autoBattleBtn.textContent = autoBattleButtonText();
-      autoBattleBtn.classList.remove("active");
-    }
-  }
+  updateAutoBattleButton();
   // Persisted auto-battle must actually RESUME playing — setting the flag
   // and button state alone left a zombie "active" UI after reload (the
   // loop was only ever started by the toggle button or the shortcut).
@@ -1181,6 +667,28 @@ function addToLog(result: GameResult): void {
   moveLogEl.scrollTop = moveLogEl.scrollHeight;
 }
 
+/** Marks the picked-up piece and its targets, with rps split by outcome. */
+function showSelection(result: GameResult, hex: Hex): void {
+  renderer.selectCell(hex);
+  renderer.highlightCells(result.moves ?? [], "highlight-move");
+  if (game.rpsEnabled && result.rpsAttacks) {
+    lastRpsAttacks = result.rpsAttacks as RpsBuckets;
+    renderer.highlightCells(
+      result.rpsAttacks.advantage ?? [],
+      "highlight-attack-advantage",
+    );
+    renderer.highlightCells(
+      result.rpsAttacks.disadvantage ?? [],
+      "highlight-attack-disadvantage",
+    );
+    applyRpsHexTitles(result.piece ?? game.selectedPiece, lastRpsAttacks);
+  } else {
+    lastRpsAttacks = null;
+    applyRpsHexTitles(null, null);
+    renderer.highlightCells(result.attacks ?? [], "highlight-attack");
+  }
+}
+
 // ─── Cell Click Handler ──────────────────────────────────────────────
 
 // Hover preview: while no piece is selected, hovering one of your own pieces
@@ -1267,24 +775,7 @@ renderer.onCellClick = (hex: { q: number; r: number }) => {
 
   if (result.action === "select") {
     sounds.playSelect();
-    renderer.selectCell(hexObj);
-    renderer.highlightCells(result.moves ?? [], "highlight-move");
-    lastRpsAttacks = (result.rpsAttacks as RpsBuckets) || null;
-    if (game.rpsEnabled && result.rpsAttacks) {
-      renderer.highlightCells(
-        result.rpsAttacks.advantage ?? [],
-        "highlight-attack-advantage",
-      );
-      renderer.highlightCells(
-        result.rpsAttacks.disadvantage ?? [],
-        "highlight-attack-disadvantage",
-      );
-      applyRpsHexTitles(result.piece ?? game.selectedPiece, lastRpsAttacks);
-    } else {
-      lastRpsAttacks = null;
-      applyRpsHexTitles(null, null);
-      renderer.highlightCells(result.attacks ?? [], "highlight-attack");
-    }
+    showSelection(result, hexObj);
   } else if (result.action === "deselect") {
     lastRpsAttacks = null;
     applyRpsHexTitles(null, null);
@@ -1329,98 +820,36 @@ renderer.onPieceLongPress = (
   if (game.state === GAME_STATE.GAME_OVER) return;
   if (piece.faction !== game.currentFaction) return;
 
-  showContextMenu(piece, position);
+  const { moves, attacks } = game.getLegalMoves(piece);
+  showContextMenu(
+    piece,
+    position,
+    moves.length > 0 || attacks.length > 0,
+    (action) => void handleContextMenuAction(action, piece),
+  );
 };
 
-function showContextMenu(
-  piece: Piece,
-  position: { clientX: number; clientY: number },
-): void {
-  const existing = document.getElementById("piece-context-menu");
-  if (existing) existing.remove();
+async function saveGame(): Promise<void> {
+  const { downloadGame } = await loadReplayModule();
+  downloadGame(game, `trischach-${new Date().toISOString().slice(0, 10)}.tspn`);
+}
 
-  const { moves, attacks } = game.getLegalMoves(piece);
-  const hasMoves = moves.length > 0 || attacks.length > 0;
-
-  const menu = document.createElement("div");
-  menu.id = "piece-context-menu";
-  menu.className = "piece-context-menu";
-  menu.style.left = `${position.clientX}px`;
-  menu.style.top = `${position.clientY}px`;
-
-  const header = document.createElement("div");
-  header.className = "context-menu-header";
-  header.textContent = `${piece.symbol} ${pieceName(piece.type)} (${factionName(piece.faction)})`;
-  menu.appendChild(header);
-
-  const divider = document.createElement("div");
-  divider.className = "context-menu-divider";
-  menu.appendChild(divider);
-
-  const addItem = (action: string, icon: string, label: string): void => {
-    const btn = document.createElement("button");
-    btn.className = "context-menu-item";
-    btn.dataset.action = action;
-    const iconSpan = document.createElement("span");
-    iconSpan.className = "context-menu-icon";
-    iconSpan.textContent = icon;
-    const labelSpan = document.createElement("span");
-    labelSpan.textContent = label;
-    btn.append(iconSpan, labelSpan);
-    menu.appendChild(btn);
-  };
-
-  if (hasMoves) {
-    addItem("show-moves", "🎯", t("ctxShowMoves"));
+/** Copies the game and says so on the copy button. */
+async function copyGame(): Promise<void> {
+  const copyBtn = document.getElementById("copy-btn");
+  let text = t("copied");
+  try {
+    const { copyGameToClipboard } = await loadReplayModule();
+    await copyGameToClipboard(game);
+  } catch (e) {
+    console.error("Copy failed:", e);
+    text = t("copyFailed");
   }
-
-  addItem("undo", "↩️", t("ctxUndo"));
-  addItem("save", "💾", t("ctxSave"));
-  addItem("copy", "📋", t("ctxCopy"));
-
-  const divider2 = document.createElement("div");
-  divider2.className = "context-menu-divider";
-  menu.appendChild(divider2);
-
-  const dangerBtn = document.createElement("button");
-  dangerBtn.className = "context-menu-item context-menu-danger";
-  dangerBtn.dataset.action = "deselect";
-  const dangerIcon = document.createElement("span");
-  dangerIcon.className = "context-menu-icon";
-  dangerIcon.textContent = "✕";
-  const dangerLabel = document.createElement("span");
-  dangerLabel.textContent = t("cancel");
-  dangerBtn.append(dangerIcon, dangerLabel);
-  menu.appendChild(dangerBtn);
-
-  document.body.appendChild(menu);
-  requestAnimationFrame(() => {
-    const rect = menu.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-
-    if (rect.right > viewportWidth - 10) {
-      menu.style.left = `${viewportWidth - rect.width - 10}px`;
-    }
-    if (rect.bottom > viewportHeight - 10) {
-      menu.style.top = `${viewportHeight - rect.height - 10}px`;
-    }
-  });
-
-  menu.querySelectorAll(".context-menu-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      void handleContextMenuAction((btn as HTMLElement).dataset.action, piece);
-      hideContextMenu();
-    });
-  });
-
-  const closeOnClick = (e: MouseEvent) => {
-    if (!menu.contains(e.target as Node)) {
-      hideContextMenu();
-      document.removeEventListener("click", closeOnClick);
-    }
-  };
-  setTimeout(() => document.addEventListener("click", closeOnClick), 0);
+  if (!copyBtn) return;
+  copyBtn.textContent = text;
+  setTimeout(() => {
+    copyBtn.textContent = STATIC_UI_TEXTS["copy-btn"]![getUiLanguage()];
+  }, 1500);
 }
 
 async function handleContextMenuAction(
@@ -1440,62 +869,22 @@ async function handleContextMenuAction(
       const selectResult = game.handleCellClick(piece.pos);
       if (selectResult && selectResult.action === "select") {
         renderer.clearHighlights();
-        renderer.selectCell(piece.pos);
-        renderer.highlightCells(selectResult.moves ?? [], "highlight-move");
-        lastRpsAttacks = (selectResult.rpsAttacks as RpsBuckets) || null;
-        if (game.rpsEnabled && selectResult.rpsAttacks) {
-          renderer.highlightCells(
-            selectResult.rpsAttacks.advantage ?? [],
-            "highlight-attack-advantage",
-          );
-          renderer.highlightCells(
-            selectResult.rpsAttacks.disadvantage ?? [],
-            "highlight-attack-disadvantage",
-          );
-          applyRpsHexTitles(
-            selectResult.piece ?? game.selectedPiece,
-            lastRpsAttacks,
-          );
-        } else {
-          lastRpsAttacks = null;
-          applyRpsHexTitles(null, null);
-          renderer.highlightCells(
-            selectResult.attacks ?? [],
-            "highlight-attack",
-          );
-        }
+        showSelection(selectResult, piece.pos);
         updateUI();
         markMateDanger();
       }
       break;
     }
-    case "undo": {
-      const snap = game.undo();
-      if (snap) updateUI();
+    case "undo":
+      solo.undoLastMove();
       break;
-    }
-    case "save": {
-      const { downloadGame } = await loadReplayModule();
-      downloadGame(
-        game,
-        `trischach-${new Date().toISOString().slice(0, 10)}.tspn`,
-      );
+    case "save":
+      await saveGame();
       break;
-    }
-    case "copy": {
-      navigator.clipboard
-        .writeText(window.replayController?.exportTSPN() || "")
-        .then(() => {
-          console.log("TSPN copied to clipboard");
-        });
+    case "copy":
+      await copyGame();
       break;
-    }
   }
-}
-
-function hideContextMenu(): void {
-  const existing = document.getElementById("piece-context-menu");
-  if (existing) existing.remove();
 }
 
 // ─── Auto-Battle ────────────────────────────────────────────────────
@@ -1568,13 +957,7 @@ function triggerAutoMove(delay = 400): void {
         showCombat(result);
       } else {
         autoBattleActive = false;
-        const autoBattleBtn = document.getElementById(
-          "auto-battle-btn",
-        ) as HTMLButtonElement;
-        if (autoBattleBtn) {
-          autoBattleBtn.textContent = autoBattleButtonText();
-          autoBattleBtn.classList.remove("active");
-        }
+        updateAutoBattleButton();
         updateUI();
       }
     } else {
@@ -1661,13 +1044,7 @@ function showCombat(result: GameResult): void {
   if (stopBtn) {
     stopBtn.onclick = () => {
       autoBattleActive = false;
-      const autoBattleBtn = document.getElementById(
-        "auto-battle-btn",
-      ) as HTMLButtonElement;
-      if (autoBattleBtn) {
-        autoBattleBtn.textContent = autoBattleButtonText();
-        autoBattleBtn.classList.remove("active");
-      }
+      updateAutoBattleButton();
       clearTimeout(autoBattleTimer!);
       // Persist the stop like every other stop path (toggle button,
       // restart, play-as change) — otherwise a reload resurrects it.
@@ -1718,13 +1095,7 @@ function showCombat(result: GameResult): void {
     if (result.gameOver) {
       sounds.playWin();
       autoBattleActive = false;
-      const autoBattleBtn = document.getElementById(
-        "auto-battle-btn",
-      ) as HTMLButtonElement;
-      if (autoBattleBtn) {
-        autoBattleBtn.textContent = autoBattleButtonText();
-        autoBattleBtn.classList.remove("active");
-      }
+      updateAutoBattleButton();
     } else if (autoBattleActive) {
       triggerAutoMove();
     }
@@ -1972,13 +1343,7 @@ function restartGame(): void {
   }
 
   autoBattleActive = false;
-  const autoBattleBtn = document.getElementById(
-    "auto-battle-btn",
-  ) as HTMLButtonElement;
-  if (autoBattleBtn) {
-    autoBattleBtn.textContent = autoBattleButtonText();
-    autoBattleBtn.classList.remove("active");
-  }
+  updateAutoBattleButton();
   clearTimeout(autoBattleTimer!);
   saveSettings({ ...loadSettings(), autoBattle: false });
   updateUI();
@@ -1988,13 +1353,7 @@ function startAutoBattleFromShortcut(): void {
   if (game.state === "game_over") return;
   solo.cancelSearch();
   autoBattleActive = true;
-  const autoBattleBtn = document.getElementById(
-    "auto-battle-btn",
-  ) as HTMLButtonElement;
-  if (autoBattleBtn) {
-    autoBattleBtn.textContent = autoBattleButtonText();
-    autoBattleBtn.classList.add("active");
-  }
+  updateAutoBattleButton();
   saveSettings({ ...loadSettings(), autoBattle: true });
   triggerAutoMove();
 }
@@ -2020,17 +1379,13 @@ function applyShortcutParams(): void {
 function stopAutoPlay(): void {
   solo.cancelSearch();
   autoBattleActive = false;
-  const autoBattleBtn = document.getElementById(
-    "auto-battle-btn",
-  ) as HTMLButtonElement;
-  if (autoBattleBtn) {
-    autoBattleBtn.textContent = autoBattleButtonText();
-    autoBattleBtn.classList.remove("active");
-  }
+  updateAutoBattleButton();
   clearTimeout(autoBattleTimer!);
 }
 
 function initEventListeners(): void {
+  const { showTutorial, hideTutorial, finishTutorial } =
+    createTutorialDialog(tutorialOverlay);
   const { showStatsDashboard, showFeedbackForm } = createStatsFeedback({
     puzzleOverlay,
     getContext: currentFeedbackContext,
@@ -2069,15 +1424,9 @@ function initEventListeners(): void {
     if (game.state === "game_over") return;
     solo.cancelSearch();
     autoBattleActive = !autoBattleActive;
-    if (autoBattleActive) {
-      autoBattleBtn.textContent = autoBattleButtonText();
-      autoBattleBtn.classList.add("active");
-      triggerAutoMove();
-    } else {
-      autoBattleBtn.textContent = autoBattleButtonText();
-      autoBattleBtn.classList.remove("active");
-      clearTimeout(autoBattleTimer!);
-    }
+    updateAutoBattleButton();
+    if (autoBattleActive) triggerAutoMove();
+    else clearTimeout(autoBattleTimer!);
     saveSettings({ ...loadSettings(), autoBattle: autoBattleActive });
     updateCoachStrip();
   });
@@ -2180,13 +1529,7 @@ function initEventListeners(): void {
     if (solo.human && autoBattleActive) {
       autoBattleActive = false;
       clearTimeout(autoBattleTimer!);
-      const autoBtn = document.getElementById(
-        "auto-battle-btn",
-      ) as HTMLButtonElement | null;
-      if (autoBtn) {
-        autoBtn.textContent = autoBattleButtonText();
-        autoBtn.classList.remove("active");
-      }
+      updateAutoBattleButton();
     }
     saveSettings({
       ...loadSettings(),
@@ -2205,31 +1548,11 @@ function initEventListeners(): void {
   });
 
   const saveBtn = document.getElementById("save-btn") as HTMLButtonElement;
-  saveBtn?.addEventListener("click", async () => {
-    const { downloadGame } = await loadReplayModule();
-    downloadGame(
-      game,
-      `trischach-${new Date().toISOString().slice(0, 10)}.tspn`,
-    );
-  });
+  saveBtn?.addEventListener("click", () => void saveGame());
 
-  const copyBtn = document.getElementById("copy-btn") as HTMLButtonElement;
-  copyBtn?.addEventListener("click", async () => {
-    try {
-      const { copyGameToClipboard } = await loadReplayModule();
-      await copyGameToClipboard(game);
-      copyBtn.textContent = t("copied");
-      setTimeout(() => {
-        copyBtn.textContent = STATIC_UI_TEXTS["copy-btn"]![getUiLanguage()];
-      }, 1500);
-    } catch (e) {
-      console.error("Copy failed:", e);
-      copyBtn.textContent = t("copyFailed");
-      setTimeout(() => {
-        copyBtn.textContent = STATIC_UI_TEXTS["copy-btn"]![getUiLanguage()];
-      }, 1500);
-    }
-  });
+  document
+    .getElementById("copy-btn")
+    ?.addEventListener("click", () => void copyGame());
 
   const puzzleBtn = document.getElementById("puzzle-btn") as HTMLButtonElement;
   puzzleBtn?.addEventListener("click", () => {
@@ -2330,47 +1653,6 @@ function initEventListeners(): void {
     }
   });
 
-  // Dark Mode Toggle — storage access is guarded like everywhere else in
-  // main.ts: blocked storage (sandboxed iframe, private mode) must not
-  // abort the rest of initEventListeners (skin/tutorial wiring follows).
-  function loadDarkModePreference(): void {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem("trischach-dark-mode");
-    } catch {
-      saved = null;
-    }
-    if (saved === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-      darkModeBtn?.classList.add("active");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      darkModeBtn?.classList.remove("active");
-    }
-  }
-
-  function persistDarkMode(value: string): void {
-    try {
-      localStorage.setItem("trischach-dark-mode", value);
-    } catch (e) {
-      console.warn("Failed to save dark mode:", e);
-    }
-  }
-
-  function toggleDarkMode(): void {
-    const isLight =
-      document.documentElement.getAttribute("data-theme") === "light";
-    if (isLight) {
-      document.documentElement.removeAttribute("data-theme");
-      darkModeBtn?.classList.remove("active");
-      persistDarkMode("dark");
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-      darkModeBtn?.classList.add("active");
-      persistDarkMode("light");
-    }
-  }
-
   darkModeBtn?.addEventListener("click", () => {
     toggleDarkMode();
   });
@@ -2427,86 +1709,6 @@ function initEventListeners(): void {
       refreshDynamicLanguageTexts();
       renderer.refreshCellLabels();
     });
-  }
-
-  // ─── Tutorial ─────────────────────────────────────────────────────
-  let tutorialStepIndex = 0;
-
-  function hideTutorial(): void {
-    if (!tutorialOverlay) return;
-    tutorialOverlay.classList.remove("visible");
-    tutorialOverlay.setAttribute("aria-hidden", "true");
-    tutorialOverlay.innerHTML = "";
-  }
-
-  function finishTutorial(): void {
-    markTutorialDone();
-    hideTutorial();
-  }
-
-  function renderTutorialStep(index: number): void {
-    if (!tutorialOverlay) return;
-    const steps = getTutorialSteps();
-    const step = steps[index];
-    if (!step) {
-      finishTutorial();
-      return;
-    }
-    tutorialStepIndex = index;
-    const isLast = index >= steps.length - 1;
-    tutorialOverlay.innerHTML = `
-      <div class="tutorial-box" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
-        <div class="tutorial-icon">${step.icon}</div>
-        <h2 class="tutorial-title" id="tutorial-title">${escapeHtml(step.title)}</h2>
-        <p class="tutorial-body">${escapeHtml(step.body)}</p>
-        <ul class="tutorial-bullets">
-          ${step.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
-        </ul>
-        <div class="tutorial-progress" aria-hidden="true">
-          ${steps
-            .map(
-              (_, i) =>
-                `<span class="tutorial-dot${i === index ? " active" : ""}"></span>`,
-            )
-            .join("")}
-        </div>
-        <div class="tutorial-actions">
-          <button type="button" class="tutorial-btn ghost" id="tutorial-skip">${t("tutorialSkip")}</button>
-          ${
-            index > 0
-              ? `<button type="button" class="tutorial-btn" id="tutorial-back">${t("back")}</button>`
-              : ""
-          }
-          <button type="button" class="tutorial-btn primary" id="tutorial-next">
-            ${isLast ? t("tutorialStart") : t("tutorialNext")}
-          </button>
-        </div>
-      </div>
-    `;
-    tutorialOverlay.classList.add("visible");
-    tutorialOverlay.setAttribute("aria-hidden", "false");
-
-    document
-      .getElementById("tutorial-skip")
-      ?.addEventListener("click", () => finishTutorial());
-    document
-      .getElementById("tutorial-back")
-      ?.addEventListener("click", () => renderTutorialStep(index - 1));
-    document.getElementById("tutorial-next")?.addEventListener("click", () => {
-      if (isLast) finishTutorial();
-      else renderTutorialStep(index + 1);
-    });
-    // Inhalt wurde getauscht — Fokus auf den Weiter-Button des neuen Schritts
-    // (das Rückgabe-Ziel bleibt der ursprüngliche Opener).
-    activateDialogFocus(
-      tutorialOverlay,
-      document.getElementById("tutorial-next") as HTMLElement | null,
-    );
-  }
-
-  function showTutorial(fromStart = true): void {
-    if (fromStart) tutorialStepIndex = 0;
-    renderTutorialStep(tutorialStepIndex);
   }
 
   document

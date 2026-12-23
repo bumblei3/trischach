@@ -7,6 +7,17 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — main.ts aufteilen, Schritt 6
+
+- `main.ts` rund 1770 statt 2567 Zeilen. Eigene Dateien haben jetzt: Einstellungen
+  (`settings.ts`), Engine-Anbindung (`engine-client.ts`), Figurenmenü (`context-menu.ts`),
+  Hell/Dunkel (`dark-mode.ts`) und das Tutorial-Fenster (`tutorial-dialog.ts`).
+- Der Automatik-Knopf wurde an acht Stellen von Hand umgeschaltet, jetzt in
+  `updateAutoBattleButton()`. Die Auswahl einer Figur zeichnet nur noch `showSelection()`.
+- Dabei gefunden: Das Figurenmenü hatte alte Kopien von „Rückgängig“ und „Kopieren“. Es
+  nutzt jetzt denselben Code wie die Knöpfe (`tests-e2e/context-menu.spec.ts`).
+- Entfernt: ungenutzte CSS-Klassen, ein Text und alte Re-Exports.
+
 ## 2026-12-23 — Leichter Einstieg läuft aus, Kampffenster wegklickbar
 
 Der Schutz endete nach zehn eigenen Zügen auf einen Schlag, und genau dann flog der Mensch

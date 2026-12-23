@@ -652,7 +652,6 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
   },
 
   // Puzzles
-  puzzleClose: { de: "Schließen", en: "Close" },
   puzzleDaily: { de: "Heute:", en: "Today:" },
   puzzleSolvedTag: { de: "GELÖST", en: "SOLVED" },
   puzzleStreak: { de: "🔥 Tages-Serie:", en: "🔥 Daily streak:" },

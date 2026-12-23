@@ -26,14 +26,6 @@ import type {
 } from "./types.ts";
 import { GAME_STATE } from "./game-constants.ts";
 
-// Re-export for backwards compatibility
-export {
-  isKingdomCheck as isKingInCheck,
-  legalMoveCheck as wouldBeInCheck,
-  isCheckmateInternal as isCheckmate,
-  isStalemateInternal as isStalemate,
-} from "./game-check.ts";
-
 // Re-export types
 export type { GameResult, Piece, GameState } from "./types.ts";
 

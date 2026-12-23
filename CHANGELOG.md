@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Menü an der Figur** (Rechtsklick oder langer Druck): „Rückgängig“ und „Kopieren“ tun jetzt
+  dasselbe wie die Knöpfe. Vorher blieb die Zwischenablage ohne geladene Partie leer.
 - **Umwandlung:** Die Tasten Q, R, B und N wirken auch, wenn du erst kurz überlegst.
 - Tab erreicht keine Knöpfe in geschlossenen Fenstern mehr.
 - **Richtige Züge zählen:** Führen in einem Puzzle mehrere Züge zum Matt, gelten jetzt alle.
