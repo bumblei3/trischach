@@ -35,6 +35,17 @@ Partien, rund 10.000 Züge), dazu sechs Partien im Browser mit Brett, Verlauf un
 - Mit beiden Korrekturen gab es in 154 weiteren Partien keine Abweichung.
   `tests/undo-roundtrip.test.ts` prüft das jetzt dauerhaft an acht Partien.
 
+## 2026-12-23 — `ai-core.ts` aufgeteilt
+
+2543 Zeilen, jetzt rund 1000. Reines Verschieben, die KI spielt gleich. `ai-core.ts` enthält
+die Suche und reicht die Teile weiter, deshalb blieb jeder Import, wie er war.
+
+- `ai-values.ts`: Figurenwerte, Schere-Stein-Papier, Abtausch
+- `ai-personality.ts`: Spielstile und ihre Gewichte
+- `ai-transposition.ts`: Zobrist-Hash und Stellungstabelle
+- `ai-eval.ts`: Bewertung ohne Vorausrechnen
+- `ai-moves.ts`: Züge erzeugen, ausführen, zurücknehmen, Wiederholungen
+
 ## 2026-12-23 — Letzter Ausweg hält länger, falsches Remis nach Rückgängig
 
 Der gezeigte Zug musste nur eine Runde halten. Jetzt sucht der Worker nach dem schnellen Fund
