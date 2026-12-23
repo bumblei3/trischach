@@ -9,11 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Verlauf:** Zeigst du auf einen Zug, sind seine Felder auf dem Brett markiert.
 - **Leichter Einstieg:** Mit dem neuen Knopf bei „Gegen die KI spielen“ setzt dich die KI in
   deinen ersten 10 Zügen nicht matt. Danach spielt sie wie immer.
 
+### Changed
+
+- **KI-Tiefe:** Heißt jetzt „KI-Tiefe im Endspiel“ mit den Stufen niedrig bis sehr hoch, weil
+  sie erst bei weniger als 25 Figuren wirkt.
+
 ### Fixed
 
+- **Handy:** Das Brett verrutscht nicht mehr, wenn der Hinweis darüber zwei Zeilen braucht.
 - **Brett dreht sich mit:** Auch wer Natur oder Wasser schon vor v1.18.0 gewählt hatte,
   sieht seine Fraktion jetzt unten.
 

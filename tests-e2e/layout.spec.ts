@@ -60,3 +60,42 @@ test("Handy: keine waagerechte Scrollleiste, Brett vor den Knöpfen", async ({
   const button = (await page.locator("#restart-btn").boundingBox())!;
   expect(board.y + board.height).toBeLessThanOrEqual(button.y);
 });
+
+test("Handy: das Brett bleibt stehen, wenn der Hinweis umbricht", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#board-svg .piece");
+  const top = (text: string) =>
+    page.evaluate((value) => {
+      document.getElementById("status")!.textContent = value;
+      return document.getElementById("board-svg")!.getBoundingClientRect().top;
+    }, text);
+  const short = await top("KI denkt");
+  for (const text of [
+    "Wähle eine Figur · noch 6 Züge ohne Schach",
+    "Vorsicht: Auf gestrichelten Feldern droht dir Matt",
+    "⚠️ Schach — Wasser 🌊 muss dem Schach entkommen",
+  ]) {
+    expect(await top(text)).toBe(short);
+  }
+});
+
+test("Verlauf: der Zug unter dem Zeiger ist auf dem Brett markiert", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#board-svg .piece");
+  const cell = (q: number, r: number) =>
+    page.locator(`[data-q="${q}"][data-r="${r}"] .hex-polygon`);
+  await cell(-3, 6).click({ force: true });
+  await cell(-3, 5).click({ force: true });
+  const marked = page.locator(".highlight-log-move");
+  await expect(marked).toHaveCount(0);
+  await page.locator("#move-log .move-entry").hover();
+  await expect(marked).toHaveCount(2);
+  await expect(cell(-3, 5)).toHaveClass(/highlight-log-move/);
+  await page.locator("#header").hover();
+  await expect(marked).toHaveCount(0);
+});

@@ -180,12 +180,12 @@ describe("Main UI & Events", () => {
     await import("../js/main.ts");
     const svg = byId("board-svg");
     // Wait until applySettings provably ran: the depth label only flips to
-    // "KI: Mittel" (seeded depth 2) once the async init chain loaded the
-    // settings. The HTML default label is already "KI: Schwer", so a fixed
+    // "Tiefe: mittel" (seeded depth 2) once the async init chain loaded the
+    // settings. The HTML default label is already "Tiefe: hoch", so a fixed
     // microtask flush races the chain and can pass vacuously.
     const label = byId("depth-label");
-    await waitForInitCondition(() => label.textContent === "KI: Mittel");
-    expect(label.textContent).toBe("KI: Mittel");
+    await waitForInitCondition(() => label.textContent === "Tiefe: mittel");
+    expect(label.textContent).toBe("Tiefe: mittel");
     // Valid seeded values survive sanitization untouched.
     const personality = byId("personality-select") as HTMLSelectElement;
     expect(personality.value).toBe("tactical");
