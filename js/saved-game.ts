@@ -55,7 +55,10 @@ export function unpackGame(
   game: Game,
   onMove: (result: GameResult) => void = () => {},
 ): boolean {
-  const { rpsEnabled } = game;
+  const { rpsEnabled, onGameOver, onDraw } = game;
+  // The end of a game was already reported when it was played.
+  game.onGameOver = null;
+  game.onDraw = null;
   try {
     for (const [q, r, toQ, toR, promotion, rpsOff] of saved.moves) {
       game.rpsEnabled = !rpsOff;
@@ -71,7 +74,7 @@ export function unpackGame(
     }
     return true;
   } finally {
-    game.rpsEnabled = rpsEnabled;
+    Object.assign(game, { rpsEnabled, onGameOver, onDraw });
   }
 }
 

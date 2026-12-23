@@ -61,6 +61,8 @@ export interface MoveHistoryEntry {
   faction?: Faction | string;
   pieceName?: string;
   rpsResult?: RpsResult;
+  /** Rock-paper-scissors was off for this move; it can change mid-game. */
+  rpsOff?: boolean;
   promotion?: boolean;
   promotionType?: string | null;
   inCheck?: boolean;
@@ -139,6 +141,20 @@ export interface SerializeOptions {
   [header: string]: string | boolean | undefined;
 }
 
+/** Moves played without rock-paper-scissors are marked one by one. */
+const RPS_OFF_MARK = "[rps off]";
+
+/** False only if the whole game was played without rock-paper-scissors. */
+function usesRps(game: GameLike): boolean {
+  const moves = (game.moveHistory ?? []).filter(
+    (m) => m && !isPromotionOnlyEntry(m),
+  );
+  if (moves.length === 0 || game.rpsEnabled === false) {
+    return game.rpsEnabled !== false || moves.some((m) => !m.rpsOff);
+  }
+  return !moves.every((m) => m.rpsOff);
+}
+
 /**
  * Serialize a game to TSPN format string.
  */
@@ -151,7 +167,7 @@ export function serializeGame(
     site = "TriSchach",
     round = "1",
     result = getResultString(game),
-    rpsEnabled = game.rpsEnabled,
+    rpsEnabled = usesRps(game),
     includeComments = true,
     ...headerOverrides
   } = options;
@@ -213,7 +229,8 @@ export function serializeGame(
   for (let i = 0; i < moveHistory.length; i++) {
     const move = moveHistory[i];
     if (!move) continue;
-    const notation = formatMove(move, game, i);
+    let notation = formatMove(move, game, i);
+    if (rpsEnabled && move.rpsOff) notation += ` ${RPS_OFF_MARK}`;
 
     if (moveBuffer.length === 0) {
       moveBuffer.push(`${moveNumber}. ${notation}`);
@@ -254,6 +271,13 @@ export function formatMove(
   game?: GameLike,
   moveIndex?: number,
 ): string {
+  // Moves that were read from a file have no live piece, but their notation.
+  if (!move.piece && move.raw) {
+    return move.elimination
+      ? `${move.raw} [${move.elimination} eliminated]`
+      : move.raw;
+  }
+
   // Use 'to' for target position (move history uses 'to', not 'target')
   const target = move.to ?? move.target;
 
@@ -407,6 +431,7 @@ interface ParsedMove {
   checkmate?: boolean;
   isCapture?: boolean;
   elimination?: string | null;
+  rpsOff?: boolean;
 }
 
 interface ParsedTSPN {
@@ -475,9 +500,11 @@ export function parseMoveText(text: string): ParsedMove[] {
     // sign (">", "<#") and "[nature eliminated]". Other annotations are skipped.
     const pattern =
       /([^\s[\]]+)(?:\s+([<>=](?:=[QRBN])?[#+]?)(?=\s|$))?(?:\s+\[([a-z]+)\s+eliminated\])?|\[[^\]]*\]/gi;
-    for (const [, notation, suffix, elimination] of withoutNumber.matchAll(
+    for (const [match, notation, suffix, elimination] of withoutNumber.matchAll(
       pattern,
     )) {
+      const last = moves.at(-1);
+      if (match === RPS_OFF_MARK && last) last.rpsOff = true;
       if (!notation) continue;
       const parsed = parseMoveToken(
         suffix ? `${notation} ${suffix}` : notation,
@@ -694,6 +721,12 @@ function toHexOrNull(
   return new Hex((coord as { q: number }).q, (coord as { r: number }).r);
 }
 
+/** Sets rock-paper-scissors the way it was for this move. */
+function applyRps(game: GameLike, move: MoveHistoryEntry, usual?: boolean) {
+  if (move.rpsOff) game.rpsEnabled = false;
+  else if (usual !== undefined) game.rpsEnabled = usual;
+}
+
 /**
  * Promotion-only entries carry no target square: live games record the
  * promotion as its own move-history entry (action "promotion"), and TSPN
@@ -723,6 +756,7 @@ export function* replayGame(
   moveHistory: MoveHistoryEntry[],
 ): Generator<ReplayStep> {
   const game = cloneGameForReplay(initialGame);
+  const { rpsEnabled } = game;
   yield { game: cloneGameState(game), move: null, index: -1 };
 
   for (let i = 0; i < moveHistory.length; i++) {
@@ -738,6 +772,7 @@ export function* replayGame(
       };
       continue;
     }
+    applyRps(game, move, rpsEnabled);
     const piece = resolveSourcePiece(game, move);
     const target = toHexOrNull(move.target ?? move.to);
 
@@ -783,6 +818,7 @@ export class ReplayController {
   precomputeStates(): void {
     let game = cloneGameForReplay(this.initialGame);
     this.states = [cloneGameState(game)];
+    const { rpsEnabled } = game;
 
     for (const move of this.moveHistory) {
       if (!move) continue;
@@ -791,6 +827,7 @@ export class ReplayController {
         this.states.push(cloneGameState(game));
         continue;
       }
+      applyRps(game, move, rpsEnabled);
       const piece = resolveSourcePiece(game, move);
       const target = toHexOrNull(move.target ?? move.to);
 
@@ -806,6 +843,7 @@ export class ReplayController {
       }
       this.states.push(cloneGameState(game));
     }
+    if (rpsEnabled !== undefined) game.rpsEnabled = rpsEnabled;
   }
 
   getCurrentState(): ReplayStateSnapshot {
@@ -862,65 +900,30 @@ export class ReplayController {
     return this.currentIndex + 1;
   }
 
-  /** Export current game state as TSPN string (including all moves played so far) */
+  /** The game up to the current position as a TSPN string. */
   exportTSPN(headers: Record<string, string> = {}): string {
-    // Reconstruct a temporary game to serialize
-    const tempGame: GameLike = {
-      pieces: (this.initialGame.pieces ?? []).map((p) => ({ ...p })),
-      currentFaction: this.initialGame.currentFaction,
-      currentFactionIdx: this.initialGame.currentFactionIdx,
-      state: this.initialGame.state,
-      eliminatedFactions: new Set(this.initialGame.eliminatedFactions ?? []),
-      rpsEnabled: this.initialGame.rpsEnabled,
-      moveHistory: this.moveHistory.slice(0, this.currentIndex + 1),
-    };
-
-    const defaultHeaders = {
-      Event: "TriSchach Game",
-      Site: "Local",
-      Date: new Date().toISOString().split("T")[0],
-      Round: "1",
-      White: "Fire",
-      Black: "Water",
-      Green: "Nature",
-      Result: "*",
-      RPS: tempGame.rpsEnabled ? "on" : "off",
-      Variant: "TriSchach",
-      Version: "1.0",
-    };
-
-    const allHeaders = { ...defaultHeaders, ...headers };
-    return serializeGame(tempGame, { ...headers, ...allHeaders });
+    return this.exportMoves(this.currentIndex + 1, headers);
   }
 
-  /** Export the complete game as TSPN string (all moves from start to finish) */
+  /** The complete game as a TSPN string, whatever position is shown. */
   exportTSPNFull(headers: Record<string, string> = {}): string {
-    const tempGame: GameLike = {
-      pieces: (this.initialGame.pieces ?? []).map((p) => ({ ...p })),
-      currentFaction: this.initialGame.currentFaction,
-      currentFactionIdx: this.initialGame.currentFactionIdx,
-      state: "game_over",
-      eliminatedFactions: new Set(this.initialGame.eliminatedFactions ?? []),
-      rpsEnabled: this.initialGame.rpsEnabled,
-      moveHistory: this.moveHistory, // ALL moves
-    };
+    return this.exportMoves(this.moveHistory.length, headers);
+  }
 
-    const defaultHeaders = {
-      Event: "TriSchach Game",
-      Site: "Local",
-      Date: new Date().toISOString().split("T")[0],
-      Round: "1",
-      White: "Fire",
-      Black: "Water",
-      Green: "Nature",
-      Result: "*",
-      RPS: tempGame.rpsEnabled ? "on" : "off",
-      Variant: "TriSchach",
-      Version: "1.0",
+  private exportMoves(count: number, headers: Record<string, string>): string {
+    // Keeps start faction, grace period and rule version: without them the
+    // file would be played under other rules when it is loaded again.
+    const game: GameLike = {
+      ...this.initialGame,
+      moveHistory: this.moveHistory.slice(0, count),
     };
-
-    const allHeaders = { ...defaultHeaders, ...headers };
-    return serializeGame(tempGame, { ...headers, ...allHeaders });
+    const whole = count === this.moveHistory.length;
+    return serializeGame(game, {
+      event: "TriSchach Game",
+      site: "Local",
+      ...(whole ? {} : { result: "*" }),
+      ...headers,
+    });
   }
 }
 
@@ -1010,6 +1013,7 @@ export function reconstructGameFromTSPN(
   // Apply RPS setting from headers
   const rpsHeader = parsedTSPN.headers?.RPS?.toLowerCase();
   game.rpsEnabled = rpsHeader !== "off";
+  if (!game.rpsEnabled) for (const m of parsedTSPN.moves) m.rpsOff = true;
   const version = parsedTSPN.headers?.Version;
   if (version === LEGACY_REPLAY_VERSION) applyLegacyRules(game);
   if (version === CORNER_REPLAY_VERSION) game.cornerPromotion = true;

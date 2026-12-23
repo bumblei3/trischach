@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Zurück zur Partie:** Wer im Verlauf auf einen Zug klickt oder eine Datei lädt, kommt mit
+  einem Knopf in der Wiederholungsleiste zurück in die eigene Partie. Vorher war sie verloren.
+
+### Fixed
+
+- **Export aus der Wiederholung:** „TSPN“ und „Ganze Partie“ speichern jetzt wirklich die Züge.
+  Vorher stand in der Datei für jeden Zug nur eine Umwandlung.
+- **Schere-Stein-Papier mitten in der Partie umgeschaltet:** Solche Partien werden jetzt richtig
+  gespeichert und geladen.
+- **Statistik:** Nach einer Wiederholung zählen Partien wieder mit, und die Zugzahl stimmt auch ab
+  der zweiten Partie.
+- Eine geladene Datei verstellt Schere-Stein-Papier nicht mehr für die nächste Partie.
+
 ## [1.22.0] - 2026-12-23
 
 ### Added

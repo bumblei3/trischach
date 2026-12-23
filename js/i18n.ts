@@ -54,6 +54,7 @@ export const STATIC_UI_TEXTS: Record<string, Bilingual> = {
   "copy-btn": { de: "📋 Kopieren", en: "📋 Copy" },
   "stats-btn": { de: "📊 Statistik", en: "📊 Statistics" },
   "report-btn": { de: "💬 Problem melden", en: "💬 Report problem" },
+  "replay-back": { de: "↩️ Zur Partie", en: "↩️ To my game" },
   "replay-export-full": { de: "💾 Ganze Partie", en: "💾 Whole game" },
   "replay-analyze": { de: "🔍 Analysieren", en: "🔍 Analyze" },
   "settings-title": { de: "⚙️ Einstellungen", en: "⚙️ Settings" },
@@ -232,6 +233,13 @@ export const STATIC_UI_ATTRS: Record<string, Record<UiLanguage, AttrTexts>> = {
   "opt-play-as-empty": {
     de: { title: "Ohne KI: alle drei Fraktionen selbst ziehen" },
     en: { title: "No AI: move all three factions yourself" },
+  },
+  "replay-back": {
+    de: {
+      title: "Zurück zur eigenen Partie",
+      ariaLabel: "Zurück zur eigenen Partie",
+    },
+    en: { title: "Back to my own game", ariaLabel: "Back to my own game" },
   },
   "replay-first": {
     de: { title: "Zum Anfang", ariaLabel: "Zum Anfang" },

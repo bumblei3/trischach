@@ -7,6 +7,22 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Speichern, Laden und Wiederholung geprüft
+
+Zufallspartien als TSPN gespeichert, geladen und jede Stellung verglichen. Normale Partien
+stimmten, gefunden wurde trotzdem einiges:
+
+- **Umschalten von Schere-Stein-Papier:** Die Datei kannte nur eine Einstellung für die ganze
+  Partie. Züge ohne RPS tragen jetzt `[rps off]`; ältere Versionen überlesen das.
+- **Export aus der Wiederholung:** Geladene Züge haben keine Figur, nur ihre Notation, und
+  `formatMove` machte daraus Umwandlungen. Außerdem fehlten Startfraktion und Schonfrist, und
+  die Version „1.0“ hätte beim Laden alte Regeln eingeschaltet.
+- **Statistik:** `Object.assign(game, replayGame)` überschrieb `onGameOver` und `onDraw` mit
+  `null`. Die Zugzahl zog außerdem die der vorigen Partie ab.
+- **Zurück zur Partie** nutzt `packGame`/`unpackGame` aus `saved-game.ts`.
+
+`tests/replay-roundtrip.test.ts` vergleicht das jetzt dauerhaft.
+
 ## 2026-12-23 — Weiterspielen nach dem Neuladen
 
 Bisher war die laufende Partie nach einem Neuladen weg. `js/saved-game.ts` legt sie nach jedem

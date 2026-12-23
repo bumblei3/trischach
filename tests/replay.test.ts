@@ -462,7 +462,7 @@ describe("Replay: serializeGame", () => {
   test("custom options override defaults", () => {
     const game = createMockGame({
       rpsEnabled: false,
-      moveHistory: createMoveHistory(),
+      moveHistory: createMoveHistory().map((m) => ({ ...m, rpsOff: true })),
     });
 
     const tspn = serializeGame(game, {
