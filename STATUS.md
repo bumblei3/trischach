@@ -16,18 +16,18 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Unit-Tests | `npm test`                    | **1048/1048** (78 Files)                     | lokal, 2026-12-23 |
 | E2E        | `npm run test:e2e`            | **91/91**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
-| Build      | `npm run build`               | grün; main.js 23,8 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.2           |
+| Build      | `npm run build`               | grün; main.js 24,6 KB                        | gzip, 2026-12-23  |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.22.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
 
 ## Release-Linie
 
-| Version     | Inhalt                                                            | Stand                   |
-| ----------- | ----------------------------------------------------------------- | ----------------------- |
-| v1.21.1     | Kein falsches Remis nach „Rückgängig“, letzter Ausweg hält länger | 2026-12-23              |
-| **v1.21.2** | „Rückgängig“ nimmt eine Umwandlung ganz zurück                    | **2026-12-23, aktuell** |
+| Version     | Inhalt                                         | Stand                   |
+| ----------- | ---------------------------------------------- | ----------------------- |
+| v1.21.2     | „Rückgängig“ nimmt eine Umwandlung ganz zurück | 2026-12-23              |
+| **v1.22.0** | Weiterspielen nach dem Neuladen                | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.22.0 veröffentlicht.
+- 2026-12-23: `ai-core.ts` in Teile aufgeteilt.
 - 2026-12-23: Weiterspielen nach dem Neuladen.
 - 2026-12-23: v1.21.2 veröffentlicht.
 - 2026-12-23: Rückgängig nimmt eine Umwandlung ganz zurück.
