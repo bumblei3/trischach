@@ -17,7 +17,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | E2E        | `npm run test:e2e`            | **86/86**                                    | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 99,85 % Stmts / 92,84 % Branch               | lokal, 2026-12-10 |
 | Build      | `npm run build`               | grün; main.js 23,8 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.1           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.21.2           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
@@ -26,8 +26,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Version     | Inhalt                                                            | Stand                   |
 | ----------- | ----------------------------------------------------------------- | ----------------------- |
-| v1.21.0     | Letzter Ausweg nach dem Matt, Puzzles in drei Stufen              | 2026-12-23              |
-| **v1.21.1** | Kein falsches Remis nach „Rückgängig“, letzter Ausweg hält länger | **2026-12-23, aktuell** |
+| v1.21.1     | Kein falsches Remis nach „Rückgängig“, letzter Ausweg hält länger | 2026-12-23              |
+| **v1.21.2** | „Rückgängig“ nimmt eine Umwandlung ganz zurück                    | **2026-12-23, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-23: v1.21.2 veröffentlicht.
 - 2026-12-23: Rückgängig nimmt eine Umwandlung ganz zurück.
 - 2026-12-23: v1.21.1 veröffentlicht.
 - 2026-12-23: Letzter Ausweg hält länger, kein falsches Remis nach Rückgängig.
