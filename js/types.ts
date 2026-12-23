@@ -138,6 +138,8 @@ export interface Snapshot {
   /** For the draw rules; a move taken back must not count. */
   positionHistory?: Map<string, number>;
   halfmoveClock?: number;
+  /** Taken while the player chose the new piece for a pawn. */
+  midPromotion?: boolean;
   graceLeft?: number;
   // AI simulation extras (used by game-check.ts and game.ts simulateMove)
   prevFactionIdx?: number;

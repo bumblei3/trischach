@@ -17,7 +17,7 @@ export const PIECE_TYPE = {
   PAWN: "pawn",
 } as const;
 
-const SYMBOLS: Record<PieceType, string> = {
+export const SYMBOLS: Record<PieceType, string> = {
   king: "♚",
   queen: "♛",
   rook: "♜",

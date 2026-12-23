@@ -306,12 +306,14 @@ describe("Pawn Promotion", () => {
     expect(pawn.type).toBe(PIECE_TYPE.QUEEN);
     expect(pawn.pos.equals(new Hex(0, -2))).toBe(true);
 
-    // Undo the whole promotion move. The popped snapshot is the one taken at
-    // the move (pawn already on 0,0), so the pawn returns there as a PAWN.
+    // Undo the whole promotion move, not only the choice of the piece:
+    // otherwise a pawn is left on the last row and may move once more.
     const restored = game.undo();
     expect(restored).not.toBeNull();
     expect(pawn.type).toBe(PIECE_TYPE.PAWN); // demoted back
-    expect(pawn.pos.equals(new Hex(0, -2))).toBe(true); // back to pre-promo square
+    expect(pawn.symbol).toBe("♟");
+    expect(pawn.pos.equals(new Hex(0, -1))).toBe(true); // before the step
+    expect(game.moveHistory).toHaveLength(0);
     expect(game.state).toBe(GAME_STATE.SELECT_PIECE);
     expect(game.currentFaction).toBe(FACTION.FIRE);
   });

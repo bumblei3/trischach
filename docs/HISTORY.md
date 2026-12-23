@@ -7,6 +7,19 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Rückgängig geprüft
+
+Zufallspartien gespielt, alles zurückgenommen und den ganzen Spielstand verglichen (136
+Partien, rund 10.000 Züge), dazu sechs Partien im Browser mit Brett, Verlauf und Anzeigen.
+
+- **Umwandlung:** Schritt und Wahl der Figur sind zwei Einträge im Verlauf. `undo()` hielt
+  dazwischen an, der Bauer blieb unverwandelt auf dem letzten Feld. Der Snapshot dazwischen
+  heißt jetzt `midPromotion` und wird übersprungen. Zwei ältere Tests hatten das halbe
+  Zurücknehmen festgeschrieben.
+- **Symbol:** `restore()` setzte den Typ zurück, aber nicht das Symbol.
+- Mit beiden Korrekturen gab es in 154 weiteren Partien keine Abweichung.
+  `tests/undo-roundtrip.test.ts` prüft das jetzt dauerhaft an acht Partien.
+
 ## 2026-12-23 — Letzter Ausweg hält länger, falsches Remis nach Rückgängig
 
 Der gezeigte Zug musste nur eine Runde halten. Jetzt sucht der Worker nach dem schnellen Fund

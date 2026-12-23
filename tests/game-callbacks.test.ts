@@ -64,10 +64,7 @@ describe("Game event callbacks", () => {
     game.completePromotion(PIECE_TYPE.QUEEN);
     expect(pawn.type).toBe(PIECE_TYPE.QUEEN);
 
-    // Undo the promotion: completePromotion pushed its own snapshot, so
-    // the first undo restores the pending-promotion state and the second
-    // the pawn move itself — pawn is a pawn again at (0,-1).
-    expect(game.undo()).not.toBeNull();
+    // Step and promotion are one move: pawn is a pawn again at (0,-1).
     expect(game.undo()).not.toBeNull();
     expect(pawn.type).toBe(PIECE_TYPE.PAWN);
     expect(`${pawn.pos.q},${pawn.pos.r}`).toBe("0,-1");
