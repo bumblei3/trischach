@@ -863,10 +863,25 @@ export function dailyPuzzleIndex(date: string, n: number): number {
   return h % n;
 }
 
-/** Rotate difficulty by day-of-week: easy on weekends, medium on weekdays. */
+/** How many puzzles of each tier the selection offers. */
+const SELECTION = { easy: 4, medium: 3, hard: 3 } as const;
+
+/** A random choice from every tier, the easy ones first. */
+export function pickSelection(puzzles: Puzzle[]): Puzzle[] {
+  const shuffled = puzzles
+    .map((puzzle) => ({ puzzle, order: Math.random() }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ puzzle }) => puzzle);
+  return (["easy", "medium", "hard"] as const).flatMap((tier) =>
+    shuffled.filter((p) => p.difficulty === tier).slice(0, SELECTION[tier]),
+  );
+}
+
+/** By day of the week: easy on weekends, hard on Fridays, else medium. */
 export function preferredDifficulty(date: string): "easy" | "medium" | "hard" {
   const dow = new Date(`${date}T12:00:00.000Z`).getUTCDay();
-  return dow === 0 || dow === 6 ? "easy" : "medium";
+  if (dow === 0 || dow === 6) return "easy";
+  return dow === 5 ? "hard" : "medium";
 }
 
 async function generateDailyPuzzle(date: string): Promise<Puzzle | null> {

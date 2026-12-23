@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dailyPuzzleIndex, preferredDifficulty } from "../js/puzzle.ts";
+import {
+  dailyPuzzleIndex,
+  pickSelection,
+  preferredDifficulty,
+} from "../js/puzzle.ts";
 import type { Puzzle } from "../js/puzzle.ts";
 
 function makePuzzle(id: string, difficulty: Puzzle["difficulty"]): Puzzle {
@@ -49,16 +53,29 @@ describe("preferredDifficulty", () => {
     expect(preferredDifficulty("2026-08-30")).toBe("easy"); // Sunday
   });
 
-  it("picks medium on weekdays", () => {
+  it("picks medium from Monday to Thursday and hard on Fridays", () => {
     expect(preferredDifficulty("2026-08-24")).toBe("medium"); // Monday
-    expect(preferredDifficulty("2026-08-28")).toBe("medium"); // Friday
+    expect(preferredDifficulty("2026-08-27")).toBe("medium"); // Thursday
+    expect(preferredDifficulty("2026-08-28")).toBe("hard"); // Friday
+  });
+});
+
+describe("pickSelection", () => {
+  it("offers every tier, the easy ones first", () => {
+    const pool = (["hard", "easy", "medium"] as const).flatMap((tier) =>
+      Array.from({ length: 20 }, (_, i) => makePuzzle(`${tier}${i}`, tier)),
+    );
+    const picked = pickSelection(pool);
+    expect(picked.map((p) => p.difficulty)).toEqual([
+      ...Array(4).fill("easy"),
+      ...Array(3).fill("medium"),
+      ...Array(3).fill("hard"),
+    ]);
+    expect(new Set(picked.map((p) => p.id)).size).toBe(10);
   });
 
-  it("never returns hard while the shipped pool has no hard tier", () => {
-    const days = Array.from({ length: 400 }, (_, i) => {
-      const d = new Date(Date.UTC(2026, 0, 1 + i));
-      return preferredDifficulty(d.toISOString().split("T")[0]!);
-    });
-    expect(days).not.toContain("hard");
+  it("copes with missing tiers", () => {
+    expect(pickSelection([makePuzzle("a", "easy")])).toHaveLength(1);
+    expect(pickSelection([])).toEqual([]);
   });
 });

@@ -97,3 +97,11 @@ describe("other right moves", () => {
     expect(getPuzzleState().currentPuzzle).toBe(puzzle);
   });
 });
+
+test("the difficulty follows the number of right first moves", () => {
+  for (const p of puzzles) {
+    const expected =
+      p.mateIn === 1 ? "easy" : p.alternatives?.length ? "medium" : "hard";
+    expect(p.difficulty, p.id).toBe(expected);
+  }
+});

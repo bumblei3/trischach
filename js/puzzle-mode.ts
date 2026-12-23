@@ -163,8 +163,7 @@ export function createPuzzleMode({ puzzleOverlay }: PuzzleModeDeps): {
     showLoading(t("puzzleLoading"));
     const puzzles = await puzzleApi().loadShippedPuzzles();
     hideLoading();
-    // Show a random sample of up to 10 from the shipped pool.
-    const sample = [...puzzles].sort(() => Math.random() - 0.5).slice(0, 10);
+    const sample = puzzleApi().pickSelection(puzzles);
     if (sample.length > 0) {
       showPuzzleSelection(sample);
     } else {
