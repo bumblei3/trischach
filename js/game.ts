@@ -669,6 +669,8 @@ export class Game {
         nature: this.capturedPieces[FACTION.NATURE].map((p) => p.id),
       },
       moveHistoryLength: this.moveHistory.length,
+      positionHistory: new Map(this._positionHistory),
+      halfmoveClock: this._halfmoveClock,
       graceLeft: this.graceLeft,
     };
   }
@@ -706,6 +708,8 @@ export class Game {
     }
     // truncate moveHistory
     this.moveHistory.length = snap.moveHistoryLength;
+    this._positionHistory = new Map(snap.positionHistory);
+    this._halfmoveClock = snap.halfmoveClock ?? 0;
     this.graceLeft = snap.graceLeft ?? 0;
     this._rebuildOccupiedMap();
     // clear selection

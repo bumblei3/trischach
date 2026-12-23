@@ -112,6 +112,21 @@ test("a mated human is shown the last way out", async ({ page }) => {
   expect(legal).toBe(true);
 });
 
+test("taking back the same move again and again is no draw", async ({
+  page,
+}) => {
+  await start(page, "fire");
+  await page.locator("#opt-play-as-empty").click();
+  for (let i = 0; i < 4; i++) {
+    await cell(page, -3, 6).click({ force: true });
+    await cell(page, -3, 5).click({ force: true });
+    await expect.poll(async () => (await state(page)).turn).toBe("water");
+    expect(await page.evaluate(() => window.game.state)).toBe("select_piece");
+    await page.locator("#undo-btn").click();
+    await expect.poll(async () => (await state(page)).turn).toBe("fire");
+  }
+});
+
 test("a mated human can take the move back", async ({ page }) => {
   await start(page, "fire");
   // Without the grace period Water mates after this move.

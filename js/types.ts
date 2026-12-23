@@ -135,6 +135,9 @@ export interface Snapshot {
     nature: string[];
   };
   moveHistoryLength: number;
+  /** For the draw rules; a move taken back must not count. */
+  positionHistory?: Map<string, number>;
+  halfmoveClock?: number;
   graceLeft?: number;
   // AI simulation extras (used by game-check.ts and game.ts simulateMove)
   prevFactionIdx?: number;

@@ -7,7 +7,11 @@ import {
 import { generateBoard } from "../js/board.ts";
 import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
-import { findLastChance, pastTurns } from "../js/last-chance.ts";
+import {
+  findLastChance,
+  LASTING_ROUNDS,
+  pastTurns,
+} from "../js/last-chance.ts";
 import { mateThreatAfter } from "../js/mate-danger.ts";
 import type { Faction } from "../js/types.ts";
 
@@ -74,6 +78,27 @@ test("finds a move that would have prevented the mate", () => {
   );
   expect(greedyBestMove(game, "fire", next)).not.toBeNull();
 });
+
+test("more rounds lead to a move that holds for longer", () => {
+  const game = blunder();
+  const chance = findLastChance(pastTurns(game, "fire"), "fire", 60000, 2)!;
+  expect(chance.back).toBe(1);
+
+  while (game.moveHistory.length > 0) game.undo();
+  const piece = game.pieces.find((p) => p.id === chance.move.pieceId)!;
+  move(game, piece.pos, new Hex(chance.move.q, chance.move.r));
+  for (let round = 0; round < 2; round++) {
+    engine(game);
+    engine(game);
+    expect(game.eliminatedFactions.has("fire")).toBe(false);
+    const safe = getAllActions(game, "fire").filter(
+      (a) => !mateThreatAfter(game, a.piece, a.target),
+    );
+    const next = greedyBestMove(game, "fire", safe)!;
+    expect(next).not.toBeNull();
+    move(game, next.piece.pos, next.target);
+  }
+}, 60000);
 
 test("gives up without turns or time", () => {
   expect(findLastChance([], "fire")).toBeNull();
