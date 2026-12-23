@@ -731,9 +731,20 @@ export const DYNAMIC_UI_TEXTS: Record<string, Bilingual> = {
     en: "Pieces move as in classic chess, adapted to hex coordinates",
   },
   tutorialBoard3: {
-    de: "Drehe die Ansicht mit 2-Finger-Swipe (120°-Schritte), um deine Fraktion nach unten zu bringen",
-    en: "Rotate the view with a two-finger swipe (120° steps) to bring your faction to the bottom",
+    de: "Mit „Drehen“ oder zwei Fingern drehst du das Brett",
+    en: "Turn the board with “Rotate” or two fingers",
   },
+  soloOutTitle: { de: "Du bist raus", en: "You are out" },
+  soloOutBody: {
+    de: "Dein König ist gefallen. Die anderen beiden spielen weiter.",
+    en: "Your king has fallen. The other two play on.",
+  },
+  soloWonTitle: { de: "Du hast gewonnen!", en: "You won!" },
+  soloDrawTitle: { de: "Unentschieden", en: "Draw" },
+  soloNewGame: { de: "Neue Partie", en: "New game" },
+  soloTakeBack: { de: "Zug zurücknehmen", en: "Take back move" },
+  soloWatch: { de: "Weiter zuschauen", en: "Keep watching" },
+  soloShowBoard: { de: "Brett ansehen", en: "Show board" },
   tutorialRpsTitle: { de: "Schere-Stein-Papier", en: "Rock-paper-scissors" },
   tutorialRpsBody: {
     de: "Jede Fraktion schlägt eine andere. Das entscheidet Kämpfe zusätzlich zur Figurenstärke.",
