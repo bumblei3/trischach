@@ -490,7 +490,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "nature",
       "createdAt": 1787498756940
     },
@@ -1228,7 +1228,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "water",
       "createdAt": 1787503034792
     },
@@ -1812,7 +1812,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "nature",
       "createdAt": 1787504513274
     },
@@ -2226,7 +2226,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "fire",
       "createdAt": 1797958464760
     },
@@ -2288,7 +2288,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "water",
       "createdAt": 1797958744129
     },
@@ -2378,7 +2378,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "water",
       "createdAt": 1797958770524
     },
@@ -4372,7 +4372,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "nature",
       "createdAt": 1797958430531
     },
@@ -4568,7 +4568,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "water",
       "createdAt": 1797958599381
     },
@@ -4912,7 +4912,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "fire",
       "createdAt": 1797958630568
     },
@@ -5108,7 +5108,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "fire",
       "createdAt": 1797958645647
     },
@@ -7392,7 +7392,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "water",
       "createdAt": 1797958861843
     },
@@ -8136,7 +8136,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "fire",
       "createdAt": 1797958763005
     },
@@ -8254,7 +8254,7 @@
         }
       ],
       "mateIn": 2,
-      "difficulty": "medium",
+      "difficulty": "hard",
       "faction": "fire",
       "createdAt": 1797958571268
     },

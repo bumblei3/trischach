@@ -189,6 +189,23 @@ test.describe("Mate puzzle board", () => {
     await expect(status(page)).toContainText("setzt matt", { timeout: 10000 });
   });
 
+  test("the selection offers all three difficulties", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector("#board-svg .piece", { timeout: 15000 });
+    await page.click("#puzzle-btn");
+    await page.click("#puzzle-generate-btn");
+    const list = page.locator("button.puzzle-move");
+    await expect(list).toHaveCount(10);
+    await expect(list.first()).toContainText("Leicht");
+    await expect(list.nth(4)).toContainText("Mittel");
+    await expect(list.last()).toContainText("Schwer");
+    await list.last().click();
+    await expect(page.locator(".puzzle-difficulty.hard")).toBeVisible();
+    await expect(page.locator("#puzzle-status")).toHaveText(
+      "Setze in 2 Zügen matt.",
+    );
+  });
+
   test("daily puzzle can be solved via keyboard and records the streak", async ({
     page,
   }) => {
@@ -196,7 +213,8 @@ test.describe("Mate puzzle board", () => {
     // spec plays the exact puzzle the app serves today.
     const today = new Date().toISOString().split("T")[0]!;
     const dow = new Date(`${today}T12:00:00.000Z`).getUTCDay();
-    const preferred = dow === 0 || dow === 6 ? "easy" : "medium";
+    const preferred =
+      dow === 0 || dow === 6 ? "easy" : dow === 5 ? "hard" : "medium";
     const tier = puzzles.filter((p) => p.difficulty === preferred);
     const pool = tier.length > 0 ? tier : puzzles;
     let h = 0x811c9dc5;

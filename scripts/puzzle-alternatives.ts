@@ -2,6 +2,7 @@
  * Finds every other first move that also forces the mate in two and stores it
  * with the puzzle ("alternatives" in puzzles.json), together with the reply the
  * engine picks. Without them the game would call correct moves wrong.
+ * Puzzles with a single right first move are marked as hard.
  *
  *   npx tsx scripts/puzzle-alternatives.ts            (all cores but a few)
  *   npx tsx scripts/puzzle-alternatives.ts --check    (only reports)
@@ -137,6 +138,8 @@ if (shard) {
     if (!r.forced) console.log(`${p.id}: the main line is not forced`);
     delete p.alternatives;
     if (r.alternatives.length > 0) p.alternatives = r.alternatives;
+    // Only one right first move: that is what makes a puzzle hard.
+    p.difficulty = p.alternatives ? "medium" : "hard";
   }
   const withOthers = twoMovers.filter((p) => p.alternatives).length;
   console.log(`${withOthers} of ${twoMovers.length} have other first moves`);

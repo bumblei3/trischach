@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Letzter Ausweg:** Bist du raus, sagt dir das Spiel, wann du das Matt noch verhindern
   konntest. „Zeig mir den Ausweg“ führt dorthin zurück und markiert einen Zug, der hält.
 
+### Changed
+
+- **Puzzles nach Schwierigkeit:** „Schwer“ heißen jetzt die 13 Puzzles mit nur einem richtigen
+  ersten Zug. Die Auswahl mischt alle drei Stufen, und freitags ist das Tagespuzzle schwer.
+
 ## [1.20.0] - 2026-12-23
 
 ### Changed

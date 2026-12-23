@@ -7,6 +7,14 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Schwere Puzzles
+
+- „Matt in 2“ war immer „mittel“. Jetzt entscheidet, wie viele erste Züge zum Matt führen:
+  einer heißt „schwer“ (13 Puzzles), mehrere „mittel“ (52). „Matt in 1“ bleibt „leicht“ (65).
+- Bei den schweren sind 1 bis 3 % der möglichen Züge richtig, und nur zweimal schlägt der
+  richtige Zug eine Figur. Ob Menschen sie wirklich schwerer finden, ist nicht gemessen.
+- `scripts/puzzle-alternatives.ts` setzt die Stufe mit.
+
 ## 2026-12-23 — Letzter Ausweg nach dem Matt
 
 „Zug zurücknehmen“ führte nach einem Matt meist in eine verlorene Stellung. Mit Matt-Warnung
