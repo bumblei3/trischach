@@ -1202,11 +1202,17 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   z-index: 1000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  /* Hidden, not only transparent: Tab must not reach the buttons. */
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
 }
 #combat-overlay.visible {
   opacity: 1;
-  pointer-events: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.3s ease;
   /* Show the attacker's slide first (COMBAT_REVEAL_MS in main.ts). */
   transition-delay: 0.7s;
 }
@@ -1219,6 +1225,7 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
 /* Auto-battle: a slim bar over the turn bar, so the board stays visible. */
 #combat-overlay.compact {
   background: none;
+  pointer-events: none;
   backdrop-filter: none;
   align-items: flex-start;
   padding: 0.4rem;
@@ -1347,6 +1354,12 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-weight: 800;
+}
+
+.combat-continue {
+  margin-top: 1rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
 }
 
 .combat-stop-btn {

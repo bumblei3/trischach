@@ -7,6 +7,25 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Leichter Einstieg läuft aus, Kampffenster wegklickbar
+
+Der Schutz endete nach zehn eigenen Zügen auf einen Schlag, und genau dann flog der Mensch
+raus. Jetzt sinkt die Chance, dass die KI ihn schont, von Zug 10 bis 20 gleichmäßig auf null
+(`sparingChance`). Simulierter Mensch mit Matt-Warnung, 50 % Zufallszüge, je eine Minute:
+
+| Schutz voll bis, aus ab | Partien | Siege | Niederlagen bei Zug 10 oder 11 |
+| ----------------------- | ------- | ----- | ------------------------------ |
+| 10, 10 (vorher)         | 62      | 39 %  | 42 %                           |
+| 10, 20 (jetzt)          | 50      | 52 %  | 13 %                           |
+| 10, 25                  | 52      | 54 %  | 9 %                            |
+| 6, 20                   | 58      | 52 %  | 12 %                           |
+
+Die Läufe sind klein. Der Rückgang bei Zug 10 und 11 ist deutlich, der Unterschied bei den
+Siegen kann Zufall sein.
+
+- Geschlossene Dialoge sind `inert` (`js/dialog-focus.ts`). `visibility: hidden` ging nicht:
+  Knöpfe mit `transition: all` ließen sich beim Öffnen noch nicht fokussieren.
+
 ## 2026-12-23 — Matt-Puzzles spielbar gemacht
 
 - **Befund:** Bei „Matt in 2“ musste der Spieler den Gegenzug selbst ziehen, und zwar genau

@@ -3,8 +3,10 @@ import { calculateBestMove } from "../js/ai-core.ts";
 import { generateBoard } from "../js/board.ts";
 import {
   calculateSparingMove,
+  EASY_START_END,
   EASY_START_MOVES,
-  isEasyStart,
+  ownMoves,
+  sparingChance,
 } from "../js/easy-start.ts";
 import { Game } from "../js/game.ts";
 import { Hex } from "../js/hex.ts";
@@ -52,14 +54,21 @@ describe("Leichter Einstieg", () => {
     ).toBe(true);
   });
 
-  test("ends after the human's own moves, not those of the others", () => {
+  test("protects fully at first, then less and less, then not at all", () => {
+    expect(sparingChance(0)).toBe(1);
+    expect(sparingChance(EASY_START_MOVES - 1)).toBe(1);
+    for (let own = EASY_START_MOVES; own <= EASY_START_END; own++) {
+      expect(sparingChance(own)).toBeLessThan(sparingChance(own - 1));
+    }
+    expect(sparingChance(EASY_START_END)).toBe(0);
+    expect(sparingChance(100)).toBe(0);
+  });
+
+  test("counts only the human's own moves", () => {
     const moves = (faction: string, n: number) =>
       Array.from({ length: n }, () => ({ piece: { faction } }));
-    const others = moves("water", 50);
-    expect(isEasyStart([...others], "fire")).toBe(true);
-    expect(
-      isEasyStart([...others, ...moves("fire", EASY_START_MOVES - 1)], "fire"),
-    ).toBe(true);
-    expect(isEasyStart(moves("fire", EASY_START_MOVES), "fire")).toBe(false);
+    expect(ownMoves([...moves("water", 50), ...moves("fire", 3)], "fire")).toBe(
+      3,
+    );
   });
 });

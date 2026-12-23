@@ -69,7 +69,7 @@ import { escapeHtml } from "./escape-html.ts";
 import { showHintToast } from "./hint-toast.ts";
 import { Hex } from "./hex.ts";
 import { parseHumanFaction } from "./solo.ts";
-import { calculateSparingMove, isEasyStart } from "./easy-start.ts";
+import { calculateSparingMove, ownMoves, sparingChance } from "./easy-start.ts";
 import { createSoloGame, MOVE_PAUSE_MS } from "./solo-game.ts";
 import { Piece, PIECE_TYPE, getValidMoves } from "./pieces.ts";
 import { logFeedbackClick, type FeedbackContext } from "./game-feedback.ts";
@@ -722,7 +722,9 @@ const solo = createSoloGame({
   requestMove: (faction) => {
     const human = solo.human;
     const spare =
-      easyStartEnabled && human && isEasyStart(game.moveHistory, human);
+      easyStartEnabled &&
+      human &&
+      Math.random() < sparingChance(ownMoves(game.moveHistory, human));
     return requestEngineMove(game, faction, spare ? human : null);
   },
   updateUI,
@@ -1644,6 +1646,7 @@ function showCombat(result: GameResult): void {
       ${result.stalemate ? `<div class="combat-stalemate">${t("stalemated", { faction: t(`faction-${result.stalemate}`) })}</div>` : ""}
       ${result.inCheck && !result.checkmate ? `<div class="combat-check">${t("check")}</div>` : ""}
       ${result.gameOver ? `<div class="combat-winner">${t("combatWinner", { faction: t(`faction-${result.winner_faction!}`) })}</div>` : ""}
+      ${autoBattleActive ? "" : `<div class="combat-continue">${t("combatContinue")}</div>`}
       ${autoBattleActive && !result.gameOver ? `<button id="stop-auto-combat" class="combat-stop-btn">${t("autoBattleStop")}</button>` : ""}
     </div>
   `;
@@ -1674,12 +1677,26 @@ function showCombat(result: GameResult): void {
     };
   }
 
-  setTimeout(() => {
-    const combatOverlay = document.getElementById(
-      "combat-overlay",
-    ) as HTMLElement | null;
+  // A tap or key closes the box early, but only once it can be seen.
+  const shownAt = Date.now();
+  const closeEarly = (e: Event) => {
+    if (autoBattleActive || Date.now() - shownAt < COMBAT_REVEAL_MS) return;
+    if (
+      e instanceof KeyboardEvent &&
+      !["Enter", " ", "Escape"].includes(e.key)
+    ) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    finish();
+  };
+  const finish = () => {
+    clearTimeout(timer);
+    combatOverlay.removeEventListener("click", closeEarly);
+    document.removeEventListener("keydown", closeEarly, true);
     const boardGroup = document.getElementById("board-group");
-    if (combatOverlay) combatOverlay.classList.remove("visible");
+    combatOverlay.classList.remove("visible");
     // Restarted during the combat display? The captured result belongs
     // to the old game — don't re-render, play sounds, overwrite the
     // fresh status, learn from it, or resume auto-battle on top of it.
@@ -1711,7 +1728,10 @@ function showCombat(result: GameResult): void {
     } else if (autoBattleActive) {
       triggerAutoMove();
     }
-  }, COMBAT_REVEAL_MS + 2200);
+  };
+  const timer = setTimeout(finish, COMBAT_REVEAL_MS + 2200);
+  combatOverlay.addEventListener("click", closeEarly);
+  document.addEventListener("keydown", closeEarly, true);
 }
 
 // ─── Promotion Overlay ──────────────────────────────────────────────
@@ -1860,6 +1880,8 @@ function showPromotion(piece: Piece): void {
   document.addEventListener("keydown", keyHandler);
 
   const cleanup = () => {
+    // The fade-in ends with this event, too: keep the keys while it is open.
+    if (promotionOverlay.classList.contains("visible")) return;
     document.removeEventListener("keydown", keyHandler);
     promotionOverlay.removeEventListener("transitionend", cleanup);
   };
