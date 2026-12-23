@@ -2564,7 +2564,8 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
 }
 
 /* === Tutorial Overlay === */
-#tutorial-overlay {
+#tutorial-overlay,
+#solo-result-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.65);
@@ -2578,7 +2579,8 @@ polygon.highlight-mate-danger:not([class*="highlight-attack"]) {
   transition: opacity 0.3s ease;
 }
 
-#tutorial-overlay.visible {
+#tutorial-overlay.visible,
+#solo-result-overlay.visible {
   opacity: 1;
   pointer-events: auto;
 }

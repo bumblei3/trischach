@@ -1,0 +1,111 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./base";
+
+const cell = (page: Page, q: number, r: number) =>
+  page.locator(`[data-q="${q}"][data-r="${r}"] .hex-polygon`);
+
+const state = (page: Page) =>
+  page.evaluate(() => ({
+    turn: window.game.currentFaction as string,
+    moves: window.game.moveHistory.length,
+    alive: window.game.pieces.filter((p) => p.alive).length,
+    shown: document.querySelectorAll("#board-svg .piece").length,
+  }));
+
+async function start(page: Page, faction: string): Promise<void> {
+  await page.goto("/");
+  await page.waitForSelector("#board-svg .piece", { timeout: 15000 });
+  await page.locator(`#opt-play-as-${faction}`).click();
+}
+
+for (const faction of ["fire", "water", "nature"]) {
+  test(`the board turns so that ${faction} is at the bottom`, async ({
+    page,
+  }) => {
+    await start(page, faction);
+    const lowest = () =>
+      page.evaluate(() => {
+        const kings = window.game.pieces.filter((p) => p.type === "king");
+        const y = (p: (typeof kings)[number]) =>
+          document
+            .querySelector(`[data-q="${p.pos.q}"][data-r="${p.pos.r}"]`)!
+            .getBoundingClientRect().y;
+        return kings.sort((a, b) => y(b) - y(a))[0]!.faction as string;
+      });
+    await expect.poll(lowest).toBe(faction);
+  });
+}
+
+test("undo goes back to the human's own last move", async ({ page }) => {
+  await start(page, "fire");
+  await cell(page, -3, 6).click({ force: true });
+  await cell(page, -3, 5).click({ force: true });
+  await expect.poll(async () => (await state(page)).moves).toBe(3);
+  await expect.poll(async () => (await state(page)).turn).toBe("fire");
+  // Selecting pieces must not use up the undo.
+  await cell(page, -2, 6).click({ force: true });
+  await cell(page, -4, 6).click({ force: true });
+
+  await page.locator("#undo-btn").click();
+  await page.waitForTimeout(1500);
+  const after = await state(page);
+  expect(after).toEqual({ turn: "fire", moves: 0, alive: 45, shown: 45 });
+  await expect(page.locator("#move-log .move-entry")).toHaveCount(0);
+});
+
+test("a mated human can take the move back", async ({ page }) => {
+  await start(page, "fire");
+  // Without the grace period Water mates after this move.
+  await page.evaluate(() => {
+    window.game.graceLeft = 0;
+  });
+  await cell(page, -5, 7).click({ force: true });
+  await cell(page, -3, 3).click({ force: true });
+  const dialog = page.locator("#solo-result-overlay.visible");
+  await expect(dialog).toContainText("Du bist raus", { timeout: 20000 });
+  await page.locator("#solo-result-undo").click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(() => state(page))
+    .toEqual({ turn: "fire", moves: 0, alive: 45, shown: 45 });
+});
+
+test("the engines wait until an eliminated human wants to watch", async ({
+  page,
+}) => {
+  await start(page, "fire");
+  await page.evaluate(() => {
+    const game = window.game;
+    for (const p of game.pieces) if (p.faction === "fire") p.alive = false;
+    game._rebuildOccupiedMap();
+    game.eliminatedFactions.add("fire");
+    game._nextTurn();
+    document.getElementById("rps-toggle")!.dispatchEvent(new Event("change"));
+  });
+  const dialog = page.locator("#solo-result-overlay.visible");
+  await expect(dialog).toContainText("Die anderen beiden spielen weiter");
+  await page.waitForTimeout(1200);
+  expect((await state(page)).moves).toBe(0);
+  await page.locator("#solo-result-close").click();
+  await expect
+    .poll(async () => (await state(page)).moves, { timeout: 15000 })
+    .toBeGreaterThan(1);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("the winner is told and can start a new game", async ({ page }) => {
+  await start(page, "fire");
+  await page.evaluate(() => {
+    for (const f of ["water", "nature"] as const) {
+      window.game.eliminatedFactions.add(f);
+    }
+    window.game.state = "game_over";
+    document.getElementById("rps-toggle")!.dispatchEvent(new Event("change"));
+  });
+  const dialog = page.locator("#solo-result-overlay.visible");
+  await expect(dialog).toContainText("Du hast gewonnen!");
+  await expect(page.locator("#solo-result-undo")).toHaveCount(0);
+  await page.locator("#solo-result-new").click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("#status")).toContainText("Wähle eine Figur");
+});

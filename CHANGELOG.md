@@ -7,10 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Du bist raus:** Scheidest du gegen die KI aus oder ist die Partie zu Ende, sagt das
+  Spiel es dir. Du kannst neu anfangen, den Zug zurücknehmen oder weiter zuschauen.
+
+### Changed
+
+- **Brett dreht sich mit:** Wählst du eine Fraktion, steht sie unten.
+
 ### Fixed
 
 - **Zu frühe Damen:** Seit v1.16.0 wandelte die KI in fast jeder Partie schon im zweiten
   eigenen Zug einen Bauern um. Jetzt kommt das wieder selten und meist erst spät vor.
+- **Rückgängig:** Gegen die KI geht es jetzt bis zu deinem letzten eigenen Zug zurück.
+  Geschlagene Figuren stehen danach wieder auf dem Brett, und der Verlauf stimmt.
+- **Matt-Warnung:** Der Hinweis in der Leiste verschwindet nicht mehr vorzeitig.
 
 ## [1.17.0] - 2026-12-22
 
