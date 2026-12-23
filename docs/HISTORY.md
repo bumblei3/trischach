@@ -7,6 +7,18 @@ ist seitdem eine kurze Ist-Seite; die ausführlichen Absätze einer Runde
 
 Zeitangaben und Commit-Bezüge gelten für ihren Tag, nicht für heute.
 
+## 2026-12-23 — Frühere Matt-Warnung gemessen, nicht gebaut
+
+Idee: schon warnen, wenn nach den Antworten beider Gegner kein sicherer Zug mehr bleibt
+(`holds()` in `js/last-chance.ts`). Simulierter Mensch, 126 Partien:
+
+- **Zu ungenau:** Von 293 Zügen mit Alarm flog der Mensch nur in 24 % binnen zwei weiterer
+  Züge raus, ohne Alarm in 7 %. Drei von vier Warnungen wären also grundlos gewesen.
+- **Zu häufig:** In den ersten fünf Zügen hätte fast jeder zweite Klick auf eine Figur gewarnt.
+- **Zu langsam:** Eine Figur zu prüfen dauert im Mittel 0,6 s, in jedem zehnten Fall über 5 s
+  (bei ausgelastetem Rechner).
+- Ob der Mensch damit öfter gewinnt, blieb offen: Der Lauf war dafür zu kurz und verzerrt.
+
 ## 2026-12-23 — Schwere Puzzles
 
 - „Matt in 2“ war immer „mittel“. Jetzt entscheidet, wie viele erste Züge zum Matt führen:
