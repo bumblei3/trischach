@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-28
+
 ### Added
 
 - **Zeichen auf dem Brett:** Im Duell tragen eigene Figuren, die der unterlegene Gegner jetzt

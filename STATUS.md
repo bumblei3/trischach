@@ -1,4 +1,4 @@
-# trischach — Status (Stand: 2026-12-23)
+# trischach — Status (Stand: 2026-12-28)
 
 Kurze Ist-Seite des Repos `bumblei3/trischach`. Wie es dazu kam (Ursachen,
 Messungen, Verifikation jeder Runde): [`docs/HISTORY.md`](docs/HISTORY.md).
@@ -17,7 +17,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 | E2E        | `npm run test:e2e`            | **100** grün, 2 übersprungen                 | lokal, 2026-12-23 |
 | Coverage   | `npm test -- --coverage`      | 92,0 % Stmts / 87,4 % Branch                 | lokal, 2026-12-23 |
 | Build      | `npm run build`               | grün; main.js 25,0 KB                        | gzip, 2026-12-23  |
-| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.23.0           |
+| CI         | CI / CD auf `main`            | grün inkl. E2E, CodeQL, Deploy               | v1.24.0           |
 | Sprache    | `node scripts/i18n-sweep.mjs` | 0 deutsche Texte auf Englisch (25 Ansichten) | lokal und live    |
 
 **Node 26 verwenden** (`engines: >=26 <27`), so läuft auch die CI.
@@ -26,8 +26,8 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Version     | Inhalt                                                | Stand                   |
 | ----------- | ----------------------------------------------------- | ----------------------- |
-| v1.22.1     | Zurück zur Partie, Export und Laden repariert         | 2026-12-23              |
-| **v1.23.0** | Ab hier spielen, Wiederholung und Automatik repariert | **2026-12-23, aktuell** |
+| v1.23.0     | Ab hier spielen, Wiederholung und Automatik repariert | 2026-12-23              |
+| **v1.24.0** | Neue Duell-Regel, Zeichen „!“ und „✕“ auf dem Brett   | **2026-12-28, aktuell** |
 
 ## Engine — geparkt
 
@@ -58,6 +58,7 @@ ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-28: v1.24.0 veröffentlicht.
 - 2026-12-23: Zeichen „!“ und „✕“ für bedrohte Figuren im Duell und verlorene Kämpfe.
 - 2026-12-23: Duell-Regel, die unterlegene Fraktion darf Gleichwertiges und Stärkeres schlagen.
 - 2026-12-23: README an den Code angepasst, Coverage neu gemessen.
