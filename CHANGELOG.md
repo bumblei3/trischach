@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Zeichen auf dem Brett:** Im Duell tragen eigene Figuren, die der unterlegene Gegner jetzt
+  schlagen kann, ein „!“. Ziele, bei denen deine Figur den Kampf verliert, tragen ein „✕“ und sind
+  damit auch ohne Farbe zu erkennen. Screenreader lesen beides vor.
+
 ### Changed
 
 - **Duell der letzten zwei:** Sind nur noch zwei Fraktionen übrig, darf auch die unterlegene schlagen,
